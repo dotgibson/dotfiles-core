@@ -102,6 +102,15 @@
   `22-ci-classify.sh`); `CLAUDE.md` says ~1,500 footnote lines and the doc-consistency agent
   40 footnotes; `core.manifest`'s layer summary names every layer it lists (#1251).
 
+### Removed
+
+- **The temporary `ubuntu-26.04` audit leg is gone.** `ubuntu-latest` now resolves to Ubuntu
+  26.04 (the `audit (ubuntu-latest)` job of `main`'s 2026-12-01 `ci.yml` run reports 26.04.1
+  LTS), so the extra leg only duplicated the required one. `ci.yml`'s audit matrix is back to
+  `ubuntu-latest` and `macos-latest`, and `.github/actionlint.yaml` is deleted, since the
+  `ubuntu-26.04` label was its only entry. The luacheck cache key keeps `matrix.os`, so the
+  cache is not busted for nothing (#1201).
+
 ## [v7.16.0] - 2026-10-14
 
 ### Added
