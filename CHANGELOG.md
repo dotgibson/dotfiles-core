@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [v7.17.0] - 2026-12-03
+
 ### Added
 
 - **`modern-baseline.yml` rule 11: an explicit `cache-mode: write` or `write-only` is banned.**
