@@ -1,12 +1,9 @@
 #!/usr/bin/env bash
-# scripts/cloud-env-setup.sh: the setup script of the fleet's Claude Code cloud environment.
-# Nothing in this repo runs it. It is the versioned copy of what is pasted into the environment's
-# Setup script box, kept here to be reviewed and shellchecked. Change it here, then paste it again.
-# It runs as root once per fresh container, before Claude starts, from the directory holding every
-# checkout, so one environment serves a session on any dotgibson repo. Pins come from whichever Core
-# copy is checked out (this repo's, or an OS/role repo's vendored core/). .claude/hooks/
-# session-start.sh installs the same gate tools where this environment is absent; here it no-ops.
-# Best-effort: a failing setup script blocks the session, so nothing here exits non-zero.
+# scripts/cloud-env-setup.sh: the fleet cloud environment's setup script. Nothing here runs it; it is
+# the versioned copy of what is pasted into the environment's Setup script box. Edit here, re-paste.
+# Runs as root per fresh container, before Claude starts, from the directory holding every checkout.
+# Pins come from whichever Core copy is checked out (vendored core/ included). .claude/hooks/
+# session-start.sh covers sessions without this environment. Best-effort: never exits non-zero.
 set -uo pipefail
 export DEBIAN_FRONTEND=noninteractive
 log() { printf '[env-setup] %s\n' "$*"; }
@@ -27,9 +24,11 @@ pins() { set -a; . "./$1"; set +a; log "pins: $1"; }
 for f in dotfiles-core/scripts/tool-versions.env */core/scripts/tool-versions.env; do
   [ -r "$f" ] && { pins "$f"; break; }
 done
-# The editor repo adds stylua; take only that, so its nvim pin cannot split from Core's checksum.
-[ -r dotfiles-nvim/scripts/tool-versions.env ] &&
-  eval "$(grep -E '^STYLUA_(VERSION|SHA256)=[A-Za-z0-9.]+$' dotfiles-nvim/scripts/tool-versions.env)"
+# nvim adds stylua; beside Core take only that, alone (editor-only session) take its whole file.
+NV=dotfiles-nvim/scripts/tool-versions.env
+if [ -r "$NV" ] && [ -n "${SHELLCHECK_VERSION:-}" ]; then
+  eval "$(grep -E '^STYLUA_(VERSION|SHA256)=[A-Za-z0-9.]+$' "$NV")"
+elif [ -r "$NV" ]; then pins "$NV"; fi
 
 # fetch <bin> <url> <sha256>: download, verify, then install to /usr/local/bin
 fetch() {
@@ -77,7 +76,7 @@ fi
   { luarocks --lua-version 5.4 install luacheck "$LUACHECK_VERSION" >/dev/null 2>&1 || log "luacheck failed"; }
 if [ -n "${MARKDOWNLINT_VERSION:-}" ] && ! have markdownlint-cli2 && have npm; then
   if npm install -g --silent "markdownlint-cli2@$MARKDOWNLINT_VERSION" >/dev/null 2>&1; then
-    ln -sf "$(npm prefix -g)/bin/markdownlint-cli2" /usr/local/bin/markdownlint-cli2
+    [ "$(npm prefix -g)/bin" = /usr/local/bin ] || ln -sf "$(npm prefix -g)/bin/markdownlint-cli2" /usr/local/bin/
   else log "markdownlint-cli2: npm install failed"; fi
 fi
 python3 -c 'import yaml' 2>/dev/null || pip install -q --break-system-packages pyyaml >/dev/null 2>&1
