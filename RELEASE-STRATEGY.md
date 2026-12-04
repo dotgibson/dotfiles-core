@@ -108,7 +108,7 @@ Plugin pin bumps are batched into the weekly freshness PR, never landed per-tool
 fleet sees one reviewed step a week rather than a trickle of unaudited churn. A quiet week
 means nothing needs doing. **The editor pin is the exception and moves on the other
 cadence**: since the editor was extracted, `nvim.lock` advances only when a Core release
-adopts a `dotfiles-nvim` release (`NVIM-SPLIT-PROPOSAL.md` §7(3)), because taking every
+adopts a `dotfiles-nvim` release (`docs/archive/NVIM-SPLIT-PROPOSAL.md` §7(3)), because taking every
 editor release weekly would reimport the churn the extraction removed. The Monday job
 reports the lag so that pace cannot decay into never.
 
@@ -127,7 +127,7 @@ version of this section promised a *"predictable monthly rhythm"*; the tags neve
 showed one. From `v1.0.0` on 2026-06-18 to `v7.3.0` on 2026-09-09, Core cut **78**
 `vX.Y.Z` releases in 87 days — one every day or two — including **seven majors**, the
 last three (`v5.0.0`, `v6.0.0`, `v7.0.0`) within ten days of each other.
-`V8-PROPOSAL.md` §6 recorded the gap; this rewrite closed it.
+`docs/archive/V8-PROPOSAL.md` §6 recorded the gap; this rewrite closed it.
 
 Why on-demand is the right cadence for a ten-repo fleet (`scripts/os-repos.txt`), and
 not the churn the old text feared:
@@ -143,7 +143,7 @@ not the churn the old text feared:
   is left is a PR review per repo per release, and that is the cost of a fleet.
 - **Batching is still real, at the major.** The discipline §2 is built around — one
   coordinated event that pays the per-repo migration once — applies to breaking work,
-  and `V5-PROPOSAL.md` and `V8-PROPOSAL.md` are the record of how that content is
+  and `docs/archive/V5-PROPOSAL.md` and `docs/archive/V8-PROPOSAL.md` are the record of how that content is
   gathered. Minors do not need it and do not wait for it.
 
 ### SemVer, mapped to dotfiles
@@ -170,10 +170,10 @@ measured as minors once they were written down and costed:
 
 - *"one source, generated outward"* — shipped as minors; the milestone's own closing note
   is *"a milestone can be right about the destination and wrong about the vehicle."*
-- *"the non-mutable host"* (`NON-MUTABLE-HOST-PROPOSAL.md`) — named the right next major,
+- *"the non-mutable host"* (`docs/archive/NON-MUTABLE-HOST-PROPOSAL.md`) — named the right next major,
   then R2 measured the `os.capabilities` schema **additive**: six optional keys, and not
   one repo re-authored its declaration. Shipped as four minors, `v7.6.0`–`v7.9.0`.
-- `V8-PROPOSAL.md`'s own bundle — closed `DECIDED — no major comes out of this proposal`
+- `docs/archive/V8-PROPOSAL.md`'s own bundle — closed `DECIDED — no major comes out of this proposal`
   after all three of its changes shipped as minors.
 
 A fourth candidate, retiring the bash 3.2 floor for `lib/*.sh` (#1153), was measured

@@ -5,7 +5,7 @@ the two things you actually need it for: **adding a consumer**, and **recovering
 the App is not working**.
 
 The migration that produced this — retiring two long-lived PATs (G2) — is a finished
-piece of history and lives in [`GITHUB-APP-MIGRATION.md`](GITHUB-APP-MIGRATION.md). It is
+piece of history and lives in [`docs/archive/GITHUB-APP-MIGRATION.md`](docs/archive/GITHUB-APP-MIGRATION.md). It is
 a frozen record, not a template: the patterns it prescribes reference secrets that no
 longer exist. Nothing here depends on reading it.
 
@@ -46,7 +46,7 @@ bounds **where** a token works; `permission-*` bounds **what** it may do there. 
 no consumer passed the second, so a minted token carried the installation's **full** grant
 set — Contents + Pull requests + Workflows write — on whatever repositories it covered,
 however little the job needed. That was the one dimension the App migration did not narrow,
-and it is the question [`GITHUB-APP-MIGRATION.md`](GITHUB-APP-MIGRATION.md) defers to this
+and it is the question [`docs/archive/GITHUB-APP-MIGRATION.md`](docs/archive/GITHUB-APP-MIGRATION.md) defers to this
 section to answer. It is now narrowed, per mint:
 
 | Consumer | Reach | Verbs |

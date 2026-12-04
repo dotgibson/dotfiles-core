@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/research/nonmutable-r5-v2.sh — R5's second bootc ask (NON-MUTABLE-HOST-PROPOSAL.md
+# scripts/research/nonmutable-r5-v2.sh — R5's second bootc ask (docs/archive/NON-MUTABLE-HOST-PROPOSAL.md
 # §5 R5, #1004). Runs on the guest AFTER the workflow has pushed a v2 image to the runner's
 # registry under the tag the guest is switched to: with the registry now newer than the
 # booted deployment, what do the upgrade checks say, as the user and as root, at what cost —

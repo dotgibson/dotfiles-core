@@ -99,7 +99,7 @@ else
   # The parity assertion. One-directional on purpose: an emitted key nothing consumes is
   # harmless, a CONSUMED key nothing emits expands to the empty string and fails open.
   # This retro-covers image/prep/name/repo/timeout/offensive as well as postcheck.
-  # THE STAGED HOST (#1050, NON-MUTABLE-HOST-PROPOSAL.md §4.4). A caller that forces a staged
+  # THE STAGED HOST (#1050, docs/archive/NON-MUTABLE-HOST-PROPOSAL.md §4.4). A caller that forces a staged
   # host's branch (`provisioner: atomic|transactional`) has no leg in the unstubbed sweep — a
   # container has no /run/ostree-booted, so an unstubbed run would install for real down the
   # MUTABLE branch and read green over the wrong code. Skipped, and NAMED: the absence must

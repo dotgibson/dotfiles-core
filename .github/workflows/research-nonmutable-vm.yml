@@ -1,6 +1,6 @@
 # .github/workflows/research-nonmutable-vm.yml
 # ──────────────────────────────────────────────────────────────────────────────
-# R1 of NON-MUTABLE-HOST-PROPOSAL.md §5 (#1004), RUNG TWO: booted hosts. The container
+# R1 of docs/archive/NON-MUTABLE-HOST-PROPOSAL.md §5 (#1004), RUNG TWO: booted hosts. The container
 # legs (research-nonmutable.yml) showed that every update verb refuses outside a booted
 # system and that MicroOS has no container image at all — so the measurement that
 # matters happens here, in a VM per target family, on `ubuntu-latest`'s KVM:

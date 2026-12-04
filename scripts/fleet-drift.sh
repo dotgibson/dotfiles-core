@@ -280,7 +280,7 @@ _classify() { # _classify <recorded-sha>
 # comparing the two recorded releases, with no dotfiles-nvim objects and no network.
 #
 # AHEAD IS NOT DRIFT, for the reason #371 established on the Unix side. Windows' bot syncs
-# weekly; Core adopts an editor release with a Core release (NVIM-SPLIT-PROPOSAL.md §7(3)). So
+# weekly; Core adopts an editor release with a Core release (docs/archive/NVIM-SPLIT-PROPOSAL.md §7(3)). So
 # Windows sitting on a NEWER editor than nvim.lock is the ordinary state between Core releases,
 # not staleness — it gets the same `current (ahead …)` prefix and UNRELEASED tally the
 # ahead-on-main rows get. BEHIND is the real signal: the weekly bot stopped.

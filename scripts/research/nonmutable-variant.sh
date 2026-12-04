@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/research/nonmutable-variant.sh — R4 of NON-MUTABLE-HOST-PROPOSAL.md (#1004):
+# scripts/research/nonmutable-variant.sh — R4 of docs/archive/NON-MUTABLE-HOST-PROPOSAL.md (#1004):
 # is "the existing repo grows a variant" a WORKING shape, not just a small diff?
 #
 # Applies one of the R4 prototype patches (scripts/research/nonmutable/r4/dotfiles-*.patch:

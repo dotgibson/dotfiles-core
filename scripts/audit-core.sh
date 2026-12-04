@@ -321,7 +321,7 @@ trap 'exit 143' TERM
 META_ALLOWLIST=(
   README.md CONTRIBUTING.md CHANGELOG.md LICENSE SECURITY.md aliases.md CLAUDE.md
   ARCHITECTURE.md PORTABILITY.md VENDORING.md CODE_OF_CONDUCT.md
-  PARITY.md RELEASE-STRATEGY.md RELEASE-RUNBOOK.md GITHUB-APP-AUTH.md GITHUB-APP-MIGRATION.md V5-PROPOSAL.md V8-PROPOSAL.md NON-MUTABLE-HOST-PROPOSAL.md NVIM-SPLIT-PROPOSAL.md
+  PARITY.md RELEASE-STRATEGY.md RELEASE-RUNBOOK.md GITHUB-APP-AUTH.md
   .gitignore .gitattributes .editorconfig .pre-commit-config.yaml .markdownlint.jsonc .shellcheckrc renovate.json .prettierrc.json
   Makefile cliff.toml
   nvim/.luacheckrc
@@ -403,7 +403,7 @@ META_ALLOWLIST=(
 # Read by scripts/audit/10-manifest.sh, as above. `scripts/` being here is also why the
 # fragments needed no allowlist edit of their own.
 # shellcheck disable=SC2034
-META_PREFIXES=(examples/ .github/ scripts/ .claude/ .devcontainer/ assets/)
+META_PREFIXES=(examples/ docs/ .github/ scripts/ .claude/ .devcontainer/ assets/)
 
 # ── the gates: scripts/audit/NN-name.sh, sourced in NN order ──────────────────
 # GLOB + SORT, not a hand-maintained list — the same reason zsh/loader.zsh globs its

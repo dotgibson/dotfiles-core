@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/research/nonmutable-r5.sh — R5 of NON-MUTABLE-HOST-PROPOSAL.md (#1004):
+# scripts/research/nonmutable-r5.sh — R5 of docs/archive/NON-MUTABLE-HOST-PROPOSAL.md (#1004):
 # `up` and the maint runner on a staged host. Two questions, measured on the booted guest:
 #
 #   AVAILABLE — is a newer image / snapshot / channel upstream? (the once-a-day nudge's

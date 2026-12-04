@@ -278,7 +278,7 @@ if have git; then
   _fdd_wlock v1.0.0
   _fdd_wis "drift: Windows in step with nvim.lock is current" 'current \(nvim v1\.0\.0, in step'
   # AHEAD IS NOT DRIFT (#371's rule, same reason): the Windows bot syncs weekly while Core
-  # adopts an editor release only with a Core release (NVIM-SPLIT-PROPOSAL.md §7(3)), so a
+  # adopts an editor release only with a Core release (docs/archive/NVIM-SPLIT-PROPOSAL.md §7(3)), so a
   # newer editor there is the ORDINARY between-releases state. Reddening it would make the
   # dashboard cry wolf most weeks.
   _fdd_wlock v1.1.0

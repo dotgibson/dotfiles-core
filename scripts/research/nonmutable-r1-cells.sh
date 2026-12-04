@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # scripts/research/nonmutable-r1-cells.sh — the three cells R1 left unmeasured
-# (NON-MUTABLE-HOST-PROPOSAL.md §5, #1052). Each one is a claim a SHIPPED declaration or
+# (docs/archive/NON-MUTABLE-HOST-PROPOSAL.md §5, #1052). Each one is a claim a SHIPPED declaration or
 # a shipped bootstrap already makes, which no run has ever asked the host to confirm:
 #
 #   bootc    PKG_SEARCH. `dotfiles-Fedora/os/fedora.atomic.capabilities` declares

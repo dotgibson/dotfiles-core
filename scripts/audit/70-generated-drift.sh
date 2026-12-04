@@ -325,7 +325,7 @@ unset _dp_out _dp_rc
 # objects, so deriving the expectation here would mean a network fetch, and a gate that
 # self-skips offline is green-because-absent in precisely the clone where a corrupt sync
 # landed. nvim.lock records nvim_tree instead, so this is a two-file comparison: the same
-# tree-hash integrity model, not a second one (NVIM-SPLIT-PROPOSAL.md §5), made ALWAYS-ON.
+# tree-hash integrity model, not a second one (docs/archive/NVIM-SPLIT-PROPOSAL.md §5), made ALWAYS-ON.
 #
 # READ FROM THE COMMIT, NOT THE WORKTREE — core-vendor.sh's rule. `HEAD:nvim` is what a
 # sync produced and what the fleet will vendor; an untracked scratch file under nvim/ is

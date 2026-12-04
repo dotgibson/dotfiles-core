@@ -5,7 +5,7 @@
 > This is what the G2 migration *planned* and what it *did*, kept because the reasoning
 > is worth having and the fleet has re-learned these lessons before. It is **not** a
 > description of how anything works now — for that, read
-> [`GITHUB-APP-AUTH.md`](GITHUB-APP-AUTH.md), which is the live reference.
+> [`GITHUB-APP-AUTH.md`](../../GITHUB-APP-AUTH.md), which is the live reference.
 >
 > **Do not copy the workflow patterns below into anything.** They prescribe
 > `|| secrets.FLEET_SYNC_TOKEN` / `|| secrets.WEBHOOK_SECRET` fallbacks, and those
@@ -41,7 +41,7 @@ passed no `permission-*` inputs, so a minted token carried the installation's fu
 set on whatever repositories it covered.
 
 Whether that is still true is **not recorded here** — see *What the fleet runs today* in
-[`GITHUB-APP-AUTH.md`](GITHUB-APP-AUTH.md), whose *"Neither shape scopes verbs"* paragraph
+[`GITHUB-APP-AUTH.md`](../../GITHUB-APP-AUTH.md), whose *"Neither shape scopes verbs"* paragraph
 tracks the current position. Naming the paragraph is deliberate: that section once covered
 **repository** scope only, and the live verb-scope statement sat two sections away under
 *Adding a new consumer*, so a reader following this deferral could not answer the one
@@ -95,7 +95,7 @@ In the order it happened:
 **Whether that has since happened is not recorded here, deliberately.** A frozen file
 stating "waits for the next MAJOR" goes stale the moment that MAJOR ships — the exact
 drift this split exists to prevent. For the current status and the condition on removal,
-see *One live constraint* in [`GITHUB-APP-AUTH.md`](GITHUB-APP-AUTH.md); if that section
+see *One live constraint* in [`GITHUB-APP-AUTH.md`](../../GITHUB-APP-AUTH.md); if that section
 is gone, the removal has landed.
 
 ## What this cost, and what stops a repeat
