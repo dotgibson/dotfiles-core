@@ -79,6 +79,12 @@ for rail in rails:
         text = fh.read()
     # pair each --allowedTools with the nearest PRECEDING `claude -p "/<routine>"`
     for m in re.finditer(r'--allowedTools\s+"([^"]*)"', text):
+        # A value read at RUNTIME ("$ALLOWED_TOOLS") is the caller-routine job, which takes it
+        # from the frontmatter of the routine itself: mirrored by construction. Keep every
+        # quote in this heredoc paired: bash 3.2 scans a heredoc nested in a command
+        # substitution for quotes, so one apostrophe breaks the whole file on macOS.
+        if m.group(1).startswith("$"):
+            continue
         before = text[: m.start()]
         names = re.findall(r'claude -p "/([A-Za-z0-9_-]+)[^"]*"', before)
         if not names:

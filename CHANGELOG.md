@@ -2,6 +2,15 @@
 
 ### Added
 
+- **`claude-routines-call.yml` runs a caller's own routines.** Any `routine:` other than
+  `os-package-availability` now runs the caller's `.claude/commands/<routine>.md`, with
+  `issue-title`, and optional `fetch-depth`, `siblings` (repos cloned beside it, or
+  `@<manifest>`) and `verify-script` inputs. `--allowedTools` is read from the routine's
+  own `allowed-tools:` frontmatter rather than restated in YAML, and the CLI version comes
+  from `scripts/tool-versions.env`. This lets Offense, Defense, Windows, web and htpx drop
+  their bespoke 120–270-line `claude-routines.yml` for a short caller once it ships. `distro`
+  is now optional, required only by `os-package-availability`.
+
 - **`CLAUDE.fleet.md`: the agent rules every repo shares, authored once.** Nine OS and
   Role repos each carried the same ~20 lines in their `CLAUDE.md` — the layer model, the
   read-only `core/` rule and the `read-tree` sync mechanism — and the copies had started
