@@ -12,6 +12,11 @@
 
 ### Changed
 
+- **`CLAUDE.fleet.md` carries the no-attribution rule for every repo.** dotfiles-web,
+  dotfiles-Fedora and dotfiles-Debian each forbade co-author trailers, PR footers and
+  tool-named branches in their own `CLAUDE.md`, while Core and the rest did not say. The
+  rule is now fleet policy, authored once, so it reaches every repo with the next fan-out.
+
 - **`GITHUB-APP-AUTH.md` names dotfiles-Windows' `vendor-sync.yml`.** The three Windows sync
   bots became one matrix workflow (dotgibson/dotfiles-Windows#304), which also carries the
   fail-when-no-App-token step. The doc also listed dotfiles-web's `fleet-sync.yml` as falling
