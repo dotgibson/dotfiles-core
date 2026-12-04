@@ -27,20 +27,66 @@ name: claude-routines (reusable)
 #
 # INERT BY DEFAULT: with no CLAUDE_CODE_OAUTH_TOKEN secret the routine no-ops with a
 # warning (via the preflight gate) — a repo that hasn't opted in never gets a red X.
+#
+# ── SECOND MODE: the caller's OWN routine ────────────────────────────────────────
+# Any other `routine:` runs a command the CALLER authors, from its own
+# .claude/commands/<routine>.md — Offense, Defense, Windows, web and htpx each used to carry
+# a 120–270-line bespoke claude-routines.yml that differed only in data. One job per routine:
+#
+#   jobs:
+#     corpus-review:
+#       uses: dotgibson/dotfiles-core/.github/workflows/claude-routines-call.yml@v7
+#       permissions: { contents: read, issues: write }
+#       secrets:
+#         CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+#       with:
+#         routine: corpus-review
+#         issue-title: "corpus-review: weekly companion corpus review"
+#         fetch-depth: 0               # optional: the routine reads git history
+#         siblings: dotfiles-Offense   # optional: repos cloned beside it, or @<manifest>
+#         verify-script: .github/workflows/verify-routine-report.sh   # optional gate
+#
+# --allowedTools is READ from the routine's own `allowed-tools:` frontmatter, never passed
+# in. The bespoke files restated it by hand and had drifted both ways (Defense granted bare
+# `Bash`, broader than its routines declare; Offense's /doc-audit lacked the one script its
+# frontmatter allows). Reading it makes "the workflow mirrors the frontmatter" (#633) true
+# by construction. The issue is filed by the caller's own file-routine-issue.sh, because the
+# copies differ on purpose (Offense's classifies refused runs and defangs the report).
 # ──────────────────────────────────────────────────────────────────────────────
 
 on:
   workflow_call:
     inputs:
       distro:
-        description: "which OS repo is calling (fedora|arch|debian|opensuse|alpine|gentoo|macbook)"
-        required: true
+        description: "os-package-availability only: which OS repo is calling (fedora|arch|debian|opensuse|alpine|gentoo|macbook)"
+        required: false
         type: string
+        default: ""
       routine:
-        description: "which routine to run"
+        description: "which routine to run: os-package-availability (Core's), or the name of a command in the caller's .claude/commands/"
         required: false
         type: string
         default: os-package-availability
+      issue-title:
+        description: "caller routines only: the stable, date-free title the report files under (deduplicated)"
+        required: false
+        type: string
+        default: ""
+      fetch-depth:
+        description: "caller routines only: checkout depth; 0 when the routine reads git history"
+        required: false
+        type: number
+        default: 1
+      siblings:
+        description: "caller routines only: space-separated repos to clone (shallow, read-only) beside the caller, or @<path> to a manifest in the caller whose first column names them"
+        required: false
+        type: string
+        default: ""
+      verify-script:
+        description: "caller routines only: a script in the caller run as `bash <script> <report> <caller-dir>`; non-zero blocks filing"
+        required: false
+        type: string
+        default: ""
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN:
         required: false
@@ -151,3 +197,141 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: bash .github/workflows/file-routine-issue.sh "$ISSUE_TITLE" "$RUNNER_TEMP/os-package-availability.md"
+
+  # Run a routine the CALLER authors (see "SECOND MODE" in the header).
+  caller-routine:
+    needs: preflight
+    if: >-
+      needs.preflight.outputs.has_key == 'true' &&
+      inputs.routine != 'os-package-availability'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      issues: write
+    env:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      ROUTINE: ${{ inputs.routine }}
+      ISSUE_TITLE: ${{ inputs.issue-title }}
+      SIBLINGS: ${{ inputs.siblings }}
+      VERIFY_SCRIPT: ${{ inputs.verify-script }}
+      CALLER_NAME: ${{ github.event.repository.name }}
+    steps:
+      # The caller goes into a directory named after itself, so a sibling the routine reads
+      # as ../<repo> (Defense's red-blue mirror) lands where it looks, and a routine reading
+      # the whole fleet (web) gets it with one --add-dir of the workspace.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: ${{ github.event.repository.name }}
+          fetch-depth: ${{ inputs.fetch-depth }}
+      # Core only for the pinned CLI version — sparse, so nothing else of Core is in reach.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: ${{ github.repository_owner }}/dotfiles-core
+          ref: v7 # same major as the callers — see the note on the other job's checkout
+          path: .core-routine
+          sparse-checkout: scripts/tool-versions.env
+          sparse-checkout-cone-mode: false
+      - name: Resolve the routine and its allowed tools
+        run: |
+          # The routine name reaches the prompt, which is an INSTRUCTION channel in a job
+          # holding CLAUDE_CODE_OAUTH_TOKEN: a bare command name or nothing.
+          case "$ROUTINE" in
+          '' | *[!a-z0-9-]*)
+            safe="$(printf '%s' "$ROUTINE" | tr -d '\r\n%:' | cut -c1-40)"
+            echo "::error::routine '${safe}' is not a command name ([a-z0-9-]+)"
+            exit 2
+            ;;
+          esac
+          if [ -z "$ISSUE_TITLE" ]; then
+            echo "::error::issue-title is required for a caller routine"
+            exit 2
+          fi
+          cmd="$GITHUB_WORKSPACE/$CALLER_NAME/.claude/commands/$ROUTINE.md"
+          if [ ! -f "$cmd" ]; then
+            echo "::error::the caller has no .claude/commands/$ROUTINE.md"
+            exit 2
+          fi
+          # allowed-tools from the frontmatter: the only place the routine's capabilities
+          # are stated, so the run can be neither broader nor narrower than its definition.
+          tools="$(awk 'NR == 1 && $0 == "---" { fm = 1; next }
+                        fm && $0 == "---" { exit }
+                        fm && /^allowed-tools:/ { sub(/^allowed-tools:[ \t]*/, ""); print; exit }' "$cmd" |
+            sed -E 's/[[:space:]]*,[[:space:]]*/,/g; s/[[:space:]]+$//')"
+          if [ -z "$tools" ]; then
+            echo "::error::.claude/commands/$ROUTINE.md declares no allowed-tools in its frontmatter"
+            exit 2
+          fi
+          echo "ALLOWED_TOOLS=$tools" >>"$GITHUB_ENV"
+          f=.core-routine/scripts/tool-versions.env
+          if [ ! -f "$f" ]; then echo "::error::$f missing from the dotfiles-core checkout"; exit 1; fi
+          grep '^CLAUDE_CODE_VERSION=' "$f" >>"$GITHUB_ENV"
+      - name: Clone siblings (read-only, shallow, best-effort)
+        if: inputs.siblings != ''
+        env:
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          set -uo pipefail
+          list="$SIBLINGS"
+          case "$list" in
+          @*)
+            manifest="${list#@}"
+            case "$manifest" in
+            /* | *..*) echo "::error::siblings manifest must be a path inside the caller"; exit 2 ;;
+            esac
+            list="$(grep -vE '^[[:space:]]*(#|$)' "$GITHUB_WORKSPACE/$CALLER_NAME/$manifest" | awk '{print $1}')"
+            ;;
+          esac
+          for repo in $list; do
+            case "$repo" in
+            *[!A-Za-z0-9._-]* | .*) echo "::warning::skipping sibling with an unsafe name"; continue ;;
+            esac
+            [ "$repo" = "$CALLER_NAME" ] && continue
+            # Public repos, so no token. A failure costs that one sibling, not the run.
+            git clone --depth 1 --single-branch --quiet \
+              "https://github.com/${OWNER}/${repo}.git" "$GITHUB_WORKSPACE/$repo" ||
+              echo "::warning::could not clone ${repo} — the routine runs without it"
+          done
+      - name: Install Claude Code CLI (pinned)
+        # Fail fast if the pin didn't load — never silently fall back to a floating `latest`.
+        run: npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION:?not loaded from scripts/tool-versions.env}"
+      - name: Run the routine
+        working-directory: ${{ github.event.repository.name }}
+        run: |
+          extra=()
+          if [ -n "$SIBLINGS" ]; then extra=(--add-dir "$GITHUB_WORKSPACE"); fi
+          claude -p "/$ROUTINE" \
+            "${extra[@]}" \
+            --model opus \
+            --permission-mode default \
+            --allowedTools "$ALLOWED_TOOLS" \
+            --output-format text | tee "$RUNNER_TEMP/routine-report.md"
+      - name: Verify the report (caller's gate)
+        if: inputs.verify-script != ''
+        working-directory: ${{ github.event.repository.name }}
+        run: |
+          case "$VERIFY_SCRIPT" in
+          /* | *..* | *[!A-Za-z0-9._/-]*) echo "::error::verify-script must be a plain path inside the caller"; exit 2 ;;
+          esac
+          bash "$VERIFY_SCRIPT" "$RUNNER_TEMP/routine-report.md" "$GITHUB_WORKSPACE/$CALLER_NAME"
+      # A blocked report is not thrown away: it goes to the run summary, to be filed by hand.
+      - name: Publish the unfiled report (gate failed)
+        if: failure() && inputs.verify-script != ''
+        run: |
+          {
+            echo '## Report NOT filed — the verification gate failed'
+            echo
+            echo 'The routine ran, but its report failed the caller'"'"'s verify-script. Fix and file'
+            echo 'by hand, or let the next run supersede it.'
+            echo
+            cat "$RUNNER_TEMP/routine-report.md" 2>/dev/null || echo '_(no report was produced)_'
+          } >>"$GITHUB_STEP_SUMMARY"
+      - name: File the report as an issue (into the caller repo)
+        # GH_TOKEN scoped to this step only; GH_REPO pins the caller, as in the job above.
+        working-directory: ${{ github.event.repository.name }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash .github/workflows/file-routine-issue.sh "$ISSUE_TITLE" "$RUNNER_TEMP/routine-report.md"

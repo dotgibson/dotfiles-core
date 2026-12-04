@@ -79,6 +79,10 @@ for rail in rails:
         text = fh.read()
     # pair each --allowedTools with the nearest PRECEDING `claude -p "/<routine>"`
     for m in re.finditer(r'--allowedTools\s+"([^"]*)"', text):
+        # A value read at RUNTIME ("$ALLOWED_TOOLS") is the caller-routine job, which takes it
+        # from the routine's own frontmatter: mirrored by construction, nothing to compare.
+        if m.group(1).startswith("$"):
+            continue
         before = text[: m.start()]
         names = re.findall(r'claude -p "/([A-Za-z0-9_-]+)[^"]*"', before)
         if not names:
