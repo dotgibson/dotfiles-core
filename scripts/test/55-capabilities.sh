@@ -281,16 +281,10 @@ else
   _cap_rejects "PROVISIONER=atomic, no PKG_COUNT_PENDING and no PKG_APPLY_PENDING (neither relaxation applies)" "$CAPV/proto-decl-not"
   { grep -v '^PKG_INSTALL=' "$CAPEX"; printf 'PROVISIONER=declarative\n'; } >"$CAPV/proto-decl-install"
   _cap_rejects "PROVISIONER=declarative with no PKG_INSTALL (the relaxation is one key wide)" "$CAPV/proto-decl-install"
-  # And the three prototype declarations themselves validate — the files R2 wrote to answer
-  # its question must keep answering it.
-  for _cap_proto in bootc microos nixos; do
-    if [[ -r "$HERE/scripts/research/nonmutable/$_cap_proto.capabilities" ]]; then
-      _cap_accepts "the R2 prototype scripts/research/nonmutable/$_cap_proto.capabilities" "$HERE/scripts/research/nonmutable/$_cap_proto.capabilities"
-    else
-      fail "validator: the R2 prototype $_cap_proto.capabilities is missing from scripts/research/nonmutable/"
-    fi
-  done
-  unset _cap_proto
+  # R2's three prototype declarations were validated here until the research apparatus was
+  # removed: their real successors (dotfiles-Fedora os/fedora.atomic.capabilities,
+  # dotfiles-openSUSE os/opensuse.microos.capabilities, dotfiles-NixOS os/nixos.capabilities)
+  # are linted by each of those repos' own `make check` through scripts/check-capabilities.sh.
   # --packages cross-checks the leading BINARY of each command-valued verb. The
   # PKG_PENDING_* keys are awk data (`^Inst[[:space:]]`, `3`, `|`), so running them through
   # that check would warn that `^Inst[[:space:]]` "is not in packages.txt" — nonsense

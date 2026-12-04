@@ -504,7 +504,7 @@ rm -rf "$PMBIN"
 # it; NixOS has no manager on PATH at all. Three optional keys — PROVISIONER, PKG_APPLY,
 # PKG_APPLY_PENDING (+ _EXIT) — teach `up`, the nudge and the cache that, and every branch
 # is on a key the nine mutable repos never declare. These cases are the R5 shim replay
-# (scripts/research/nonmutable-r5.sh §4) as a unit test: the research declarations'
+# (the since-removed scripts/research/nonmutable-r5.sh §4) as a unit test: the research declarations'
 # package half, a stub manager answering with the guest's measured exit status, and the
 # consumers' stdout asserted — the same shape as every case above.
 #
@@ -517,7 +517,7 @@ hdr "update.zsh on a staged host (#1049)"
 CAPD_STG="$SANDBOX/capstaged"
 rm -rf "$CAPD_STG"
 mkdir -p "$CAPD_STG"
-# The bootc declaration's package half (scripts/research/nonmutable/bootc.capabilities):
+# The bootc declaration's package half (R2's bootc prototype, now dotfiles-Fedora os/fedora.atomic.capabilities):
 # no PKG_COUNT_PENDING, the staged probe answering 77 = staged.
 _DECL_ATOMIC='PROVISIONER=atomic
 PKG_UPGRADE=sudo rpm-ostree upgrade

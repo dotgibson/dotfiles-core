@@ -284,7 +284,7 @@ fi
 #       owner/repo form — so rule 4 is the only thing that can catch them.
 #   (b) COMMAND surfaces — a `docker|podman run|build|pull|create` line, and a Containerfile
 #       `FROM`. THIS RULE WAS KEYED ON A TOOL NAME, NOT ON THE HAZARD, and read one physical
-#       line at a time: research-nonmutable-vm.yml drives containers with PODMAN and builds
+#       line at a time: research-nonmutable-vm.yml (since removed) drove containers with PODMAN and builds
 #       one from a heredoc Containerfile, so three external images walked past the pinning
 #       contract while this gate reported zero violations — a fedora-bootc `FROM`, a
 #       registry:2 run, and bootc-image-builder:LATEST run --privileged with the ref parked
@@ -334,7 +334,7 @@ if _yaml_bool require_container_digest_pin; then
   # A THIRD surface used to be missed here and is now covered by assign() above, because it
   # was THIS RULE'S OWN LESSON RECURRING: #1055 found rule 4 keyed on a TOOL NAME, so podman
   # walked past it; keying on a COMMAND SURFACE has the same shape, because an ASSIGNMENT
-  # hides the literal just as well as a different runtime did. research-nonmutable.yml picks
+  # hides the literal just as well as a different runtime did. research-nonmutable.yml (since removed) picked
   # its image in a `case` (`img='nixos/nix:latest'`), feeds it through the matrix, and runs
   # `docker run … "$IMAGE"` — so the literal never reached a command line, and `"$IMAGE"` is
   # a shape the scrub above must exempt. Two MUTABLE `:latest` tags rode through that file
