@@ -269,12 +269,11 @@ there. That is how dotgibson/dotfiles-nvim#16 sat `BLOCKED` with every row here 
 Which repos can read an org secret is answerable only by an org admin, so instead of a
 check that cannot run, the bot itself ends with a step that fails the run when its PR was
 not App-authored, naming which half was missing. Its PR still opens; the red run is the
-report. **Three bots carry that step today:** Core's `freshness.yml` (both PR jobs),
-dotfiles-nvim's `freshness.yml` (dotgibson/dotfiles-nvim#18) and dotfiles-Windows'
-`vendor-sync.yml` (all three rows; it replaced `nvim-sync.yml`, `starship-sync.yml` and
-`theme-sync.yml` in dotgibson/dotfiles-Windows#304). dotfiles-web's `fleet-sync.yml` still
-falls back silently, so a key un-shared from that repo is still seen by nothing; it needs the
-same step, and so does any new self-PR bot.
+report. **Every self-PR bot in the fleet carries that step today:** Core's `freshness.yml`
+(both PR jobs), dotfiles-nvim's `freshness.yml` (dotgibson/dotfiles-nvim#18), dotfiles-web's
+`fleet-sync.yml` and dotfiles-Windows' `vendor-sync.yml` (all three rows; it replaced
+`nvim-sync.yml`, `starship-sync.yml` and `theme-sync.yml` in dotgibson/dotfiles-Windows#304).
+Any new self-PR bot needs the same step.
 
 **Which is why the org half goes FIRST.** Either order leaves the register red for a
 while — a repo installed before this list names it is an EXTRA row, surplus reach the

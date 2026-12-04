@@ -4,8 +4,8 @@
 
 - **`GITHUB-APP-AUTH.md` names dotfiles-Windows' `vendor-sync.yml`.** The three Windows sync
   bots became one matrix workflow (dotgibson/dotfiles-Windows#304), which also carries the
-  fail-when-no-App-token step, so the doc's list of bots that still fall back silently is down
-  to dotfiles-web's `fleet-sync.yml`.
+  fail-when-no-App-token step. The doc also listed dotfiles-web's `fleet-sync.yml` as falling
+  back silently, which it no longer does; every self-PR bot in the fleet now carries the step.
 
 - **`CHANGELOG.md` keeps `v6.0.0` and newer; `v5.5.0` and older moved to
   `docs/archive/CHANGELOG-v5-and-older.md`.** The file had passed 16,000 lines, two thirds of
