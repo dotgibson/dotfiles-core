@@ -55,7 +55,7 @@ section to answer. It is now narrowed, per mint:
 | `sync-fanout.yml` | the whole installation, deliberately | `contents` + `pull-requests` + `workflows: write`, + `metadata: read` for its install-reach preflight |
 | `fleet-app-scope.yml` | the whole installation, deliberately | `metadata: read` — it reads a repository list and must hold no write verb to do it |
 | `freshness.yml` (×3) | this repository (no `owner:`/`repositories:`) | `contents` + `pull-requests: write` |
-| `dotfiles-Windows`' `nvim-sync.yml`, `starship-sync.yml`, `theme-sync.yml` | that repository (no `owner:`/`repositories:`) | `contents` + `pull-requests: write` |
+| `dotfiles-Windows`' `vendor-sync.yml` (nvim, starship and theme rows) | that repository (no `owner:`/`repositories:`) | `contents` + `pull-requests: write` |
 | `dotfiles-nvim`'s `freshness.yml` | that repository (no `owner:`/`repositories:`) | `contents` + `pull-requests: write` |
 
 `sync-fanout.yml` is the one that keeps **Workflows: write**, and it is load-bearing rather
@@ -269,11 +269,11 @@ there. That is how dotgibson/dotfiles-nvim#16 sat `BLOCKED` with every row here 
 Which repos can read an org secret is answerable only by an org admin, so instead of a
 check that cannot run, the bot itself ends with a step that fails the run when its PR was
 not App-authored, naming which half was missing. Its PR still opens; the red run is the
-report. **Only two bots carry that step today:** Core's `freshness.yml` (both PR jobs) and
-dotfiles-nvim's `freshness.yml` (dotgibson/dotfiles-nvim#18). dotfiles-web's
-`fleet-sync.yml` and dotfiles-Windows' `nvim-sync.yml`, `starship-sync.yml` and
-`theme-sync.yml` still fall back silently, so a key un-shared from either repo is still
-seen by nothing; each needs the same step, and so does any new self-PR bot.
+report. **Every self-PR bot in the fleet carries that step today:** Core's `freshness.yml`
+(both PR jobs), dotfiles-nvim's `freshness.yml` (dotgibson/dotfiles-nvim#18), dotfiles-web's
+`fleet-sync.yml` and dotfiles-Windows' `vendor-sync.yml` (all three rows; it replaced
+`nvim-sync.yml`, `starship-sync.yml` and `theme-sync.yml` in dotgibson/dotfiles-Windows#304).
+Any new self-PR bot needs the same step.
 
 **Which is why the org half goes FIRST.** Either order leaves the register red for a
 while — a repo installed before this list names it is an EXTRA row, surplus reach the
