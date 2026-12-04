@@ -1,5 +1,15 @@
 ## [Unreleased]
 
+### Added
+
+- **`CLAUDE.fleet.md`: the agent rules every repo shares, authored once.** Nine OS and
+  Role repos each carried the same ~20 lines in their `CLAUDE.md` — the layer model, the
+  read-only `core/` rule and the `read-tree` sync mechanism — and the copies had started
+  to drift. The file rides in `core/` as a `core.vendor` entry, so each repo can replace
+  its copy with one `@core/CLAUDE.fleet.md` import once this release fans out. It lives
+  in Core rather than `dotgibson/.github` because an `@` import only resolves to a file
+  on disk, and `core/` is the one place every consumer already has.
+
 ### Changed
 
 - **`CHANGELOG.md` keeps `v6.0.0` and newer; `v5.5.0` and older moved to

@@ -5,6 +5,11 @@ the shared context that keeps every routine (and every ad-hoc edit) reasoning
 from the system's real rules instead of guessing. Keep it short and true; when a
 rule here drifts from `README.md` / `CONTRIBUTING.md`, those win — fix this.
 
+The rules every repo shares — and that each OS and Role repo imports from its vendored
+`core/` — live in [`CLAUDE.fleet.md`](CLAUDE.fleet.md):
+
+@CLAUDE.fleet.md
+
 ## What this repo is
 
 `dotfiles-core` is the **single source of truth** for the Core layer of a
