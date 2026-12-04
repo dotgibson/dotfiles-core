@@ -162,7 +162,7 @@ jobs:
   # here moved to that repo, which has a real Neovim to test a bump against. What is left
   # for Core is the other half — noticing that the PIN has stopped moving.
   #
-  # REPORT ONLY, no PR, and that is deliberate. NVIM-SPLIT-PROPOSAL.md §7(3) decided Core
+  # REPORT ONLY, no PR, and that is deliberate. docs/archive/NVIM-SPLIT-PROPOSAL.md §7(3) decided Core
   # adopts the editor with a Core release rather than on every nvim release, so a bot that
   # opened a bump PR per release would reimport exactly the churn the extraction removed.
   # The nudge exists so "at Core's pace" cannot decay into "never".

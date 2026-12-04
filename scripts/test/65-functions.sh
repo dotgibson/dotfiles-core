@@ -886,7 +886,7 @@ check "core-doctor's install hint offers a per-tool template, not a paste-ready 
      && [[ $out == *"sudo apt install <pkg>"* ]] \
      && [[ $out != *"sudo apt install eza"* ]] \
      && [[ $out == *"command names"* ]]'
-# THE STAGED HOST (#1049, NON-MUTABLE-HOST-PROPOSAL.md §4.2). Two declared facts change the
+# THE STAGED HOST (#1049, docs/archive/NON-MUTABLE-HOST-PROPOSAL.md §4.2). Two declared facts change the
 # hint, both read through the same _core_cap seam. On bootc/MicroOS a change already STAGED
 # means a tool the operator layered is on no PATH until the reboot — "install with" would
 # have them install it twice; _core_cap_staged (band 02, absent from this harness, so

@@ -57,7 +57,7 @@ plugin _build hooks_ inside this token-bearing job — a supply-chain path to
 it against and no token to lose. What is left here only `git ls-remote`s tags.
 
 Exit 2 means behind; the remedy is **not** a PR from this routine. Core adopts the editor with
-a Core release (`NVIM-SPLIT-PROPOSAL.md` §7(3)), so report the lag and let the release take it.
+a Core release (`docs/archive/NVIM-SPLIT-PROPOSAL.md` §7(3)), so report the lag and let the release take it.
 The editor's own plugin-bump PRs are in `dotfiles-nvim` — triage them there.
 
 ## Is the bot even alive?

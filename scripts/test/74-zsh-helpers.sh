@@ -499,7 +499,7 @@ _upcheck "count: a ';' in a declared value is an argument, never a command separ
   "_pkgup_list >/dev/null 2>&1; [[ ! -e '$CAPD_UP/pwned' ]]"
 rm -rf "$PMBIN"
 
-# ── update.zsh on a staged host (#1049, NON-MUTABLE-HOST-PROPOSAL.md §4.2) ──────
+# ── update.zsh on a staged host (#1049, docs/archive/NON-MUTABLE-HOST-PROPOSAL.md §4.2) ──────
 # An atomic (bootc) or transactional (MicroOS) host STAGES an upgrade and a reboot applies
 # it; NixOS has no manager on PATH at all. Three optional keys — PROVISIONER, PKG_APPLY,
 # PKG_APPLY_PENDING (+ _EXIT) — teach `up`, the nudge and the cache that, and every branch

@@ -10,17 +10,17 @@
 > landed** (2026-09-14): #973 (the four-helper ratchet, 9/9), #975 (§10 Q3), #976 (the
 > hook, `blib_main`) and #986 (the driver fleet-wide: eight callers, MacBook exempt by
 > design), #999 (the scaffold writes the driver form) — §5's split shipped in #970. This
-> file is a closed record, the way `V5-PROPOSAL.md` is. It named the **non-mutable host**
+> file is a closed record, the way `docs/archive/V5-PROPOSAL.md` is. It named the **non-mutable host**
 > (§10) as the next major's content — the one roadmap theme with an external forcing
-> function, planned in `NON-MUTABLE-HOST-PROPOSAL.md`, research first — and the research
+> function, planned in `docs/archive/NON-MUTABLE-HOST-PROPOSAL.md`, research first — and the research
 > took the major away: that theme shipped 2026-09-15 → 2026-09-16 as four minors,
 > `v7.6.0`–`v7.9.0`, because R2 measured the schema additive (§10's new *Closed.* finding
 > records it). So the next major's content is again unwritten. The nvim split has its own
-> document, `NVIM-SPLIT-PROPOSAL.md`. Nothing here schedules either.
+> document, `docs/archive/NVIM-SPLIT-PROPOSAL.md`. Nothing here schedules either.
 >
 > Written when Core was at `7.3.0` with an empty `[Unreleased]`, no open PRs, and a
 > **Breaking Backlog milestone with zero open issues** — as the content of a major, because
-> there was none to find. That is the same situation `V5-PROPOSAL.md` was written into,
+> there was none to find. That is the same situation `docs/archive/V5-PROPOSAL.md` was written into,
 > and `CHANGELOG.md` records the reasoning: *"the machinery for cutting a major was
 > documented and rehearsed while the content of one was not written down anywhere."* The
 > answer this time was that the content did not survive measurement, which is a result.
@@ -237,7 +237,7 @@ written the shared implementation four times and the fleet has taken it once.
 `dotfiles-MacBook` — the repo `ARCHITECTURE.md` names the **reference implementation**,
 synced first as the canary — is absent from four of the eight rows and carries its own
 `fail_note` / `print_ledger` instead. It is also the size outlier, and the spread has
-**widened** since `V5-PROPOSAL.md` §11 deferred this work:
+**widened** since `docs/archive/V5-PROPOSAL.md` §11 deferred this work:
 
 ```text
 MacBook 1604   Gentoo 1312   Fedora 795   openSUSE 667
@@ -427,7 +427,7 @@ a major was needed as the occasion. Each bullet carries its outcome.
   block is now a historical record presented as a live one. Exactly the drift class
   `/doc-audit` exists to catch.
 - *Fixed.* **`CLAUDE.md` says the audit runs "§1..§9l".** Four sections past that exist.
-- *Fixed in the change that recorded §4.4.* **`V5-PROPOSAL.md`'s status header is
+- *Fixed in the change that recorded §4.4.* **`docs/archive/V5-PROPOSAL.md`'s status header is
   wrong.** It records `#690` and `#694` as *"still open"*; both are closed (both in
   v7.0.0, and `PORTABILITY.md` §5 is the surface `#694` declared). With §10's milestone
   findings, that file becomes a fully closed record.
@@ -567,7 +567,7 @@ force an `X.0.0` the content does not earn.
   minor. The milestone was right about the destination and wrong about the bump class.
 - *Closed.* **The non-mutable-host milestone shipped, and it shipped as minors.** The
   non-goal below calls it *"the right **next** major"* whose schema break makes every
-  vendoring repo re-author its declaration. `NON-MUTABLE-HOST-PROPOSAL.md` §5 R2 measured
+  vendoring repo re-author its declaration. `docs/archive/NON-MUTABLE-HOST-PROPOSAL.md` §5 R2 measured
   that and found the opposite: **additive** — six *optional* capability keys, and not one
   repo re-authored anything. It landed as `v7.6.0` (the consumers, `#1049`), `v7.7.0` (the
   CI input, `#1050`), `v7.8.0` and `v7.9.0` (the atomic and transactional variants' matrix
@@ -591,13 +591,13 @@ force an `X.0.0` the content does not earn.
   of this one because no work has started and the design needs research first, not because
   it is less important. It is, in fact, more.
 - **The nvim split.** ~6,400 LOC and ~51 plugins inside a repo whose single gate is a
-  shell audit, deferred in v4, in `V5-PROPOSAL.md` §11, and again. It cannot be scheduled
+  shell audit, deferred in v4, in `docs/archive/V5-PROPOSAL.md` §11, and again. It cannot be scheduled
   until the decision it is waiting on is made — **extract** to a `dotfiles-nvim` vendored
   the way Core is (the seam is half-cut: `dotfiles-Windows` already mirrors `nvim/` via
   `nvim-sync.ps1`), or **freeze** it against a pinned Neovim. Three deferrals is the
   signal that it needs its own release, not a fourth ride-along slot — so it does not get
   one here.
-  **Resolved since.** `NVIM-SPLIT-PROPOSAL.md` picked **extract**, and it shipped as a
+  **Resolved since.** `docs/archive/NVIM-SPLIT-PROPOSAL.md` picked **extract**, and it shipped as a
   minor rather than the major this bullet expected — nothing an OS repo consumes changed
   shape. `dotgibson/dotfiles-nvim` owns the editor and Core vendors it behind `nvim.lock`.
 - **Retiring the bare verb names** (`up`, `serve`, `gsync`, `maint-*`). `#692` closed
@@ -622,13 +622,13 @@ force an `X.0.0` the content does not earn.
 1. ~~**§4.4 — repo-internal hook or declared overlay?**~~ **Answered 2026-09-13: the
    hook.** With §3 already shipped as minors, that leaves this release a major on nothing —
    see the status header and §4.4.
-2. ~~**`CHANGELOG.md`: dropped or promoted?**~~ **Answered: promoted.** `V5-PROPOSAL.md`
+2. ~~**`CHANGELOG.md`: dropped or promoted?**~~ **Answered: promoted.** `docs/archive/V5-PROPOSAL.md`
    §9 recorded this and declined to settle it. `#680` shipped, `core whatsnew` exists, and
    `CHANGELOG.recent.md` is in `core.vendor` as its backing store while the full 947 KB
-   `CHANGELOG.md` is repo-meta. The sentence in `V5-PROPOSAL.md` that said it was open is
+   `CHANGELOG.md` is repo-meta. The sentence in `docs/archive/V5-PROPOSAL.md` that said it was open is
    struck.
 3. **Does the `core.vendor` consumer list get rationalised or transcribed?**
-   `V5-PROPOSAL.md` §11 asked this and it was **left unfound**. Only Alpine calls
+   `docs/archive/V5-PROPOSAL.md` §11 asked this and it was **left unfound**. Only Alpine calls
    `verify-atuin-guard.sh`; only MacBook sources `scripts/lib/common.sh`;
    `scripts/check-links.sh` is vendored with **no caller yet, deliberately**. Some of
    those are probably accidents, and every major is another moment to find out.

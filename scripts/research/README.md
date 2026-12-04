@@ -24,7 +24,7 @@ question can be **re-asked on purpose**, not so it is re-asked on a clock.
 - **`lib/atuin-db.sh`** — the one row-count SQL and WAL checkpoint both scripts read atuin's
   history DB with. Sourced, mode 100644, never run.
 
-## The non-mutable host (archived, R1–R6, `NON-MUTABLE-HOST-PROPOSAL.md` §5, #1004)
+## The non-mutable host (archived, R1–R6, `docs/archive/NON-MUTABLE-HOST-PROPOSAL.md` §5, #1004)
 
 **The phase is closed.** Every item R1–R6 asked is measured, R1's last three cells closed
 on 2026-09-16 (#1052), the §4.6 runbook landed, and the proposal is now a SHIPPED record.
@@ -58,7 +58,7 @@ be **re-asked on purpose**. Nothing schedules them: both `research-nonmutable.ym
   inventories the home, runs the repo's `bootstrap.sh --links-only` OVER it and records
   the fight. `research-nonmutable.yml`'s `homemanager` leg runs it standalone on a
   mutable Fedora; the VM leg's NixOS guest gets it as a NixOS module. Adopt / coexist /
-  reject is read off the reports — and was: coexist, `NON-MUTABLE-HOST-PROPOSAL.md` §5
+  reject is read off the reports — and was: coexist, `docs/archive/NON-MUTABLE-HOST-PROPOSAL.md` §5
   "R3 findings".
 
 - **`nonmutable/r4/dotfiles-{Fedora,openSUSE}.patch`** + **`nonmutable-variant.sh`** — R4's

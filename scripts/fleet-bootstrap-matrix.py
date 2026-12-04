@@ -56,7 +56,7 @@ def legs(repo_dir: pathlib.Path):
             if not image:
                 continue
             # A caller that forces a STAGED host's provisioning branch (`provisioner: atomic`
-            # / `transactional`, NON-MUTABLE-HOST-PROPOSAL.md §4.4, #1050) has no leg here.
+            # / `transactional`, docs/archive/NON-MUTABLE-HOST-PROPOSAL.md §4.4, #1050) has no leg here.
             # This sweep installs for real in the container, and the container is not the
             # host: it has no /run/ostree-booted and a writable /usr, so an unstubbed run
             # walks the variant's MUTABLE branch — a green tick over the wrong code. The

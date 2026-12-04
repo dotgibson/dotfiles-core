@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/research/nonmutable-r6.sh — R6 of NON-MUTABLE-HOST-PROPOSAL.md (#1004): what CI
+# scripts/research/nonmutable-r6.sh — R6 of docs/archive/NON-MUTABLE-HOST-PROPOSAL.md (#1004): what CI
 # can hold. Inside the CONTAINER image a target repo would name in its bootstrap-test.yml
 # caller, run each reusable leg's recipe — the same shell bootstrap-test.yml runs — against
 # the sibling with the R4 variant applied, and record what passes, what the stubs

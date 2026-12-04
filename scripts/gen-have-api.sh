@@ -18,7 +18,7 @@
 #   · VENDORING PORTABILITY.md would put the contract beside the code that implements
 #     it, which is the cleanest story — but it is a core.vendor allowlist change,
 #     requires retraining core-integrity in lockstep, and ships 270 lines of prose the
-#     OS repos have never needed. V5-PROPOSAL.md §4 treats an allowlist change as a
+#     OS repos have never needed. docs/archive/V5-PROPOSAL.md §4 treats an allowlist change as a
 #     major-version concern in its own right.
 #   · DECLARING IT IN scripts/lib/common.sh needs no generator at all, since that file
 #     is already vendored and already holds the matcher. But it inverts "the doc is the

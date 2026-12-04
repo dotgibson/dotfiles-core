@@ -203,7 +203,7 @@ else
   # resolve reads as "nothing to do". Omission is how you turn it off.
   { cat "$CAPEX"; printf 'PKG_COUNT_EXIT_TRUSTED=0\n'; } >"$CAPV/trust-zero"
   _cap_rejects "PKG_COUNT_EXIT_TRUSTED=0 (omit it to mean off)" "$CAPV/trust-zero"
-  # ── the non-mutable host keys (NON-MUTABLE-HOST-PROPOSAL.md §4, #1004 — SHIPPED) ────
+  # ── the non-mutable host keys (docs/archive/NON-MUTABLE-HOST-PROPOSAL.md §4, #1004 — SHIPPED) ────
   # Four OPTIONAL keys, all of them read by `up`, the nudge, the maint runner and
   # core-doctor since #1049 (R2 prototyped six; PKG_PENDING_EXIT_NONE / _SOME were retired
   # unread in #1128 and are pinned as REJECTED below), plus the TWO relaxations of

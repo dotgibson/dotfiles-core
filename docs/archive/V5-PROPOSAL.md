@@ -5,7 +5,7 @@
 > and [#694](https://github.com/dotgibson/dotfiles-core/issues/694), both landed in
 > `v7.0.0` (closed 2026-09-03 and 2026-09-04; `PORTABILITY.md` §5 is the `HAVE_*` surface
 > #694 declared). Nothing here is open and nothing is awaiting a verdict. What §11 deferred
-> was picked up by `V8-PROPOSAL.md`, which records what became of it.
+> was picked up by `docs/archive/V8-PROPOSAL.md`, which records what became of it.
 >
 > **The major it proposes is `v6.0.0`, not `v5.0.0`.**
 > [#736](https://github.com/dotgibson/dotfiles-core/issues/736) renumbered the roadmap's
@@ -475,7 +475,7 @@ major.
 1. ~~**`CHANGELOG.md`: dropped or promoted?**~~ **Answered: promoted.** #680 shipped
    `core whatsnew`, `CHANGELOG.recent.md` is in `core.vendor` as its backing store, and
    the full `CHANGELOG.md` stays repo-meta. The recommendation held: #680 was built first
-   and §4 inherited a file with a stated consumer. (Recorded in `V8-PROPOSAL.md` §10.)
+   and §4 inherited a file with a stated consumer. (Recorded in `docs/archive/V8-PROPOSAL.md` §10.)
 2. ~~**Is `HAVE_*` a supported downstream API, or internal?**~~ **Answered:
    supported, enumerated** — see §5.2. The "five existing consumers" were one, so no
    migration was needed either way.
@@ -485,4 +485,4 @@ major.
 4. **Does the consumer list in §4 get rationalised or transcribed?** Only Alpine
    calls `verify-atuin-guard.sh`; only MacBook calls `test-core.sh`. Some of those
    are probably accidents, and this is the moment to find out. *Left unfound in v6;
-   carried forward as `V8-PROPOSAL.md` §10 question 3.*
+   carried forward as `docs/archive/V8-PROPOSAL.md` §10 question 3.*

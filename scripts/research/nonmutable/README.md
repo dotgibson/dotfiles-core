@@ -1,7 +1,7 @@
 # scripts/research/nonmutable/ — R2 of the non-mutable host proposal (#1004)
 
 Three **prototype** `os.capabilities` declarations, one per target family, written after
-R1 measured what each host actually does (`NON-MUTABLE-HOST-PROPOSAL.md` §5). They are
+R1 measured what each host actually does (`docs/archive/NON-MUTABLE-HOST-PROPOSAL.md` §5). They are
 **not** fleet declarations: no repo links them and the fleet's own files are untouched.
 They exist to answer R2's question with files that validate rather than with prose — and,
 since #1049, their package half is the fixture the unit suite replays `up`, the nudge, the

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/research/nonmutable-host.sh — R1 of NON-MUTABLE-HOST-PROPOSAL.md §5, the
+# scripts/research/nonmutable-host.sh — R1 of docs/archive/NON-MUTABLE-HOST-PROPOSAL.md §5, the
 # measurable half: run a fleet repo's bootstrap, UNCHANGED, on an atomic/transactional/
 # declarative target and write down what the host actually is and what the driver
 # actually did. One target per run; the report is Markdown, meant to be pasted (after

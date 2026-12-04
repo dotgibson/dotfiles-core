@@ -89,7 +89,7 @@ make audit                          # the one gate — must be green before tagg
 git checkout -b release/vX.Y.Z
 
 # 1b. Adopt the editor, if it has moved. THIS release is the only place the pin moves
-#     (NVIM-SPLIT-PROPOSAL.md §7(3)), so a behind nvim.lock is a thing to DO here, not a
+#     (docs/archive/NVIM-SPLIT-PROPOSAL.md §7(3)), so a behind nvim.lock is a thing to DO here, not a
 #     reason to hold the release. `make check-nvim` names the newest release; pass it to
 #     --ref. nvim/ and nvim.lock land in ONE commit, or audit §9q reds the window between
 #     them. Skip the whole step when the pin is already current.
@@ -277,7 +277,7 @@ What you do with the alias depends on the bump you chose in §1.0
 
 The alias handling above is the *mechanical* difference between a major and a minor. It is
 not the whole cost, and the rest is easy to discover one item at a time, late. This is the
-one place they are gathered. The list came out of `V8-PROPOSAL.md` §7 — written for a major
+one place they are gathered. The list came out of `docs/archive/V8-PROPOSAL.md` §7 — written for a major
 that never happened, and kept because, in its own words, the costs *"belong to **any**
 major, and the next one will need exactly this list."* Work it top to bottom.
 
@@ -297,7 +297,7 @@ major, and the next one will need exactly this list."* Work it top to bottom.
    workflows), **§8a-bis** (the copyable `@vN` caller examples in workflow headers) and
    **§8a-ter** (the first-vendor pin recipes in `ARCHITECTURE.md`, `VENDORING.md`,
    `PORTING-MATRIX.md`, `sync-core.sh` and `new-os-repo.sh`). Count them before you start,
-   rather than trusting a number frozen into this doc — `V8-PROPOSAL.md` §7 said *"roughly
+   rather than trusting a number frozen into this doc — `docs/archive/V8-PROPOSAL.md` §7 said *"roughly
    thirty"* and was stale within a fortnight:
 
    ```bash
@@ -682,7 +682,7 @@ Cut it there, then adopt it here. **Nothing is automatic**, and that is the desi
    installs the committed plugin pins, starts Neovim and runs `:checkhealth` — the checks
    Core structurally cannot run.
 2. **Core adopts at its own pace.** The pin moves **with a Core release and nowhere else**
-   (`NVIM-SPLIT-PROPOSAL.md` §7(3)): adopting every editor release would reimport exactly
+   (`docs/archive/NVIM-SPLIT-PROPOSAL.md` §7(3)): adopting every editor release would reimport exactly
    the churn the extraction removed. So there is no bump PR — the bump is step 1b of §1.1
    above, run by whoever cuts the Core release.
 3. **`dotfiles-Windows` adopts weekly**, by bot. Its `nvim-sync` job (Tuesdays 08:00 UTC,

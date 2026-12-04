@@ -19,7 +19,7 @@
 >
 > This is the planning document for the roadmap milestone *"the non-mutable host"* — the
 > one theme on the roadmap with an external forcing function rather than an internal
-> cleanup. `V8-PROPOSAL.md` §10 named it the right **next** major and put it out of scope
+> cleanup. `docs/archive/V8-PROPOSAL.md` §10 named it the right **next** major and put it out of scope
 > *"because no work has started and the design needs research first."* The research
 > happened, and it took the major away: §4 is the proposal it produced, §4.6 the runbook,
 > §5 the measurements every line of it cites. It is written in the "Current → Proposed →
@@ -129,7 +129,7 @@ existing repo, or a new one.
 
 ### 2.3 What bootstrap assumes it can write
 
-The driver (`lib/bootstrap-lib.sh :: blib_main`, `V8-PROPOSAL.md` §4.2) and the hooks the
+The driver (`lib/bootstrap-lib.sh :: blib_main`, `docs/archive/V8-PROPOSAL.md` §4.2) and the hooks the
 eight repos define assume:
 
 - **An escalator exists and package installs are synchronous.** `blib_resolve_su` finds
@@ -405,7 +405,7 @@ them did, on 2026-09-16.
 
 Six research items, each with a deliverable, measured on real hosts, before any code
 changes to Core. Timebox: **three weeks of calendar time**, revisited if a host cannot be
-stood up. Findings are recorded **in this file** under each item, the way `V8-PROPOSAL.md`
+stood up. Findings are recorded **in this file** under each item, the way `docs/archive/V8-PROPOSAL.md`
 §6 carried its outcomes inline.
 
 ### R1 — Stand up the three hosts and run the fleet against them, unchanged
@@ -1446,7 +1446,7 @@ paid**: R2 found the schema additive, and §4.5 is the list that applies.
 
 - **Every OS repo re-authors `os/*.capabilities`** under a versioned schema; the
   fan-out's audit (`§9c`) is red fleet-wide until they do — the same coordinated event
-  `V5-PROPOSAL.md` §9 planned and never had to run. The v5 migration runbook is the
+  `docs/archive/V5-PROPOSAL.md` §9 planned and never had to run. The v5 migration runbook is the
   template.
 - **`PORTING-MATRIX.md`'s generated table** gains a column and the footnotes gain three
   targets' package availability — `/os-package-availability` does the footnotes.
@@ -1466,7 +1466,7 @@ paid**: R2 found the schema additive, and §4.5 is the list that applies.
   (measured) and that it must not (the entry deadlock, §5 R3 findings); either way `core/`
   stays the vendored source of truth and `core.lock` the provenance. A declarative
   provisioner is a provisioner, not a distribution mechanism.
-- **The nvim split.** Its own document, `NVIM-SPLIT-PROPOSAL.md`.
+- **The nvim split.** Its own document, `docs/archive/NVIM-SPLIT-PROPOSAL.md`.
 
 ## 8. Open questions
 

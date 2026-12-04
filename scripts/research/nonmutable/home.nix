@@ -1,4 +1,4 @@
-# scripts/research/nonmutable/home.nix — R3 of NON-MUTABLE-HOST-PROPOSAL.md (#1004):
+# scripts/research/nonmutable/home.nix — R3 of docs/archive/NON-MUTABLE-HOST-PROPOSAL.md (#1004):
 # the home-manager module that tries to own what a fleet bootstrap wires. NOT a shipped
 # config: it exists to be applied on a real NixOS and on a mutable host, and to have the
 # driver run over the result, so the proposal can say "adopt / coexist / reject" from a

@@ -516,7 +516,7 @@ fi
 rm -f "$_MRT/bin/timeout" "$_MRT/bin/brew"
 
 # ── the staged host: MAINT_UNATTENDED_UPGRADE under atomic is STAGE ONLY (#1049) ──
-# NON-MUTABLE-HOST-PROPOSAL.md §4.2: on bootc the runner's unattended `rpm-ostree upgrade`
+# docs/archive/NON-MUTABLE-HOST-PROPOSAL.md §4.2: on bootc the runner's unattended `rpm-ostree upgrade`
 # stages a deployment and PKG_APPLY (a reboot) makes it live. The runner PRINTS that verb
 # and never runs it, and the STAGED question (PKG_APPLY_PENDING, asked AFTER the apply so
 # the deployment it just queued is seen) lands in the nudge cache as lines 3–4, the shape

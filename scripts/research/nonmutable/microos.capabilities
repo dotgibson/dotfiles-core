@@ -1,5 +1,5 @@
 # scripts/research/nonmutable/microos.capabilities — R2 PROTOTYPE, not a fleet declaration
-# (NON-MUTABLE-HOST-PROPOSAL.md §5 R2, #1004). What dotfiles-openSUSE's
+# (docs/archive/NON-MUTABLE-HOST-PROPOSAL.md §5 R2, #1004). What dotfiles-openSUSE's
 # os/opensuse.capabilities WOULD become on MicroOS / Aeon (ID="opensuse-microos" /
 # "opensuse-aeon", ID_LIKE carrying opensuse-tumbleweed — a Tumbleweed base, so `dup`),
 # every value measured on a booted MicroOS 20260911 guest (research-nonmutable-vm.yml,

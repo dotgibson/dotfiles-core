@@ -1,6 +1,6 @@
 # .github/workflows/research-nonmutable.yml
 # ──────────────────────────────────────────────────────────────────────────────
-# R1 of NON-MUTABLE-HOST-PROPOSAL.md §5 (#1004): run the fleet's bootstrap, UNCHANGED, on
+# R1 of docs/archive/NON-MUTABLE-HOST-PROPOSAL.md §5 (#1004): run the fleet's bootstrap, UNCHANGED, on
 # the three non-mutable target families and record what the host is and what the driver
 # did. Manual only (workflow_dispatch) — this is research, not a gate; nothing here is
 # required and nothing here blocks a PR. Each leg runs scripts/research/nonmutable-host.sh

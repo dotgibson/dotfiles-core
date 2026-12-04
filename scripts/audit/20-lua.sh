@@ -16,7 +16,7 @@
 # CORE DOES NOT AUTHOR THE EDITOR ANY MORE, so why lint it here at all? nvim/ is a
 # vendored copy of dotgibson/dotfiles-nvim (#1123), whose own gate luachecks the same tree
 # against a real Neovim before the release this repo pins. This leg is therefore
-# defence-in-depth, kept for the reason NVIM-SPLIT-PROPOSAL.md §7(2) gives — it is the
+# defence-in-depth, kept for the reason docs/archive/NVIM-SPLIT-PROPOSAL.md §7(2) gives — it is the
 # cheapest leg there is — and NOT, as §7(2) also says, because it is what would catch a
 # corrupt sync. §9q catches that, by comparing the committed tree of nvim/ against
 # nvim.lock's nvim_tree, byte for byte and with no network. A corrupt sync cannot reach

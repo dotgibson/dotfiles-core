@@ -1,5 +1,5 @@
 # scripts/research/nonmutable/bootc.capabilities — R2 PROTOTYPE, not a fleet declaration
-# (NON-MUTABLE-HOST-PROPOSAL.md §5 R2, #1004). What dotfiles-Fedora's os/fedora.capabilities
+# (docs/archive/NON-MUTABLE-HOST-PROPOSAL.md §5 R2, #1004). What dotfiles-Fedora's os/fedora.capabilities
 # WOULD become on Silverblue / a bootc host, written with the existing keys plus the four
 # prototype ones, every value either measured on a booted fedora-bootc:42 guest
 # (research-nonmutable-vm.yml, runs 34819015395 and 34820719480) or marked "to verify".
