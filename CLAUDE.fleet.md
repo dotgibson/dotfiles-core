@@ -27,7 +27,9 @@ offensive. Changes with the OS → the OS repo. Changes with the operator → a 
 `core/` is a **vendored copy** of `dotfiles-core`. Anything changed under it is
 overwritten on the next sync, and `core-integrity` reports a hand-edit as **TAMPERED**.
 Fix it upstream in `dotfiles-core`, green `make audit` there, and let the release fan-out
-bring it back.
+bring it back. The one exception is the editor: `core/nvim/` is owned by `dotfiles-nvim`,
+and even Core's own copy is vendored (audit §9q fails on a hand-edit). Fix an editor bug in
+`dotfiles-nvim`, then bump Core's `nvim.lock` pin and let the release carry it.
 
 The sync is a **pinned fetch plus `git read-tree --prefix=core/`**, with `core.lock`
 recording the commit — **not** `git subtree` (dotgibson/dotfiles-core#587). A
