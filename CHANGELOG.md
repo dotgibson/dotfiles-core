@@ -1,5 +1,16 @@
 ## [Unreleased]
 
+### Removed
+
+- **The non-mutable-host research apparatus.** `research-nonmutable.yml`,
+  `research-nonmutable-vm.yml`, the `scripts/research/nonmutable-*.sh` probes, the R2
+  prototype declarations and the R4 patches answered R1–R6 once; the findings shipped in
+  `v7.6.0`–`v7.9.0` and are recorded in `docs/archive/NON-MUTABLE-HOST-PROPOSAL.md` §5.
+  Both workflows were `workflow_dispatch`-only and nothing ran them. About 6,700 lines go;
+  git history keeps them. The suite's check that the three prototypes still validate goes
+  with them, since their real successors are linted in their own repos, and
+  `modern-baseline.yml` rule 8's runner-job count drops from 59 to 52.
+
 ### Changed
 
 - **The five closed design records moved to `docs/archive/`.** `V5-PROPOSAL.md`,

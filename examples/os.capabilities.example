@@ -131,7 +131,7 @@ MAINT_UNATTENDED_UPGRADE=1
 # mutable). Three fleet declarations use them, and they are the ones to copy from:
 # dotfiles-Fedora/os/fedora.atomic.capabilities,
 # dotfiles-openSUSE/os/opensuse.microos.capabilities and dotfiles-NixOS/os/nixos.capabilities
-# (R2's earlier prototypes are kept under scripts/research/nonmutable/, which nothing links).
+# (R2's earlier prototypes lived under scripts/research/nonmutable/ until that research closed; see git history).
 # Since #1049 `up`, the shell-start nudge, the maint runner and core-doctor read every one
 # of them. (R2 prototyped six; PKG_PENDING_EXIT_NONE / _SOME were retired unread in #1128 —
 # the validator refuses them as unknown keys now.)
