@@ -12,7 +12,7 @@
 #   scripts/sync-nvim.sh <remote-or-url>  # pull from a specific remote / URL / local clone
 #   scripts/sync-nvim.sh --check          # report whether upstream is ahead; touch nothing
 #
-# --ref is the NORMAL bump, not the exotic one. NVIM-SPLIT-PROPOSAL.md §7(3) says Core
+# --ref is the NORMAL bump, not the exotic one. docs/archive/NVIM-SPLIT-PROPOSAL.md §7(3) says Core
 # adopts the editor at a RELEASE, with a Core release — so a bump names a tag. A bare run
 # follows nvim_branch's tip, which is for checking what is coming, not for pinning.
 #
@@ -22,7 +22,7 @@
 # already exists. `read-tree --prefix=nvim/` has no such requirement and is exactly what
 # core_vendor_materialize does on the outbound side — it stages the upstream tree OBJECT,
 # so file modes and bytes arrive unchanged. That is not a stylistic preference: the
-# byte-identical assertion in NVIM-SPLIT-PROPOSAL.md §3.5 step 2 is only meaningful if the
+# byte-identical assertion in docs/archive/NVIM-SPLIT-PROPOSAL.md §3.5 step 2 is only meaningful if the
 # transport cannot perturb content, which rules out rsync and any copy loop.
 #
 # COMMITS NOTHING — it stages. The caller lands nvim/ and nvim.lock in ONE commit, for
@@ -184,7 +184,7 @@ git add -- "$LOCK" || die "could not stage $LOCK"
 printf 'sync-nvim: nvim.lock  %s -> %s  (v%s, %s)\n' "${old_sha:0:12}" "${new_sha:0:12}" "$new_version" "$new_tag"
 if [[ "$before_tree" == "$new_tree" ]]; then
   # The byte-identical case, and it is the EXPECTED one for the first sync
-  # (NVIM-SPLIT-PROPOSAL.md §3.5 step 2). Say so out loud: an operator who sees no diff
+  # (docs/archive/NVIM-SPLIT-PROPOSAL.md §3.5 step 2). Say so out loud: an operator who sees no diff
   # should be told that is the assertion passing, not that the sync did nothing.
   printf 'sync-nvim: %s/ is byte-identical (tree %s) — only the lock moved.\n' "$PREFIX" "${new_tree:0:12}"
 else

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/research/nonmutable-home-manager.sh — R3 of NON-MUTABLE-HOST-PROPOSAL.md
+# scripts/research/nonmutable-home-manager.sh — R3 of docs/archive/NON-MUTABLE-HOST-PROPOSAL.md
 # (#1004): apply scripts/research/nonmutable/home.nix against an OS repo checkout, record
 # what home-manager owns, then run the repo's bootstrap --links-only OVER it and record the
 # fight — which files each side claims, what the driver backs up, what home-manager

@@ -1,4 +1,4 @@
-# R4 prototype patch for dotgibson/dotfiles-openSUSE — NOT a shipped change (NON-MUTABLE-HOST-PROPOSAL.md §5 R4, #1004).
+# R4 prototype patch for dotgibson/dotfiles-openSUSE — NOT a shipped change (docs/archive/NON-MUTABLE-HOST-PROPOSAL.md §5 R4, #1004).
 # Base: 03b614a32680795c3472daf21d364e49c67c719a (origin/main on 2026-09-14). Applied by scripts/research/nonmutable-variant.sh on a booted guest.
 # Iteration 2 (R4) + the R5 keys in the declaration + the R6 CI seam (BOOTSTRAP_PROVISIONER forces the host marker).
 diff --git i/bootstrap.sh w/bootstrap.sh

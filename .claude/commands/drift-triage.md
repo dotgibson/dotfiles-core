@@ -97,7 +97,7 @@ so stopping on exit 1 would refuse exactly the job this routine was written to d
 
    `current (ahead of nvim.lock: …)` is expected, not a finding: the Windows bot syncs
    weekly while Core adopts an editor release only with a Core release
-   (`NVIM-SPLIT-PROPOSAL.md` §7(3)). `BEHIND (nvim …)` is the real signal — the weekly
+   (`docs/archive/NVIM-SPLIT-PROPOSAL.md` §7(3)). `BEHIND (nvim …)` is the real signal — the weekly
    bot stopped. To quantify either, count editor releases, not Core ones:
 
    ```bash

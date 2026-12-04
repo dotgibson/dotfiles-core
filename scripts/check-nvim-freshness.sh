@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # scripts/check-nvim-freshness.sh — is nvim.lock N releases behind dotfiles-nvim?
 # ──────────────────────────────────────────────────────────────────────────────
-# THE NUDGE THAT KEEPS "AT CORE'S PACE" FROM MEANING "NEVER". NVIM-SPLIT-PROPOSAL.md §7(3)
+# THE NUDGE THAT KEEPS "AT CORE'S PACE" FROM MEANING "NEVER". docs/archive/NVIM-SPLIT-PROPOSAL.md §7(3)
 # decided that Core adopts the editor with a Core release, not on every nvim release —
 # otherwise the churn the extraction removed comes straight back through the lock. That is
 # the right call and it has one failure mode: a pin nobody is measuring stops moving, and
@@ -116,7 +116,7 @@ fi
   printf '%s•%s nvim.lock is BEHIND by %s release(s)\n' "$c_yel" "$c_rst" "$behind"
   printf '    vendored: %s (%s)\n' "${rec_tag:-untagged}" "${rec_sha:0:12}"
   printf '    upstream: v%s\n' "$latest"
-  printf '    update (at the NEXT Core release — NVIM-SPLIT-PROPOSAL.md §7(3)):\n'
+  printf '    update (at the NEXT Core release — docs/archive/NVIM-SPLIT-PROPOSAL.md §7(3)):\n'
   printf '      scripts/sync-nvim.sh --ref v%s\n' "$latest"
   printf '      git add nvim nvim.lock && git commit   # both in ONE commit, or audit §9q reds\n'
 } >&2

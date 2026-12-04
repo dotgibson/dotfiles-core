@@ -38,7 +38,7 @@ Target for this run: **$ARGUMENTS** (empty = infer the next version from the unr
 
    A release fans out, so surface any drift or stale pins that ought
    to settle first — **advisory**, not hard blockers, with one thing worth calling out: the
-   editor pin moves **at** a release and nowhere else (`NVIM-SPLIT-PROPOSAL.md` §7(3)), so a
+   editor pin moves **at** a release and nowhere else (`docs/archive/NVIM-SPLIT-PROPOSAL.md` §7(3)), so a
    behind `nvim.lock` is a thing to DO in this release, not a reason to hold it. The bump is
    `scripts/sync-nvim.sh --ref vX.Y.Z`, with `nvim/` and `nvim.lock` in one commit.
 5. **Do the fleet-wide gates pass against the siblings?** CI's audit checks out Core alone,

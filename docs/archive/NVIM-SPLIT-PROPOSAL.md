@@ -63,9 +63,9 @@
 > what was built instead. Steps 2–5 are unaffected.
 >
 > This is the planning document for the roadmap milestone *"Core stops being a shell
-> config"*: the editor tree that had been deferred three times — v4, `V5-PROPOSAL.md` §11
+> config"*: the editor tree that had been deferred three times — v4, `docs/archive/V5-PROPOSAL.md` §11
 > (*"6,346 LOC and 61 plugins, but it breaks no public contract and re-vendors with zero
-> migration"*), and `V8-PROPOSAL.md` §10 (*"three deferrals is the signal that it needs its
+> migration"*), and `docs/archive/V8-PROPOSAL.md` §10 (*"three deferrals is the signal that it needs its
 > own release, not a fourth ride-along slot"*). It measures first (§2), lays out both
 > options with what each breaks (§3, §4), and **recommends one** (§5) — with the numbers
 > that would change the recommendation named. Written in the "Current → Proposed → What
@@ -323,7 +323,7 @@ because it is what keeps the fleet's next `core.lock` bump free of editor conten
   split moves the tree; it does not edit it.
 - **Vendoring `dotfiles-nvim` into the OS repos directly (A1).** Rejected in §3.1.
 - **Dropping `CHANGELOG.md` from the vendored payload** (#676). The milestone text paired
-  them; that question was answered separately (`V8-PROPOSAL.md` §10 Q2: promoted, with
+  them; that question was answered separately (`docs/archive/V8-PROPOSAL.md` §10 Q2: promoted, with
   `CHANGELOG.recent.md` as the vendored digest) and is not reopened here.
 - **Windows adopting `core/`.** It still cannot consume the shell layers; it consumes the
   editor, which is the point.

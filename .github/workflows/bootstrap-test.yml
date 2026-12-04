@@ -205,7 +205,7 @@ on:
         description: >-
           Force the STAGED host's provisioning branch in the provision-stub job: `atomic`
           (bootc, Silverblue) or `transactional` (MicroOS, Aeon). Empty (the default) is a
-          mutable host and changes nothing (NON-MUTABLE-HOST-PROPOSAL.md §4.4, #1050).
+          mutable host and changes nothing (docs/archive/NON-MUTABLE-HOST-PROPOSAL.md §4.4, #1050).
 
           WHY A SEAM IS NEEDED AT ALL. A container is not the host: `fedora-bootc:42` has no
           /run/ostree-booted and a writable /usr, and the Tumbleweed image has no

@@ -10,6 +10,16 @@
   in Core rather than `dotgibson/.github` because an `@` import only resolves to a file
   on disk, and `core/` is the one place every consumer already has.
 
+### Changed
+
+- **The five closed design records moved to `docs/archive/`.** `V5-PROPOSAL.md`,
+  `V8-PROPOSAL.md`, `NON-MUTABLE-HOST-PROPOSAL.md`, `NVIM-SPLIT-PROPOSAL.md` and
+  `GITHUB-APP-MIGRATION.md` each already opened with a "closed record" status line, but
+  sat beside the live docs at the repo root, where they were read as current. Content is
+  unchanged; every in-repo citation now names the new path, and `docs/` joins the audit's
+  `META_PREFIXES` so a future archived record needs no allowlist edit. Comment-only
+  changes ride along in vendored files.
+
 ## [v7.17.0] - 2026-12-03
 
 ### Added

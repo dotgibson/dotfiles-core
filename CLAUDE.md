@@ -57,7 +57,7 @@ because the arrow points the other way.
   make check-nvim                     # how many releases behind is the pin? (no writes)
   ```
 
-  The pin moves **with a Core release and nowhere else** (`NVIM-SPLIT-PROPOSAL.md` §7(3));
+  The pin moves **with a Core release and nowhere else** (`docs/archive/NVIM-SPLIT-PROPOSAL.md` §7(3));
   adopting every editor release would reimport the churn the extraction removed. The weekly
   `freshness.yml` `nvim-pin` job **reports** the lag and opens no PR, so "at Core's pace"
   cannot decay into "never".
