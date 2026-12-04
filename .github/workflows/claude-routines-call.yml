@@ -225,6 +225,10 @@ jobs:
           persist-credentials: false
           path: ${{ github.event.repository.name }}
           fetch-depth: ${{ inputs.fetch-depth }}
+          # A scheduled run audits the default branch's TIP, not the queue-time SHA: a run
+          # delayed behind a busy queue would otherwise report findings already fixed (the
+          # reason Offense's bespoke file pinned this). A dispatch keeps the chosen ref.
+          ref: ${{ github.event_name == 'schedule' && github.event.repository.default_branch || github.ref }}
       # Core only for the pinned CLI version — sparse, so nothing else of Core is in reach.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
