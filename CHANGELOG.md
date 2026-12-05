@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [v7.18.0] - 2026-12-05
+
 ### Added
 
 - **`claude-routines-call.yml` runs a caller's own routines.** Any `routine:` other than
