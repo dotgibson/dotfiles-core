@@ -21,6 +21,13 @@
 
 ### Changed
 
+- **`atuin-guard-verify.yml` measures again, but only when atuin ships a release.** It was
+  made dispatch-only in #687 because the weekly answer never changed, which left nothing
+  re-checking the premise behind the atuin daemon guard: atuin is the one tool the fleet
+  does not pin. A weekly `gate` job now compares upstream's latest release with the
+  `CORE_ATUIN_*_VERIFIED_AGAINST` anchors in `zsh/00-tools.zsh` and runs the measurement
+  only when upstream is newer. A dispatch still measures unconditionally.
+
 - **`CLAUDE.fleet.md` carries the no-attribution rule for every repo.** dotfiles-web,
   dotfiles-Fedora and dotfiles-Debian each forbade co-author trailers, PR footers and
   tool-named branches in their own `CLAUDE.md`, while Core and the rest did not say. The

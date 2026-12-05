@@ -80,13 +80,22 @@ name: atuin-guard-verify
 # Report-first, like every routine in .claude/: it never mutates the repo, never opens a
 # PR, and files findings as a DEDUPLICATED issue with a stable, date-free title.
 #
-# ON DEMAND, NOT ON A SCHEDULE (#687). This ran every Tuesday for months and the answer never
-# moved; five checkouts a week were re-asking a settled question. `gh workflow run
-# atuin-guard-verify` re-measures both premises when there is a reason to — an atuin release
-# past the anchors in zsh/00-tools.zsh, or /tool-scout flagging one. The scripts it drives
-# live under scripts/research/ for the same reason: never vendored, never scheduled.
+# ON A NEW ATUIN RELEASE, NOT EVERY WEEK. This ran every Tuesday for months and the answer
+# never moved; five checkouts a week were re-asking a settled question, so #687 made it
+# dispatch-only. That left nothing watching: an unpinned tool with no renovate entry, and a
+# re-measure that waited on someone remembering to run it. So the weekly cron now runs ONE
+# cheap job, `gate`, which resolves upstream's latest release and compares it with the
+# anchors in zsh/00-tools.zsh (CORE_ATUIN_*_VERIFIED_AGAINST). Only a release NEWER than
+# the older anchor runs the measurement; every other week the rest of the workflow skips.
+# It keeps re-measuring weekly until the anchors move, which is the point: the anchor is a
+# claim someone checked, and the issue the report files is how that gets asked for.
+# `gh workflow run atuin-guard-verify` still measures unconditionally.
 
 on:
+  schedule:
+    # Mondays 07:00 UTC, an hour after freshness.yml's weekly sweep. Only `gate` runs unless
+    # upstream has shipped past the anchors (see the header).
+    - cron: "0 7 * * 1"
   workflow_dispatch: {}
 
 permissions:
@@ -104,6 +113,61 @@ env:
   ASSET: atuin-x86_64-unknown-linux-gnu.tar.gz
 
 jobs:
+  # ── gate. Is there anything new to measure? ─────────────────────────────────────────
+  # A dispatch always measures. A scheduled run measures only when upstream's latest release
+  # is newer than the OLDER of the two anchors, so a release that moves either premise's
+  # claim out of date is caught. No token, nothing downloaded but a redirect, nothing run.
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      run: ${{ steps.g.outputs.run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: zsh/00-tools.zsh
+          sparse-checkout-cone-mode: false
+      - id: g
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -uo pipefail
+          if [ "$EVENT" != schedule ]; then
+            echo "run=true" >>"$GITHUB_OUTPUT"
+            exit 0
+          fi
+          anchors="$(sed -nE 's/^# CORE_ATUIN_(GUARD|AUTOSTART)_VERIFIED_AGAINST=([0-9]+\.[0-9]+\.[0-9]+)$/\2/p' zsh/00-tools.zsh)" || anchors=""
+          if [ "$(printf '%s\n' "$anchors" | grep -c .)" -ne 2 ]; then
+            # A missing anchor is a broken premise record, not a quiet week: measure.
+            echo "::warning::expected two CORE_ATUIN_*_VERIFIED_AGAINST anchors in zsh/00-tools.zsh — measuring anyway"
+            echo "run=true" >>"$GITHUB_OUTPUT"
+            exit 0
+          fi
+          oldest="$(printf '%s\n' "$anchors" | sort -V | head -n1)"
+          # The same redirect resolve uses, for the same rate-limit reason.
+          url="$(curl -sSI -o /dev/null -w '%{url_effective}' --retry 3 --max-time 60 \
+                 -L "https://github.com/${ATUIN_REPO}/releases/latest")" || url=""
+          tag="${url##*/tag/v}"
+          case "$tag" in
+          [0-9]*.[0-9]*.[0-9]*) ;;
+          *)
+            echo "::warning::could not resolve atuin's latest release — measuring anyway"
+            echo "run=true" >>"$GITHUB_OUTPUT"
+            exit 0
+            ;;
+          esac
+          newest="$(printf '%s\n%s\n' "$oldest" "$tag" | sort -V | tail -n1)"
+          if [ "$tag" != "$oldest" ] && [ "$newest" = "$tag" ]; then
+            echo "atuin $tag is newer than the anchor $oldest — measuring"
+            echo "run=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "atuin $tag is not newer than the anchor $oldest — nothing to measure"
+            echo "run=false" >>"$GITHUB_OUTPUT"
+          fi
+
   # ── 0. the DETECTOR's own self-test, run unconditionally on every dispatch. ──────────
   # scripts/test-core.sh's `atuin` scope drives scripts/research/verify-atuin-guard.sh against
   # stub binaries: ~47 hermetic scenarios asserting that the detector reports moved/holds/
@@ -122,6 +186,8 @@ jobs:
   # NOT need `resolve`, and nothing downstream needs it — a red self-test must not suppress
   # the live measurement, it must sit red next to it and say which of the two to believe.
   selftest:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     # 25, RAISED FROM 15 when the `wedged` arms landed (#1091). Those two arms each start a
     # REAL daemon, wait a fixed second to confirm it survived losing its socket, and then run
@@ -160,6 +226,8 @@ jobs:
 
   # ── 1. resolve + verify. Token-bearing. Executes nothing it downloaded. ──────────────
   resolve:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -248,7 +316,9 @@ jobs:
   # ── 2. measure. Holds nothing. The ONLY job that runs upstream code. ─────────────────
   measure:
     needs: resolve
-    if: always()
+    # always() so a FAILED resolve still reports; a SKIPPED one (the gate found nothing new)
+    # must not run the job at all.
+    if: always() && needs.resolve.result != 'skipped'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -397,7 +467,9 @@ jobs:
   # asset-swapped-between-jobs check protects both legs.
   measure-autostart:
     needs: resolve
-    if: always()
+    # always() so a FAILED resolve still reports; a SKIPPED one (the gate found nothing new)
+    # must not run the job at all.
+    if: always() && needs.resolve.result != 'skipped'
     runs-on: ubuntu-latest
     # 20, not 15. Four arms each spawn a daemon, wait for it to answer, write, and then prove
     # it stopped; the pathological case is four wedged clients hitting CORE_ATVERIFY_TIMEOUT
