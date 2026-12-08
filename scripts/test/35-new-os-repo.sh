@@ -217,7 +217,7 @@ if have git && have zsh; then
     # grep for the paths would pass on a file the register still calls core-only.
     _nor_frt="$SANDBOX/nor-frt"
     rm -rf "$_nor_frt"; mkdir -p "$_nor_frt"
-    if cp -r "$NOR" "$_nor_frt/dotfiles-Fedora" 2>/dev/null && mkdir -p "$_nor_frt/dotfiles-Fedora/.git" &&
+    if cp -R "$NOR" "$_nor_frt/dotfiles-Fedora" 2>/dev/null && mkdir -p "$_nor_frt/dotfiles-Fedora/.git" &&
       _nor_frt_out="$(REPOS_ROOT="$_nor_frt" "$HERE/scripts/fleet-release-triggers.sh" --check 2>&1)"; then
       pass "new-os-repo: the scaffolded auto-tag caller passes the release-trigger register"
     else
@@ -256,7 +256,7 @@ if have git && have zsh; then
     # lib/ too: the driver form sources core/lib/ux.sh + bootstrap-lib.sh, so the
     # scaffold's suite runs Core's OWN driver here — the same one the fleet vendors.
     for _nor_d in zsh tmux starship nvim git mise lib; do
-      [[ -d "$HERE/$_nor_d" ]] && cp -r "$HERE/$_nor_d" "$NOR/core/"
+      [[ -d "$HERE/$_nor_d" ]] && cp -R "$HERE/$_nor_d" "$NOR/core/"
     done
     # ...and the three vendored files the lint legs read: the scanners, the pinned tool
     # versions and the ONE secrets policy (all in core.vendor, so a real vendor has them).
@@ -381,7 +381,7 @@ if have git && have zsh; then
     # red than the one this proves.
     _nor_brk="$SANDBOX/newosrepo-broken"
     rm -rf "$_nor_brk"
-    cp -r "$NOR" "$_nor_brk"
+    cp -R "$NOR" "$_nor_brk"
     awk 'index($0, "\"$(readlink \"$dst\")\" == \"$src\"") { print "  if false; then"; next } { print }' \
       "$NOR/core/lib/bootstrap-lib.sh" >"$_nor_brk/core/lib/bootstrap-lib.sh"
     if cmp -s "$NOR/core/lib/bootstrap-lib.sh" "$_nor_brk/core/lib/bootstrap-lib.sh"; then
@@ -417,7 +417,7 @@ if have git && have zsh; then
     # a replacement and macOS date has no %N, and this runs on the macOS lane too.
     _nor_brk="$SANDBOX/newosrepo-rewrite"
     rm -rf "$_nor_brk"
-    cp -r "$NOR" "$_nor_brk"
+    cp -R "$NOR" "$_nor_brk"
     awk '{ print } /^CONFIG="\$\{XDG_CONFIG_HOME:-\$HOME\/\.config\}"$/ { print "[[ -f \"$CONFIG/mise/config.toml\" ]] && printf x >>\"$CONFIG/mise/config.toml\"" }' \
       "$NOR/bootstrap.sh" >"$_nor_brk/bootstrap.sh"
     if (cd "$_nor_brk" && ./test/check-links.sh) >"$SANDBOX/nor-rewrite.out" 2>&1; then
@@ -433,7 +433,7 @@ if have git && have zsh; then
     # witness (mtime) can see it. Same placement and guard as the other two cases.
     _nor_brk="$SANDBOX/newosrepo-samebytes"
     rm -rf "$_nor_brk"
-    cp -r "$NOR" "$_nor_brk"
+    cp -R "$NOR" "$_nor_brk"
     awk '{ print } /^CONFIG="\$\{XDG_CONFIG_HOME:-\$HOME\/\.config\}"$/ { print "[[ -f \"$CONFIG/mise/config.toml\" ]] && cat \"$DOTFILES/core/mise/config.toml\" >\"$CONFIG/mise/config.toml\"" }' \
       "$NOR/bootstrap.sh" >"$_nor_brk/bootstrap.sh"
     if (cd "$_nor_brk" && ./test/check-links.sh) >"$SANDBOX/nor-samebytes.out" 2>&1; then
@@ -452,7 +452,7 @@ if have git && have zsh; then
     # `chmod 600` would change nothing, passing the suite for the wrong reason.
     _nor_brk="$SANDBOX/newosrepo-chmod"
     rm -rf "$_nor_brk"
-    cp -r "$NOR" "$_nor_brk"
+    cp -R "$NOR" "$_nor_brk"
     awk '{ print } /^CONFIG="\$\{XDG_CONFIG_HOME:-\$HOME\/\.config\}"$/ { print "[[ -f \"$CONFIG/mise/config.toml\" ]] && /bin/chmod u+x \"$CONFIG/mise/config.toml\"" }' \
       "$NOR/bootstrap.sh" >"$_nor_brk/bootstrap.sh"
     if (cd "$_nor_brk" && ./test/check-links.sh) >"$SANDBOX/nor-chmod.out" 2>&1; then
@@ -496,7 +496,7 @@ if have git && have zsh; then
     _nor_fleet="$SANDBOX/scaffold-fleet"
     rm -rf "$_nor_fleet"
     mkdir -p "$_nor_fleet"
-    cp -r "$NOR" "$_nor_fleet/dotfiles-Alpine"
+    cp -R "$NOR" "$_nor_fleet/dotfiles-Alpine"
     _nor_fv="$(REPOS_ROOT="$_nor_fleet" "$HERE/scripts/fleet-vocabulary.sh" --check 2>&1)"
     _nor_rc=$?
     if ((_nor_rc == 0)) && [[ "$_nor_fv" == *"every verb x repo cell resolves"* ]]; then
