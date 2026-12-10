@@ -1,5 +1,16 @@
 ## [Unreleased]
 
+### Fixed
+
+- **`verify-atuin-guard.sh` measures again on atuin 18.24.0 and later** (#1308, #1309).
+  atuin 18.24.0 (upstream #4380) moved its default data dir to `~/.atuin/data`, falling back
+  to `$XDG_DATA_HOME/atuin` only when that dir already exists. The detector's fresh sandbox
+  had none, so the seed DB landed where the script never looked and every scheduled run of
+  both premises reported `unmeasurable`. The sandbox now pre-creates the legacy data dir, and
+  a seed that lands under `~/.atuin/data` anyway is named as such. `bench-atuin-daemon.sh`
+  had the same hole (it would have skipped silently) and gets the same fix. The daemon socket
+  default does not depend on the data dir, so `_core_atuin_daemon_guard` is unaffected.
+
 ## [v7.18.1] - 2026-12-10
 
 ### Fixed
