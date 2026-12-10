@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [v7.18.1] - 2026-12-10
+
 ### Fixed
 
 - **tmux status pills are evenly placed.** Every pill is separated by exactly one space and
