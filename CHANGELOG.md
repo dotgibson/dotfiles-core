@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [v7.18.1] - 2026-12-10
+
 ### Fixed
 
 - **`verify-atuin-guard.sh` measures again on atuin 18.24.0 and later** (#1308, #1309).
