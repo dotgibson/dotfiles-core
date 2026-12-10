@@ -1,5 +1,15 @@
 ## [Unreleased]
 
+### Fixed
+
+- **tmux status pills are evenly placed.** Every pill is separated by exactly one space and
+  sits flush to the bar's edges (the right island had stacked a 4-cell gap before the OS
+  segment). The session pill now leads with a state icon (console, prefix, copy mode)
+  instead of reserving two blank cells after the name. Tabs use `absolute-centre`, and
+  `window-status(-current)-style` is pinned to `default` so a stray `underscore` cannot
+  pull the tab's underline a cell off centre. OS repos should append segments to
+  `status-right` as `" #(script)"`, with a leading space only.
+
 ## [v7.18.0] - 2026-12-05
 
 ### Added
