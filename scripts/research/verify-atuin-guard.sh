@@ -1755,7 +1755,15 @@ measure() {
     return
   }
   SB="$LOCALDIR/home"
-  mkdir -p "$SB/.config/atuin" "$SB/.local/share" || {
+  # "$SB/.local/share/atuin" MUST PRE-EXIST, not merely its parent (#1308, #1309). From
+  # 18.24.0 (upstream #4380) atuin's default data dir is ~/.atuin/data, and it falls back to
+  # $XDG_DATA_HOME/atuin only when that legacy dir ALREADY EXISTS. A fresh sandbox has none, so
+  # 18.24+ seeded ~/.atuin/data/history.db, the -s check on $DB below found nothing, and every
+  # scheduled run since reported `unmeasurable` against a perfectly healthy atuin. Creating it
+  # pins the DB to the one path every version agrees on; older builds create it anyway. The
+  # socket default does not depend on the data dir (it is $TMPDIR/atuin-$UID/ from 18.20.0),
+  # so this moves nothing the guard probes.
+  mkdir -p "$SB/.config/atuin" "$SB/.local/share/atuin" || {
     unmeasurable "could not build the sandbox tree"
     return
   }
@@ -1804,6 +1812,12 @@ measure() {
   # did not land", i.e. the premise holding, from an apparatus that never worked.
   "${AT_ENV[@]}" ATUIN_DAEMON__ENABLED=false "ATUIN_SESSION=$(printf '%032x' 0)" \
     ${TIMEOUT_CMD[@]+"${TIMEOUT_CMD[@]}"} "$ATUIN_BIN" history start -- "verify-seed" >/dev/null 2>&1
+  # A DB under ~/.atuin/data instead means the data-dir fallback above stopped holding: name
+  # that, rather than the generic "cannot write" that hid the 18.24.0 move for weeks.
+  [[ -s "$DB" || ! -s "$SB/.atuin/data/history.db" ]] || {
+    unmeasurable "the daemon-off seed wrote its history DB to ~/.atuin/data, not \$XDG_DATA_HOME/atuin — this atuin no longer falls back to a pre-existing legacy data dir, so the apparatus is reading the wrong file (repair the sandbox, see #1308)"
+    return
+  }
   [[ -s "$DB" ]] || {
     unmeasurable "the daemon-off seed did not create a history DB at all — this atuin cannot write in the sandbox, so nothing measured here would mean anything"
     return

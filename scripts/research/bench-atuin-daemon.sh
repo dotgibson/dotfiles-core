@@ -407,7 +407,11 @@ fi
 # UNSET enabled/autostart keys are precisely what lets the ATUIN_* env overrides below
 # reach atuin at all (see the long comment in atuin/config.toml), so a bench with its own
 # config would silently stop testing the thing Core actually ships.
-mkdir -p "$SB/.config/atuin"
+#
+# The legacy data dir is created too, for the reason verify-atuin-guard.sh gives at its own
+# mkdir (#1308): from 18.24.0 atuin writes to ~/.atuin/data unless $XDG_DATA_HOME/atuin already
+# exists, and the seed check below would then skip the bench on every current build.
+mkdir -p "$SB/.config/atuin" "$SB/.local/share/atuin"
 cp "$HERE/atuin/config.toml" "$SB/.config/atuin/config.toml"
 
 # `env -i` — an EMPTY environment, not merely HOME reassigned. Setting HOME alone is not
