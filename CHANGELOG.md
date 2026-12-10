@@ -1,7 +1,5 @@
 ## [Unreleased]
 
-## [v7.18.1] - 2026-12-10
-
 ### Fixed
 
 - **`verify-atuin-guard.sh` measures again on atuin 18.24.0 and later** (#1308, #1309).
@@ -12,6 +10,10 @@
   a seed that lands under `~/.atuin/data` anyway is named as such. `bench-atuin-daemon.sh`
   had the same hole (it would have skipped silently) and gets the same fix. The daemon socket
   default does not depend on the data dir, so `_core_atuin_daemon_guard` is unaffected.
+
+## [v7.18.1] - 2026-12-10
+
+### Fixed
 
 - **tmux status pills are evenly placed.** Every pill is separated by exactly one space and
   sits flush to the bar's edges (the right island had stacked a 4-cell gap before the OS
