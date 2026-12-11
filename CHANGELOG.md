@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [v7.19.0] - 2026-12-11
+
 ### Added
 
 - **`make fleet-health`** (`scripts/fleet-health.sh`): one live table of every fleet repo
