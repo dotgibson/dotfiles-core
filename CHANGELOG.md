@@ -1,5 +1,16 @@
 ## [Unreleased]
 
+### Added
+
+- **`make fleet-health`** (`scripts/fleet-health.sh`): one live table of every fleet repo
+  (the vendoring fleet plus Core, Windows, htpx, dotfiles-nvim and dotfiles-web) with its
+  release, vendored Core vs the latest Core release, the CI verdict on the head of `main`
+  (every check run on that commit folded into passing / failing / pending), and its open
+  PRs, open issues and stale issues (untouched for 30 days, `--stale-days N`). Reads
+  everything from the GitHub API through `gh`, so it needs no cloned fleet and runs in a few
+  seconds. Exits 1 when a repo is failing CI or behind Core. The terminal twin of
+  dotfiles-web's `/status` board, which reads the same signals the same way.
+
 ### Fixed
 
 - **`verify-atuin-guard.sh` measures again on atuin 18.24.0 and later** (#1308, #1309).

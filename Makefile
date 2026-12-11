@@ -7,7 +7,7 @@
 # pre-commit call the same scripts/audit-core.sh, so `make audit` == green CI.
 # ──────────────────────────────────────────────────────────────────────────────
 .DEFAULT_GOAL := help
-.PHONY: help setup doctor audit audit-changed test bench profile bench-gate bench-atuin bench-atuin-systemd verify-atuin-guard verify-atuin-guard-autostart lint sync sync-dry sync-nvim fleet-vocabulary fleet-release-triggers fleet-vendor-guidance fleet-drift fleet-app-scope core-integrity parity-check freshness-dashboard hooks update-hooks update-plugins update-fleet-versions check-fleet-versions update-tool-checksums check-nvim check-pins check-modern gen-theme check-theme gen-aliases check-aliases gen-porting-matrix check-porting-matrix gen-desktop-parity check-desktop-parity gen-hero-tape gen-hero-tape-fleet check-hero-tape check-hero-size check-hero-render changelog-recent release tag publish release-notes
+.PHONY: help setup doctor audit audit-changed test bench profile bench-gate bench-atuin bench-atuin-systemd verify-atuin-guard verify-atuin-guard-autostart lint sync sync-dry sync-nvim fleet-vocabulary fleet-release-triggers fleet-vendor-guidance fleet-drift fleet-health fleet-app-scope core-integrity parity-check freshness-dashboard hooks update-hooks update-plugins update-fleet-versions check-fleet-versions update-tool-checksums check-nvim check-pins check-modern gen-theme check-theme gen-aliases check-aliases gen-porting-matrix check-porting-matrix gen-desktop-parity check-desktop-parity gen-hero-tape gen-hero-tape-fleet check-hero-tape check-hero-size check-hero-render changelog-recent release tag publish release-notes
 
 help: ## Show this help
 	@echo "dotfiles-core — make targets:"
@@ -87,6 +87,9 @@ core-integrity: ## Verify every OS repo's vendored core/ is pristine (not hand-e
 
 parity-check: ## Verify PARITY.md's aligned rows hold across zsh + pwsh (needs sibling dotfiles-Windows)
 	@./scripts/parity-check.sh
+
+fleet-health: ## Live fleet-health table from GitHub: release, Core drift, CI on main, open PRs/issues, stale issues
+	@./scripts/fleet-health.sh
 
 freshness-dashboard: ## Compose the weekly fleet-health board (drift + integrity + pins) as markdown
 	@./scripts/freshness-dashboard.sh
