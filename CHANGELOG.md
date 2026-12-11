@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [v7.19.0] - 2026-12-11
+
 ### Added
 
 - **`make fleet-health`** (`scripts/fleet-health.sh`): one live table of every fleet repo
@@ -10,6 +12,16 @@
   everything from the GitHub API through `gh`, so it needs no cloned fleet and runs in a few
   seconds. Exits 1 when a repo is failing CI or behind Core. The terminal twin of
   dotfiles-web's `/status` board, which reads the same signals the same way.
+
+### Changed
+
+- **The editor moves to dotfiles-nvim v1.1.0** (`nvim.lock`, was v1.0.0). On Neovim 0.13,
+  `<Esc>` also clears built-in multicursors, put text flashes like yanked text, and
+  `scrolloffpad=1` holds the `scrolloff` margin at end of file; on every version, fzf-lua is
+  the `vim.ui.select` provider (lazy-loaded, skipped when `fzf` is absent). Every 0.13 feature
+  is version-gated, so the fleet floor stays Neovim 0.12. Also carries the editor gate's
+  async-`:checkhealth` fix and no undo file for secret-bearing buffers
+  ([dotfiles-nvim v1.1.0](https://github.com/dotgibson/dotfiles-nvim/releases/tag/v1.1.0)).
 
 ### Fixed
 
