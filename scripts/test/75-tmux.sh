@@ -240,3 +240,66 @@ _serve_net 'case "$2" in tun0) echo 10.8.0.2 ;; esac' ':'
 ucheck "serve: a failed default route does not reprint the tunnel addr as (lan)" \
   "source '$UI' || exit 1; source '$FN' || exit 1; out=\$(_serve_advertise 8000); [[ \$out == *'(tun0)'* && \$out != *'(lan)'* ]]" \
   PATH="$SRVBIN"
+
+# ── nested tmux over ssh (tmux-nest.sh + the zsh ssh wrapper) ─────────────────────
+# The wrapper decides from ssh's argv whether a connection is an interactive login (the
+# only case that may hand the outer tmux's keys away); a wrong "yes" on `ssh host cmd`
+# would hide the bar under a one-shot command, a wrong "no" brings back the nested mess.
+hdr "nested tmux: _core_ssh_interactive classifies ssh argv"
+_nest_cases='
+t() { _core_ssh_interactive "$@" && r=yes || r=no; [[ $r == $exp ]] || { print -u2 "want $exp: ssh $*"; bad=1; }; }
+bad=0
+exp=yes; t host; t user@host; t -p 22 host; t -p22 host; t -A -i k host; t -J jump host
+         t -t host tmux a; t -- host; t -o Port=2 host; t -L 8080:localhost:80 host
+exp=no;  t host uptime; t -N -L 1:a:2 host; t -T host; t -f host; t -W h:22 jump
+         t -O check host; t -G host; t -V; t; t -p 22
+exit $bad'
+if have zsh; then
+  if out="$(zsh -fc "source '$HERE/zsh/30-functions.zsh' 2>/dev/null; $_nest_cases" 2>&1)"; then
+    pass "ssh wrapper: logins pass through, remote commands/-N/-f/-T/-W/-O do not"
+  else fail "ssh wrapper misclassified: $out"; fi
+else skip "zsh not installed"; fi
+
+# The passthrough itself, against a REAL private tmux server (-L): mark → prefix None, key
+# table off, status off; a pane change to an unmarked pane leaves it; coming back re-enters;
+# unmark restores the globals. And depth: a session whose client arrived over ssh with
+# LC_DOTFILES_DEPTH=1 reads @dot_depth 2 / @dot_remote 1 — and stays 2 when recomputed
+# (the count-up-on-every-attach bug writing the depth back into the env would cause).
+hdr "nested tmux: tmux-nest.sh passthrough + depth (live tmux -L)"
+NEST="$HERE/tmux/scripts/tmux-nest.sh"
+if have tmux; then
+  _nsock="$SANDBOX/nest.sock"
+  _nt() { tmux -S "$_nsock" "$@" 2>/dev/null; }
+  _nest() { TMUX="$_nsock,0,0" bash "$NEST" "$@"; }
+  SSH_CONNECTION="1.2.3.4 5 6.7.8.9 22" LC_DOTFILES_DEPTH=1 \
+    tmux -S "$_nsock" -f /dev/null new-session -d -s main -x 80 -y 20 2>/dev/null
+  _nt set -g prefix C-a
+  # -f /dev/null has the default update-environment (tmux.conf adds LC_DOTFILES_DEPTH), so
+  # put the value the attaching ssh client would have brought into the session by hand.
+  _nt set-environment -t main LC_DOTFILES_DEPTH 1
+  _p1="$(_nt display -p -t main '#{pane_id}')"
+  _nest mark "$_p1"
+  if [[ "$(_nt show -v -t main prefix)/$(_nt show -v -t main key-table)/$(_nt show -v -t main status)" == "None/off/off" ]]; then
+    pass "mark: outer session goes passthrough (prefix None, table off, bar hidden)"
+  else fail "mark did not enter passthrough"; fi
+  _nt new-window -t main
+  _p2="$(_nt display -p -t main '#{pane_id}')"
+  _nest sync "$_p2"
+  if [[ -z "$(_nt show -v -t main key-table)" ]]; then
+    pass "sync on an unmarked pane leaves passthrough"
+  else fail "sync kept passthrough on a pane with no ssh"; fi
+  _nest sync "$_p1"
+  if [[ "$(_nt show -v -t main key-table)" == off ]]; then
+    pass "sync back on the ssh pane re-enters passthrough"
+  else fail "sync did not re-enter passthrough on the marked pane"; fi
+  _nest unmark "$_p1"
+  if [[ -z "$(_nt show -qv -t main prefix)$(_nt show -qv -t main key-table)" && "$(_nt show -gv prefix)" == C-a ]]; then
+    pass "unmark restores the global prefix and key table"
+  else fail "unmark left the session altered"; fi
+  _nest depth
+  _nest depth
+  if [[ "$(_nt show -qv -t main @dot_depth)/$(_nt show -qv -t main @dot_remote)" == "2/1" ]]; then
+    pass "depth: an ssh client at L1 makes this tmux L2, stable across recomputes"
+  else fail "depth wrong: $(_nt show -qv -t main @dot_depth)/$(_nt show -qv -t main @dot_remote)"; fi
+  _nt kill-server
+else skip "tmux not installed"; fi
