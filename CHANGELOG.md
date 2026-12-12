@@ -1,5 +1,21 @@
 ## [Unreleased]
 
+### Added
+
+- **Nested tmux over ssh: one bar, one prefix, a depth pill** (`tmux/scripts/tmux-nest.sh`).
+  With tmux on every box, `ssh host` from a tmux pane used to mean two status bars and an
+  outer tmux eating `C-a`; the workaround was to skip tmux over ssh, which threw away the
+  live session a dropped link should leave behind. Now a zsh `ssh` wrapper puts the OUTER
+  session in passthrough for the length of an interactive login (prefix None, key table
+  `off`, status hidden) and restores it when ssh returns, Ctrl-C and dropped links included.
+  **F12** toggles passthrough by hand, and moving to another pane or window re-syncs it. The
+  inner bar grows a cyan `󰒋 host · L2` pill when it runs over ssh or more than one tmux layer
+  deep; the count travels as `LC_DOTFILES_DEPTH` (new `SendEnv` in `ssh/config`, accepted by
+  the stock `AcceptEnv LANG LC_*` on Debian/Ubuntu/Kali/macOS). Remote commands, `-N`/`-f`/
+  `-T`/`-W`, non-ttys and shells outside tmux go straight to `command ssh`;
+  `DOTFILES_TMUX_NEST=0` turns the automatic half off. OS layers that skip tmux over ssh
+  (dotfiles-Debian, dotfiles-Windows) can drop that skip once this release lands.
+
 ## [v7.19.0] - 2026-12-11
 
 ### Added
