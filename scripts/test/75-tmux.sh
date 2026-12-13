@@ -301,5 +301,18 @@ if have tmux; then
   if [[ "$(_nt show -qv -t main @dot_depth)/$(_nt show -qv -t main @dot_remote)" == "2/1" ]]; then
     pass "depth: an ssh client at L1 makes this tmux L2, stable across recomputes"
   else fail "depth wrong: $(_nt show -qv -t main @dot_depth)/$(_nt show -qv -t main @dot_remote)"; fi
+  # Passthrough must not take the mouse away: an ssh to a box with no tmux of its own
+  # could not be scrolled or selected when `off` held only F12 (the wheel was dropped).
+  # Load tmux.conf's own `bind -T off` lines into the live server and ask for each one.
+  _offbinds="$SANDBOX/off-binds.conf"
+  grep -E '^bind -T off ' "$HERE/tmux/tmux.conf" >"$_offbinds"
+  _nt source-file "$_offbinds"
+  _miss=""
+  for _k in F12 WheelUpPane MouseDrag1Pane MouseDown1Pane; do
+    _nt list-keys -T off "$_k" >/dev/null || _miss="$_miss $_k"
+  done
+  if [[ -z "$_miss" ]]; then
+    pass "passthrough keeps the mouse: wheel/drag/click bound in the off table"
+  else fail "off table is missing:$_miss (scrolling dies while ssh'd out)"; fi
   _nt kill-server
 else skip "tmux not installed"; fi
