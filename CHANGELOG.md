@@ -1,5 +1,10 @@
 ## [Unreleased]
 
+### Fixed
+
+- **starship: the Kali dragon no longer touches the user name.** The glyph draws wider
+  than its cell and swallowed the one space after it; `[os.symbols] Kali` now has two.
+
 ### Added
 
 - **Nested tmux over ssh: one bar, one prefix, a depth pill** (`tmux/scripts/tmux-nest.sh`).
