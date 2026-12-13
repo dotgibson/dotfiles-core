@@ -25,6 +25,13 @@
   The `off` table now carries tmux's own wheel/drag/click defaults. Separately, dragging a
   selection now copies it to the system clipboard (through `clip`) on release and keeps
   it highlighted; before, the drag only selected and the copy needed a `y`.
+- **Shell output vanishing from tmux scrollback** (`zsh/00-tools.zsh`). A full-screen
+  program that dies without restoring the terminal leaves the pane on the alternate screen,
+  and the shell carried on there: nothing written on the alternate screen enters tmux's
+  history, and tmux 3.8's default wheel binding hands the wheel to an alternate-screen pane
+  instead of entering copy mode, so the output could neither be scrolled nor recovered with
+  `capture-pane`. Inside tmux, every prompt now switches the pane back to the main screen
+  first (`?1047l`, a no-op on a healthy pane).
 
 ## [v7.19.0] - 2026-12-11
 

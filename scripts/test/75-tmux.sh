@@ -316,3 +316,28 @@ if have tmux; then
   else fail "off table is missing:$_miss (scrolling dies while ssh'd out)"; fi
   _nt kill-server
 else skip "tmux not installed"; fi
+
+# A prompt must never be drawn on the ALTERNATE screen: output there never reaches tmux's
+# history, and tmux 3.8 forwards the wheel instead of entering copy mode. Lift
+# _core_altscreen_guard out of zsh/00-tools.zsh, leave a pane stuck on the alternate screen
+# the way a killed TUI does, and check the next prompt brings it back with history intact.
+hdr "alt-screen guard: a stuck alternate screen is left at the next prompt (live tmux -L)"
+if have tmux && have zsh; then
+  _azd="$SANDBOX/altzdot"
+  mkdir -p "$_azd"
+  { sed -n '/^  _core_altscreen_guard() {/,/^  }/p' "$HERE/zsh/00-tools.zsh"
+    printf '%s\n' 'precmd_functions=(_core_altscreen_guard)' "PROMPT='%% '"
+  } >"$_azd/.zshrc"
+  _asock="$SANDBOX/alt.sock"
+  _at() { tmux -S "$_asock" "$@" 2>/dev/null; }
+  tmux -S "$_asock" -f /dev/null new-session -d -x 80 -y 10 "ZDOTDIR='$_azd' zsh -i" 2>/dev/null
+  sleep 1
+  _at send-keys 'printf "\033[?1049h"' Enter
+  sleep 0.5
+  _at send-keys 'seq 1 30' Enter
+  sleep 0.5
+  if [[ "$(_at display -p '#{alternate_on}')" == 0 && "$(_at display -p '#{history_size}')" -gt 0 ]]; then
+    pass "a prompt after a stuck alternate screen is back on the main screen, history kept"
+  else fail "alt-screen guard: alternate_on=$(_at display -p '#{alternate_on}') history=$(_at display -p '#{history_size}')"; fi
+  _at kill-server
+else skip "tmux or zsh not installed"; fi
