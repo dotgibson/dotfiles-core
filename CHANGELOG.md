@@ -32,6 +32,8 @@
   instead of entering copy mode, so the output could neither be scrolled nor recovered with
   `capture-pane`. Inside tmux, every prompt now switches the pane back to the main screen
   first (`?1047l`, a no-op on a healthy pane).
+- **starship: the Kali dragon no longer touches the user name.** The glyph draws wider
+  than its cell and swallowed the one space after it; `[os.symbols] Kali` now has two.
 
 ## [v7.19.0] - 2026-12-11
 
