@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [v7.20.0] - 2026-12-13
+
 ### Added
 
 - **Nested tmux over ssh: one bar, one prefix, a depth pill** (`tmux/scripts/tmux-nest.sh`).
