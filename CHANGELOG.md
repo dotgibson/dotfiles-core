@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [v7.20.1] - 2026-12-14
+
 ### Fixed
 
 - **The v7.20.0 fan-out was refused by its own audit** (`scripts/gen-porting-matrix.sh`).
