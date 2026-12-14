@@ -1,5 +1,13 @@
 ## [Unreleased]
 
+### Fixed
+
+- **The v7.20.0 fan-out was refused by its own audit** (`scripts/gen-porting-matrix.sh`).
+  dotfiles-Debian's Kali Mac-parity tier (dotgibson/dotfiles-Debian#108) now installs
+  `gping`, `lnav`, `shellcheck`, `shfmt` and `git-absorb` from apt, but the package table
+  still asserted each Kali cell as "available, not installed", so `gen-porting-matrix
+  --check` failed and `sync-fanout` opened no PRs. The five cells are now derived (`=`).
+
 ## [v7.20.0] - 2026-12-13
 
 ### Added
