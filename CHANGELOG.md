@@ -2,6 +2,14 @@
 
 ### Changed
 
+- **Core releases have a weekly ceiling and four out-of-band triggers**
+  (`RELEASE-STRATEGY.md` §2). Routine content batches into at most one release a week,
+  cut after Monday's freshness PR; a security fix, a regression on a real box, a dead
+  fan-out or a sync PR held red by a Core defect ships the same day as a patch. Changes
+  that vendor nothing out never justify a release on their own. A new subsection says how
+  a release reaches the two upkeep tiers: four hand-merged repos behind the canary, six
+  community repos that auto-merge and are not, and `dotfiles-Windows` in neither. The
+  stale "every 1–2 days" measurement is replaced with the pace the tags actually show.
 - **Community-maintained repos take Core releases by auto-merge** (`sync-fanout.yml`,
   `scripts/os-repos.txt`). A trailing `# community` marker in the fleet list now marks
   dotfiles-Arch, -Fedora, -NixOS, -Alpine, -Gentoo and -openSUSE. Their sync PR is set to

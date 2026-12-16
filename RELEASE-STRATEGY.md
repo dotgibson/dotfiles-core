@@ -17,8 +17,9 @@ or `CONTRIBUTING.md`, those win; fix this.
 
 The short version: **Core is the only thing released on a planned cadence. The OS
 and Role repos are consumers that pull a named Core version when they choose to —
-and that tag their own installable work as it lands.** Core releases are cut **on
-demand** — whenever `[Unreleased]` holds shippable content, and as a major whenever it
+and that tag their own installable work as it lands.** Core releases are cut **at most
+once a week** when `[Unreleased]` holds content a host should receive — the same day,
+as a patch, for a security fix, a broken box or a dead fan-out — and as a major whenever it
 holds a breaking bullet (`tag-release.sh` enforces the `X.0.0`) — tagged `vX.Y.Z`, proven
 green by the audit before they fan out, and rolled out canary-first so a bad Core can
 never reach all nine operating systems at once. A consumer's own tag needs no cadence:
@@ -81,7 +82,7 @@ failures — keep them separate.
 | --- | --- | --- | --- | --- |
 | Continuous integration | every merge to `main` | per-merge | no | none until synced |
 | Routine pin bumps | the freshness bot | weekly (Mon 06:00 UTC) | no | one PR to review |
-| Tagged Core release | content in `[Unreleased]` | on demand (measured: every 1–2 days since 2026-06-18) | `vX.Y.Z` | the whole fleet |
+| Tagged Core release | host-facing content in `[Unreleased]` | at most weekly; out-of-band for the four triggers below | `vX.Y.Z` | the whole fleet |
 
 ### Continuous (per-merge)
 
@@ -112,39 +113,100 @@ adopts a `dotfiles-nvim` release (`docs/archive/NVIM-SPLIT-PROPOSAL.md` §7(3)),
 editor release weekly would reimport the churn the extraction removed. The Monday job
 reports the lag so that pace cannot decay into never.
 
-### Tagged releases (on demand)
+### Tagged releases: a weekly ceiling, plus out-of-band
 
-Cut a tagged Core release **when `[Unreleased]` has something a host should receive**
-and the audit is green — a fix, a feature, a security patch, a regression that is
-actively biting a box. There is no calendar. A section that holds a `**BREAKING` bullet
-is cut as `X.0.0` (`tag-release.sh` refuses anything else); one that does not is a
-minor or a patch by the bump table. Prefer cutting after Monday's freshness PR has
-merged, so that week's pin bumps bake on `main` before they are frozen into a tag —
-a guideline, not a gate.
+Cut a tagged Core release **when `[Unreleased]` holds something a host should receive**
+and the audit is green. A section that holds a `**BREAKING` bullet is cut as `X.0.0`
+(`tag-release.sh` refuses anything else); one that does not is a minor or a patch by the
+bump table. What this subsection decides is **when** — and there are two speeds.
 
-This is the measured practice, and the doc used to say something else. An earlier
-version of this section promised a *"predictable monthly rhythm"*; the tags never
-showed one. From `v1.0.0` on 2026-06-18 to `v7.3.0` on 2026-09-09, Core cut **78**
-`vX.Y.Z` releases in 87 days — one every day or two — including **seven majors**, the
-last three (`v5.0.0`, `v6.0.0`, `v7.0.0`) within ten days of each other.
-`docs/archive/V8-PROPOSAL.md` §6 recorded the gap; this rewrite closed it.
+**Routine: at most one release a week.** Features, ordinary fixes, new tools and doc
+changes that ship in the vendored tree wait on `main` and go out together. Cut after
+Monday's freshness PR has merged, so that week's pin bumps bake on `main` before they are
+frozen into a tag. The week is a **ceiling, not a calendar**: a week with nothing a host
+would notice cuts nothing, and nobody owes a release because Friday came round.
 
-Why on-demand is the right cadence for a ten-repo fleet (`scripts/os-repos.txt`), and
-not the churn the old text feared:
+**Out-of-band: cut now, as a patch, whatever the day.** Four triggers, and only these
+four, jump the week:
 
-- **Each release is small, so each sync is small and boring.** The risk a calendar was
-  meant to contain — Core drifting far enough from the synced fleet that a sync becomes
-  a big catch-up — is contained better by releasing *more* often, not less. A release
-  with three entries is reasoned about and rolled back in minutes.
-- **The fan-out cost the monthly argument assumed never materialised.** *"Every OS repo
-  re-syncs, every host re-bootstraps"* was the fear. In practice `sync-fanout.yml` opens
-  the ten PRs unattended, `fleet-drift.yml` reports who lagged, and a host re-bootstraps
-  only when a **major** says so — most releases change nothing a box has to relink. What
-  is left is a PR review per repo per release, and that is the cost of a fleet.
+1. **A security fix.** `SECURITY.md` keeps a report private until its fix has been synced
+   out to the OS repos, so the exposure window runs from the fix merging to the fan-out
+   landing. Do not let it wait for the week.
+2. **A regression biting a real box** — a shell that fails to start, a loader or binding
+   that breaks, a `bootstrap.sh` that fails. If a host is already broken, batching
+   protects nothing.
+3. **A fan-out that died.** `sync-fanout.yml` runs the full audit with the fleet cloned,
+   and its `workflow_dispatch` has no skip, so the only way past a red fan-out is a new
+   patch that fixes the gate (`v7.20.1` was exactly this, the same day as `v7.20.0`).
+4. **A sync PR held red by a Core defect.** A repo that cannot take the release it was
+   offered is stuck on the last one; the fix is a patch, not a wait.
+
+An out-of-band release takes whatever else is on `main` with it. That is safe — `main` is
+always green — but it is why **breaking work waits in the Breaking Backlog milestone, not
+on `main`**: a `**BREAKING` bullet in `[Unreleased]` would turn an urgent one-line patch
+into an `X.0.0`.
+
+**What never needs a release on its own.** A change only to paths that do not vendor out
+— Core's own `scripts/`, `.github/`, the repo-meta docs (anything outside `core.manifest`
+and `core.vendor`) — reaches no host. It rides the next release whenever that comes and
+never justifies one by itself; the gate that proves it is CI on `main`, not a tag.
+
+**How the practice got here.** An early version of this section promised a *"predictable
+monthly rhythm"*; the tags never showed one. From `v1.0.0` on 2026-06-18 to `v7.3.0` on
+2026-09-09, Core cut **78** `vX.Y.Z` releases in 87 days — one every day or two — including
+**seven majors**, the last three (`v5.0.0`, `v6.0.0`, `v7.0.0`) within ten days of each
+other. `docs/archive/V8-PROPOSAL.md` §6 recorded the gap, and the next rewrite made the
+section say *on demand*, with no limit. Then the pace changed on its own: 22 tags in
+September, 3 in October, none in November, 6 in the first half of December
+(`v7.17.0`–`v7.20.1`). Pure on-demand was describing bursts, not a rule.
+
+Why a weekly ceiling, and not a calendar or no limit at all:
+
+- **Small releases are still the point.** The risk a calendar was meant to contain — Core
+  drifting far enough from the synced fleet that a sync becomes a big catch-up — is
+  contained by releasing often, and a week of `main` is still a release with a handful of
+  entries that can be reasoned about and rolled back in minutes.
+- **The cost that is left is human, and it is per release.** Each release opens one sync
+  PR per repo in `scripts/os-repos.txt` (ten today). Before the upkeep tiers, every one of
+  them was a hand merge — 130 sync PRs in the 90 days to 2026-12-15. Six of the ten now
+  merge themselves (below), which leaves **four hand merges per release**; the ceiling
+  caps that at four a week, where the September bursts ran to dozens.
+- **Nothing urgent pays for the ceiling.** The four out-of-band triggers are exactly the
+  cases where waiting has a cost, and they skip it.
 - **Batching is still real, at the major.** The discipline §2 is built around — one
   coordinated event that pays the per-repo migration once — applies to breaking work,
-  and `docs/archive/V5-PROPOSAL.md` and `docs/archive/V8-PROPOSAL.md` are the record of how that content is
-  gathered. Minors do not need it and do not wait for it.
+  and `docs/archive/V5-PROPOSAL.md` and `docs/archive/V8-PROPOSAL.md` are the record of
+  how that content is gathered. Minors do not need it and do not wait for it.
+
+### How a release reaches the two upkeep tiers
+
+`PORTING-MATRIX.md` (*Upkeep tiers*, decided 2026-12-15) splits the fan-out targets in two,
+and each release reaches them differently:
+
+| Tier | Repos | Sync PR | Behind the canary? |
+| --- | --- | --- | --- |
+| **Full upkeep** | `dotfiles-MacBook`, `dotfiles-Debian`, `dotfiles-Offense`, `dotfiles-Defense` | merged by hand, canary first (§3) | yes |
+| **Community-maintained** | `dotfiles-Arch`, `-Fedora`, `-NixOS`, `-Alpine`, `-Gentoo`, `-openSUSE` (`# community` in `scripts/os-repos.txt`) | auto-merges (squash) once that repo's required checks pass | **no** |
+
+`dotfiles-Windows` is in neither row: it vendors no `core/`, so no sync PR reaches it, and
+a Core change it should mirror is ported by hand in PowerShell — and its own caller bump
+is the one no gate catches (`RELEASE-RUNBOOK.md`, the major-release cost list).
+
+Three consequences for cadence:
+
+- **The community tier is the fastest path for an out-of-band fix.** A security patch
+  lands on six repos with nobody touching them, as soon as their checks are green; the
+  hand-merged four are the ones to chase.
+- **The community tier is not behind the canary.** Auto-merge fires when the fan-out
+  opens the PR, not after `dotfiles-MacBook` has baked, so for those six the gates are
+  the release PR's CI and the fan-out's own fleet-cloned audit — nothing else. That is
+  why every release, out-of-band ones included, must be green before it is tagged — and
+  why running the fleet-fed checks before the tag, with the siblings cloned
+  (`scripts/gen-porting-matrix.sh --check --fleet DIR`), is worth the minute it costs:
+  the release PR's own CI skips them, and the fan-out does not.
+- **Rolling a community repo back means releasing forward.** Re-pulling an older tag by
+  hand (§3, step 5) still works, but the next fan-out will auto-merge over it; the
+  durable fix is a patch release, which those six take by themselves.
 
 ### SemVer, mapped to dotfiles
 
