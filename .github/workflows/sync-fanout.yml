@@ -326,8 +326,14 @@ jobs:
           # their sync PR set to auto-merge, so it lands once its required checks pass. The
           # rest still merge by hand, canary first (RELEASE-STRATEGY.md). Space-padded so a
           # `*" $r "*` match cannot hit a prefix of another name.
-          community=" $(grep -E '^[^#[:space:]][^#]*#[[:space:]]*community([[:space:]]|$)' "$core/scripts/os-repos.txt" \
-            | sed -e 's/[[:space:]]*#.*//' | tr '\n' ' ') "
+          #
+          # grep exits 1 when NO line carries the marker — a legitimate fleet (every repo on
+          # full upkeep). Under `set -euo pipefail` that 1 fails the pipeline, the assignment
+          # inherits it and the step aborts before cloning anything: one marker removed too
+          # many and every release stops fanning out. So exit 1 means "none", and only a real
+          # grep error (exit 2: unreadable file, bad pattern) still aborts.
+          community=" $({ grep -E '^[^#[:space:]][^#]*#[[:space:]]*community([[:space:]]|$)' "$core/scripts/os-repos.txt" \
+            || [ $? -eq 1 ]; } | sed -e 's/[[:space:]]*#.*//' | tr '\n' ' ') "
           echo ":: community (auto-merge):${community}"
 
           # Clone each OS repo beside Core and start a sync branch from its default tip.

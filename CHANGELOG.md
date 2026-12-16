@@ -22,6 +22,13 @@
 
 ### Fixed
 
+- **A fleet with no community-maintained repo no longer stops every release fan-out**
+  (`.github/workflows/sync-fanout.yml`). The step that reads the `# community` markers from
+  `scripts/os-repos.txt` ran `grep` under `set -euo pipefail`, and `grep` exits 1 when
+  nothing matches: removing the last marker would have aborted the fan-out before a single
+  repo was cloned, on every release. No match now means "no auto-merge repos"; only a real
+  `grep` error (an unreadable list) still stops the step.
+
 - **Making a pane or window on your own box mid-ssh no longer needs F12 first**
   (`tmux/tmux.conf`). Nested-tmux passthrough sends every key, C-a included, to the remote
   tmux, so a split beside the ssh meant fn+F12, split, and F12 again on the way back.
