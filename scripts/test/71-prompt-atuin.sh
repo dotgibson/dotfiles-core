@@ -192,6 +192,29 @@ ucheck "atuin daemon: an unreachable socket degrades the daemon off (no silently
 ucheck "atuin daemon: a stale socket file (no listener) degrades too, not just an absent one" \
   "rm -f '$SANDBOX/stale-atuin.sock'; zmodload zsh/net/socket; zsocket -l '$SANDBOX/stale-atuin.sock'; exec {REPLY}>&-; source '$TOOLS_FILE'; [[ -S '$SANDBOX/stale-atuin.sock' ]] && { _core_atuin_daemon_guard; [[ \$ATUIN_DAEMON__ENABLED == false ]] }" \
   ATUIN_DAEMON__ENABLED=true ATUIN_DAEMON__SOCKET_PATH="$SANDBOX/stale-atuin.sock"
+# (c2)/(c3) THE VERSION GATE (dotgibson/dotfiles-core#1326). The discard premise moved at 18.28.0:
+#     atuin now writes the row locally when the daemon is unreachable, so the watchdog has no
+#     window left to close and its degrade (ENABLED=false) is actively harmful under autostart.
+#     The guard reads `atuin --version` once and stands down at/above _CORE_ATUIN_DISCARD_FIXED_AT.
+#     Two version-reporting stubs pin the BOUNDARY from both sides — a no-op binary like $ATBIN's
+#     cannot, because it prints no version and the guard then falls through (fail toward history).
+#     Each stub exits 0 on --version and does nothing else; neither case touches a real socket,
+#     because the stand-down must win BEFORE the connect probe, exactly as the opt-out does.
+_ATNEW="$SANDBOX/atnew"; _ATOLD="$SANDBOX/atold"; mkdir -p "$_ATNEW" "$_ATOLD"
+printf '#!/bin/sh\ncase "$1" in --version) echo "atuin 18.28.0";; esac\n' >"$_ATNEW/atuin"
+printf '#!/bin/sh\ncase "$1" in --version) echo "atuin 18.23.0";; esac\n' >"$_ATOLD/atuin"
+chmod +x "$_ATNEW/atuin" "$_ATOLD/atuin"
+# (c2) atuin AT the boundary — stand down: unhook, export NOTHING (daemon setting untouched),
+#      never degrade, and record the version for core-doctor. An unreachable socket is supplied
+#      to prove the gate wins ahead of the probe, not because of it.
+ucheck "atuin daemon: a new-enough atuin (>= fixed) stands the guard down without degrading" \
+  "source '$TOOLS_FILE'; _core_atuin_daemon_guard; [[ \$ATUIN_DAEMON__ENABLED == true && -z \${_CORE_ATUIN_DAEMON_DEGRADED:-} && -n \${_CORE_ATUIN_GUARD_STOOD_DOWN:-} && -z \${precmd_functions[(r)_core_atuin_daemon_guard]} ]]" \
+  PATH="$_ATNEW:$PATH" ATUIN_DAEMON__ENABLED=true ATUIN_DAEMON__SOCKET_PATH="$SANDBOX/absent-atuin.sock"
+# (c3) atuin BELOW the boundary — the gate must NOT over-fire: an old atuin still discards, so the
+#      unreachable socket must still degrade exactly as case (b) does.
+ucheck "atuin daemon: an atuin below the fixed version still degrades (gate does not over-fire)" \
+  "source '$TOOLS_FILE'; _core_atuin_daemon_guard; [[ \$ATUIN_DAEMON__ENABLED == false && -n \$_CORE_ATUIN_DAEMON_DEGRADED && -z \${_CORE_ATUIN_GUARD_STOOD_DOWN:-} ]]" \
+  PATH="$_ATOLD:$PATH" ATUIN_DAEMON__ENABLED=true ATUIN_DAEMON__SOCKET_PATH="$SANDBOX/absent-atuin.sock"
 # (d) A LISTENING socket must be left alone — the guard exists to catch a dead daemon, not
 #     to second-guess a working one. zsocket -l gives a real listener with no atuin involved.
 #     Note what this listener also IS: accept-but-silent, i.e. the exact blind spot named in
