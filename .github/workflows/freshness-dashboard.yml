@@ -61,7 +61,7 @@ jobs:
           # Mirror scripts/os-repos.txt + the Windows host repo (fleet-drift reads its
           # nvim.lock marker too). We only read provenance markers + core/ trees,
           # so depth 1 is plenty; a repo that fails to clone is skipped by the scripts.
-          repos=$(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' scripts/os-repos.txt)
+          repos=$(sed -e 's/[[:space:]]*#.*//' -e '/^[[:space:]]*$/d' scripts/os-repos.txt)
           for r in $repos dotfiles-Windows; do
             echo "::group::clone $r"
             git clone --depth 1 "https://github.com/${GITHUB_REPOSITORY_OWNER}/${r}.git" "$fleet/$r" \
