@@ -2,6 +2,18 @@
 
 ### Changed
 
+- **The atuin daemon guard version-gates itself off on atuin ≥ 18.28.0** (`zsh/00-tools.zsh`,
+  `zsh/30-functions.zsh`, `atuin/config.toml`). The guard works around atuin silently
+  discarding history when the daemon is enabled but unreachable — a premise the
+  atuin-guard-verify dispatch measured GONE at 18.28.0 (dotgibson/dotfiles-core#1326): atuin
+  now writes the row locally and warns on stderr. On an atuin at or above the fix the guard
+  reads the version once (cached), unhooks, and leaves the daemon setting untouched, since its
+  degrade (`ATUIN_DAEMON__ENABLED=false`) would otherwise delete the autostart launcher Alpine
+  and macOS depend on. Below 18.28.0 it behaves exactly as before; the 18.24–18.27 gap is
+  unmeasured, so the gate is conservative and keeps the guard active there. `core-doctor`
+  reports the stood-down state and version. The anchor recording the last version the discard
+  premise HELD at (18.23.0) is unchanged; a new boundary (`_CORE_ATUIN_DISCARD_FIXED_AT`) drives
+  the gate.
 - **Core releases have a weekly ceiling and four out-of-band triggers**
   (`RELEASE-STRATEGY.md` §2). Routine content batches into at most one release a week,
   cut after Monday's freshness PR; a security fix, a regression on a real box, a dead
