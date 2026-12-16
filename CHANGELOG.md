@@ -1,5 +1,14 @@
 ## [Unreleased]
 
+### Fixed
+
+- **lazygit no longer edits the vendored `core/` copy on first launch.** lazygit 0.66+
+  migrates the deprecated `gui.branchColors` key and writes `~/.config/lazygit/config.yml`
+  back — a symlink into `core/lazygit/config.yml` — so a box read as **TAMPERED** and its
+  next sync stalled. The branch colours now sit at `gui.theme.branchColorPatterns`, the
+  form lazygit itself writes, so there is nothing left for it to migrate. lazygit older
+  than 0.66 ignores that key and simply shows `main`/`master` uncoloured.
+
 ### Changed
 
 - **Core releases have a weekly ceiling and four out-of-band triggers**
