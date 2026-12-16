@@ -618,7 +618,7 @@ Debian/Ubuntu/Kali and Alpine, three of the seven Core-vendoring machines this t
 covers.** The marker is per **machine**, not per row: the systemd row holds a wired Fedora
 and a wired Debian/Ubuntu/Kali alongside three unwired ones. For the other four — Arch,
 openSUSE and Gentoo (sharing that row with Fedora) plus macOS — the cell is the documented
-recipe, not a shipped state, so follow the rollout order below (Fedora first as the template,
+recipe, not a shipped state, so follow the rollout order below (Debian first as the full-upkeep Linux repo,
 Alpine second as the design's real constraint, then the rest) rather than assuming your repo
 already does this.
 
@@ -651,8 +651,8 @@ there shadows its `ATUIN_*` override. Core previously wrote `enabled = false` ex
 which silently made every export in this table a no-op — measured against atuin 18.19.0, the
 client made zero `connect()` calls to the daemon socket with the key present and one with it
 absent. Upstream's defaults are already `false`, so leaving the keys out ships the same OFF
-default while letting the override through. `scripts/test-core.sh` asserts they stay out. Adoption order is Fedora first (the template the
-Linux repos are stamped from), Alpine second (it is the design's real constraint, so proving
+default while letting the override through. `scripts/test-core.sh` asserts they stay out. Adoption order is Debian first (the full-upkeep
+Linux repo; see _Upkeep tiers_ under _Repo status_), Alpine second (it is the design's real constraint, so proving
 it early is worth more than doing it last), then the rest.
 
 Under the **systemd-unit** launcher, `zsh/00-tools.zsh` probes the socket before the first prompt
@@ -1829,6 +1829,14 @@ are not**, because they are keyed to an Ubuntu series and would break the Debian
   (`scripts/os-repos.txt`) plus `core` itself; `Windows` vendors no `core/` and is
   tracked separately.
 - **Stamp-pending (this doc):** none — all five template stamps are complete.
+- **Upkeep tiers** (decided 2026-12-15). **Full upkeep:** `MacBook`, `Debian` and the
+  two role repos (plus `Windows`, outside this matrix). New tools and features land
+  there first, and their Core sync PRs are merged by hand, canary first. **Community-
+  maintained:** `Arch`, `Fedora`, `NixOS`, `Alpine`, `Gentoo`, `openSUSE` — marked
+  `# community` in `scripts/os-repos.txt`. They still get every Core release, as a sync
+  PR that auto-merges once its checks pass, but a new tool reaching them is best-effort.
+  `Fedora` stays the scaffold `scripts/new-os-repo.sh` stamps from; it is no longer the
+  first repo a Linux-side change is adopted in — `Debian` is.
 - `Offense` (offensive role layer on `dotfiles-Debian`), `MacBook` (Homebrew) and `NixOS`
   (declarative, no `install/packages.txt`) are their own lineages, built directly rather
   than stamped from Fedora. `Windows` is tracked separately from this matrix.
