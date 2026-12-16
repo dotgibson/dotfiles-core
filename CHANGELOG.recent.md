@@ -14,6 +14,20 @@ repo-meta and stays upstream:
 
 ### Fixed
 
+- **A fleet with no community-maintained repo no longer stops every release fan-out**
+  (`.github/workflows/sync-fanout.yml`). The step that reads the `# community` markers from
+  `scripts/os-repos.txt` ran `grep` under `set -euo pipefail`, and `grep` exits 1 when
+  nothing matches: removing the last marker would have aborted the fan-out before a single
+  repo was cloned, on every release. No match now means "no auto-merge repos"; only a real
+  `grep` error (an unreadable list) still stops the step.
+
+- **Making a pane or window on your own box mid-ssh no longer needs F12 first**
+  (`tmux/tmux.conf`). Nested-tmux passthrough sends every key, C-a included, to the remote
+  tmux, so a split beside the ssh meant fn+F12, split, and F12 again on the way back.
+  While passthrough is on, C-b is now this tmux's prefix: `C-b |` / `C-b c` act here, the
+  new pane drops passthrough by itself, and returning to the ssh pane restores it.
+  `C-b C-b` sends a literal C-b through. C-a still goes to the remote box.
+
 - **The v7.20.0 fan-out was refused by its own audit** (`scripts/gen-porting-matrix.sh`).
   dotfiles-Debian's Kali Mac-parity tier (dotgibson/dotfiles-Debian#108) now installs
   `gping`, `lnav`, `shellcheck`, `shfmt` and `git-absorb` from apt, but the package table
