@@ -536,7 +536,7 @@ jobs:
           # vendors no core/ but the theme, cross-shell and desktop-parity gates read it. A
           # failed clone is not fatal HERE: the head audit then reports that sibling as not
           # checked out, and fleet-gate-delta.sh fails the run as unjudgeable, not green.
-          repos=$(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' dotfiles-core/scripts/os-repos.txt)
+          repos=$(sed -e 's/[[:space:]]*#.*//' -e '/^[[:space:]]*$/d' dotfiles-core/scripts/os-repos.txt)
           for r in $repos dotfiles-Windows; do
             git clone -q --depth 1 "https://github.com/${OWNER}/${r}.git" "$r" \
               || echo "::warning::could not clone $r"

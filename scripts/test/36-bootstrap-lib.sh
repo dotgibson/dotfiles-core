@@ -467,7 +467,8 @@ unset _hb
 _hl_bad=0
 while IFS= read -r _hl_repo; do
   [ -n "$_hl_repo" ] || continue
-  grep -qx "$_hl_repo" "$HERE/scripts/os-repos.txt" || {
+  # Line match, allowing a trailing comment (`# community`) the way every reader strips one.
+  grep -qE "^[[:space:]]*${_hl_repo}[[:space:]]*(#.*)?$" "$HERE/scripts/os-repos.txt" || {
     fail "§5f ledger names '$_hl_repo', which is not in scripts/os-repos.txt — a typo here reads as 'not adopted' and silently drops that repo from the ratchet"
     _hl_bad=1
   }
