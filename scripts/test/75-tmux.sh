@@ -308,12 +308,12 @@ if have tmux; then
   grep -E '^bind -T off ' "$HERE/tmux/tmux.conf" >"$_offbinds"
   _nt source-file "$_offbinds"
   _miss=""
-  for _k in F12 WheelUpPane MouseDrag1Pane MouseDown1Pane; do
+  for _k in F12 C-b WheelUpPane MouseDrag1Pane MouseDown1Pane; do
     _nt list-keys -T off "$_k" >/dev/null || _miss="$_miss $_k"
   done
   if [[ -z "$_miss" ]]; then
-    pass "passthrough keeps the mouse: wheel/drag/click bound in the off table"
-  else fail "off table is missing:$_miss (scrolling dies while ssh'd out)"; fi
+    pass "passthrough keeps the mouse and a local prefix: C-b/wheel/drag/click in the off table"
+  else fail "off table is missing:$_miss (no local prefix or no scrolling while ssh'd out)"; fi
   _nt kill-server
 else skip "tmux not installed"; fi
 
