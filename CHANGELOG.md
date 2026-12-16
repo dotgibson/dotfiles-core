@@ -1,5 +1,18 @@
 ## [Unreleased]
 
+### Added
+
+- **Core tools without compiling, on any Linux distro** (`lib/tool-assets.tsv`,
+  `blib_install_tool_assets` in `lib/bootstrap-lib.sh`). yazi, viddy, ouch, jnv, ast-grep,
+  hyperfine, watchexec and jj are probed by Core but not packaged everywhere: Kali has none
+  of them, Fedora and Gentoo only hyperfine. An OS repo can now call
+  `blib_install_tool_assets` after its own package install, and each tool that is still
+  missing is fetched as a pinned release binary, checked against its SHA-256 and copied to
+  `~/.local/bin`. A tool already on PATH is skipped, so the package manager always wins. A
+  checksum mismatch installs nothing. x86_64 and aarch64 are pinned; a glibc-only build is
+  skipped on a musl box. `DOTFILES_TOOL_ASSETS=0` turns it off, and
+  `make update-tool-assets` refreshes the hashes after a version bump.
+
 ### Fixed
 
 - **lazygit no longer edits the vendored `core/` copy on first launch.** lazygit 0.66+
