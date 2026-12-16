@@ -1,5 +1,15 @@
 ## [Unreleased]
 
+### Changed
+
+- **Community-maintained repos take Core releases by auto-merge** (`sync-fanout.yml`,
+  `scripts/os-repos.txt`). A trailing `# community` marker in the fleet list now marks
+  dotfiles-Arch, -Fedora, -NixOS, -Alpine, -Gentoo and -openSUSE. Their sync PR is set to
+  auto-merge (squash) and lands once that repo's required checks pass; MacBook, Debian and
+  the role repos still merge by hand, canary first. Every reader of the list now strips a
+  trailing comment with the whitespace before it, and `freshness.yml`'s clone loop, which
+  only skipped whole-line comments, strips trailing ones too.
+
 ## [v7.20.1] - 2026-12-14
 
 ### Fixed

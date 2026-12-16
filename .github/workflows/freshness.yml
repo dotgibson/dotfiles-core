@@ -278,7 +278,9 @@ jobs:
           # run (#933). It is warned by name and skipped; gen-porting-matrix.sh reports a
           # sibling it cannot read as an environment skip, which is the honest answer.
           while IFS= read -r repo; do
-            case "$repo" in ''|\#*) continue ;; esac
+            # Strip a trailing `# community` marker (scripts/os-repos.txt) and whitespace.
+            repo="${repo%%#*}"; repo="$(echo "$repo" | tr -d '[:space:]')"
+            [ -n "$repo" ] || continue
             git clone --depth 1 --quiet \
               "https://github.com/${GITHUB_REPOSITORY_OWNER}/$repo.git" \
               "$RUNNER_TEMP/fleet/$repo" ||

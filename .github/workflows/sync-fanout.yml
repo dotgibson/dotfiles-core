@@ -248,7 +248,7 @@ jobs:
           fi
           # The SAME parse as the fan-out step below, deliberately — two spellings of "the
           # fleet" is how a gate ends up covering a different list than the thing it gates.
-          mapfile -t repos < <(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' "$core/scripts/os-repos.txt")
+          mapfile -t repos < <(sed -e 's/[[:space:]]*#.*//' -e '/^[[:space:]]*$/d' "$core/scripts/os-repos.txt")
           if [ -n "${REPOS_INPUT:-}" ]; then read -r -a repos <<< "$REPOS_INPUT"; fi
           rc=0
           "$core/scripts/fleet-app-scope.sh" --reach-only --check --require "${repos[*]}" || rc=$?
@@ -319,9 +319,16 @@ jobs:
           echo ":: fanning out Core $TAG ($short) on branch $branch"
 
           # Target fleet = scripts/os-repos.txt (the single source), or the dispatch subset.
-          mapfile -t repos < <(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' "$core/scripts/os-repos.txt")
+          mapfile -t repos < <(sed -e 's/[[:space:]]*#.*//' -e '/^[[:space:]]*$/d' "$core/scripts/os-repos.txt")
           if [ -n "${REPOS_INPUT:-}" ]; then read -r -a repos <<< "$REPOS_INPUT"; fi
           echo ":: targets: ${repos[*]}"
+          # Community-maintained repos (a trailing `# community` marker in os-repos.txt) get
+          # their sync PR set to auto-merge, so it lands once its required checks pass. The
+          # rest still merge by hand, canary first (RELEASE-STRATEGY.md). Space-padded so a
+          # `*" $r "*` match cannot hit a prefix of another name.
+          community=" $(grep -E '^[^#[:space:]][^#]*#[[:space:]]*community([[:space:]]|$)' "$core/scripts/os-repos.txt" \
+            | sed -e 's/[[:space:]]*#.*//' | tr '\n' ' ') "
+          echo ":: community (auto-merge):${community}"
 
           # Clone each OS repo beside Core and start a sync branch from its default tip.
           for r in "${repos[@]}"; do
@@ -481,6 +488,9 @@ jobs:
 
           Merge per the staged rollout in \`RELEASE-STRATEGY.md\` — canary
           \`dotfiles-MacBook\` first, bake, then the rest. **Review the diff before merging.**
+
+          Community-maintained repos (\`# community\` in \`scripts/os-repos.txt\`) get
+          this PR set to auto-merge: it lands by itself once the required checks pass.
           EOF
               if ! url="$(gh pr create --repo "${OWNER}/${r}" --base "$default" --head "$branch" \
                 --title "chore(core): sync Core → ${TAG}" \
@@ -494,6 +504,19 @@ jobs:
                 continue
               fi
               echo "- 🚀 \`$r\` PR opened: $url" >> "$summary"
+            fi
+            # Community repo: hand the merge to GitHub. `--auto` waits for the repo's
+            # ruleset-required checks, so a red sync never lands. A failure here is a
+            # WARNING, not a red fan-out: the PR exists and can still be merged by hand. The
+            # usual cause is the repo's "Allow auto-merge" setting being off.
+            if [[ "$community" == *" $r "* ]] && [ -n "${url:-}" ]; then
+              if gh pr merge "$url" --auto --squash 2>"$RUNNER_TEMP/automerge-$r.log"; then
+                echo "  - ⏩ auto-merge on (community repo): lands when its checks pass" >> "$summary"
+              else
+                echo "  - ⚠️ auto-merge could not be turned on — merge by hand, and check Settings → General → Allow auto-merge" >> "$summary"
+                echo "::warning::$r: could not enable auto-merge on $url — merge it by hand"
+                sed 's/^/    /' "$RUNNER_TEMP/automerge-$r.log" >&2 || true
+              fi
             fi
           done
 

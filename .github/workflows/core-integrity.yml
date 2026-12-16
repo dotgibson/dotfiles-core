@@ -48,7 +48,7 @@ jobs:
           # The core/-vendoring fleet from scripts/os-repos.txt. depth 1 is plenty:
           # the check only needs each repo's current HEAD:core tree object + core.lock.
           # (dotfiles-Windows is excluded — it has no vendored core/ subtree.)
-          repos=$(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' scripts/os-repos.txt)
+          repos=$(sed -e 's/[[:space:]]*#.*//' -e '/^[[:space:]]*$/d' scripts/os-repos.txt)
           for r in $repos; do
             echo "::group::clone $r"
             git clone --depth 1 "https://github.com/${GITHUB_REPOSITORY_OWNER}/${r}.git" "$fleet/$r"

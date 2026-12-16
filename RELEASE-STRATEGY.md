@@ -285,7 +285,11 @@ commit, then confirm with `make core-integrity` and `make fleet-drift`.
    repo in `scripts/os-repos.txt`, pinned to the released commit — so the fan-out is
    now "merge the PRs," canary first, instead of a remembered `make sync` (which
    still works locally). `make fleet-drift` confirms every repo converged on the new
-   tag. The PRs are opened, never auto-merged — the opt-in gates above are intact.
+   tag. The PRs for full-upkeep repos are opened, never auto-merged — the opt-in
+   gates above are intact. The exception is the **community-maintained** repos
+   (`# community` in `scripts/os-repos.txt`): their sync PR is set to auto-merge,
+   so it lands by itself once that repo's ruleset-required checks pass. A red sync
+   still never lands; it waits for a hand fix like any other PR.
 5. **Roll back per OS** if needed: re-pull the previous tag in just the affected
    repo. Alpine rolling back to `v3.5.0` does not touch macOS on `v3.6.0` — the
    repos are independent consumers.
