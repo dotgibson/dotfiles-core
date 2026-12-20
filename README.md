@@ -27,10 +27,10 @@
   <p align="center">
     The foundation layer of a cross-platform dotfiles system.
     <br />
-    <a href="https://dotgibson.github.io/dotfiles-web/docs"><strong>Explore the docs »</strong></a>
+    <a href="https://dotgibson.g3rt.com/docs"><strong>Explore the docs »</strong></a>
     <br />
     <br />
-    <a href="https://dotgibson.github.io/dotfiles-web/playground/">View Demo</a>
+    <a href="https://dotgibson.g3rt.com/playground/">View Demo</a>
     &middot;
     <a href="https://github.com/dotgibson/dotfiles-core/issues/new?labels=bug&template=bug_report.md">Report Bug</a>
     &middot;
@@ -67,7 +67,7 @@
 <!-- ABOUT THE PROJECT -->
 ## About The Project
 
-[![dotgibson — terminal demo][product-screenshot]](https://dotgibson.github.io/dotfiles-web)
+[![dotgibson — terminal demo][product-screenshot]](https://dotgibson.g3rt.com)
 
 **`dotfiles-core` is the foundation layer** — the shell, editor, and tooling config
 that stays identical on every machine. It's authored once here and vendored into each
@@ -365,7 +365,7 @@ Here are some of my favorite dotfile configurations.
 [license-shield]: https://img.shields.io/github/license/dotgibson/dotfiles-core.svg?style=plastic
 [license-url]: https://github.com/dotgibson/dotfiles-core/blob/main/LICENSE
 [product-screenshot]: assets/demo.gif
-[docs]: https://dotgibson.github.io/dotfiles-web/docs
+[docs]: https://dotgibson.g3rt.com/docs
 [zsh-shield]: https://img.shields.io/badge/Zsh-F15A24?style=plastic&logo=zsh&logoColor=white
 [zsh-url]: https://github.com/zsh-users/zsh
 [bash-shield]: https://img.shields.io/badge/Bash-4EAA25?style=plastic&logo=gnubash&logoColor=white
