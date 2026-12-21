@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [v7.21.0] - 2026-12-21
+
 ### Added
 
 - **Core tools without compiling, on any Linux distro** (`lib/tool-assets.tsv`,
