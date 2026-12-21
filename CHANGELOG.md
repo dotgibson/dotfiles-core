@@ -12,6 +12,13 @@
   checksum mismatch installs nothing. x86_64 and aarch64 are pinned; a glibc-only build is
   skipped on a musl box. `DOTFILES_TOOL_ASSETS=0` turns it off, and
   `make update-tool-assets` refreshes the hashes after a version bump.
+- **Ansible in the global mise tools** (`mise/config.toml`). `ansible = "latest"` installs the
+  full community package into its own venv, so `ansible-playbook`, `ansible-galaxy` and
+  `ansible-vault` are on PATH after `mise install`. It uses mise's registry short name on
+  purpose: that entry exposes the ansible-core commands, which an explicit `pipx:ansible`
+  would not. Installs through uv, which every OS layer already ships. A new box gets it from
+  bootstrap. An already-provisioned box keeps its own `~/.config/mise/config.toml` (a copy,
+  never overwritten; bootstrap only reports the drift), so run `mise use -g ansible` there.
 
 ### Fixed
 
