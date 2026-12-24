@@ -229,11 +229,11 @@ FIX
     BD_OUT="$(env -u XDG_CONFIG_HOME PATH="$BD/desk-bin:$PATH" HOME="$BD/desk-home" XDG_RUNTIME_DIR="$BD" DISPLAY=:97 \
       bash "$HERE/linux-desktop/i3/host-panel" 2>&1)"
   }
-  if [[ -e /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml ]] || command -v xfce4-session >/dev/null 2>&1; then
+  if grep -q 'p=6;' /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml 2>/dev/null || command -v xfce4-session >/dev/null 2>&1; then
     skip "desktop: the menu bar's own layout (this host has an Xfce set-up)"
   else
     _bd_panel
-    if [[ -z "$BD_OUT" && "$(grep -c '<property name="panel-[0-9]"' "$_bd_desk" 2>/dev/null)" == 1 ]] &&
+    if [[ -z "$BD_OUT" && "$(grep -c '<property name="panel-[0-9]*"' "$_bd_desk" 2>/dev/null)" == 1 ]] &&
       grep -q 'value="p=6;x=0;y=0"' "$_bd_desk" && [[ "$(grep -o 'type="double" value="[01]\.[0-9]*"' "$_bd_desk" | wc -l)" -eq 4 ]]; then
       pass "desktop: a box with no panel set-up gets one bar along the top edge"
     else

@@ -20,13 +20,15 @@ if [[ -r "$lock" ]] && kill -0 "$(cat "$lock")" 2>/dev/null; then exit 0; fi
 echo $$ >"$lock"
 
 # Kali ships a panel set-up of its own. Elsewhere the stock default is two panels, one a dock
-# along the bottom, in a light theme: so on a box with no panel config and no Xfce session,
-# write one top bar in the palette's colours. A file that is already there is never touched.
+# along the bottom, in a light theme, and openSUSE ships a single bottom panel: so on a box
+# with no panel config of the user's, no Xfce session and no distro panel along the top edge
+# (position p=6), write one top bar in the palette's colours. A file that is already there is
+# never touched. xfconf merges this file into the distro's, so the ids are ones no distro uses.
 # Returns 1 where the panel is the distro's or an Xfce session's, to be started as it is.
 seed_panel() {
   local xml=xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml cfg c rgba=""
   cfg="${XDG_CONFIG_HOME:-$HOME/.config}/$xml"
-  [[ -e "/etc/xdg/$xml" ]] && return 1
+  grep -q 'value="p=6;' "/etc/xdg/$xml" 2>/dev/null && return 1
   command -v xfce4-session >/dev/null 2>&1 && return 1
   [[ -e "$cfg" ]] && return 0
   # shellcheck source=linux-desktop/polybar/scripts/palette
@@ -42,9 +44,9 @@ seed_panel() {
 <channel name="xfce4-panel" version="1.0">
   <property name="configver" type="int" value="2"/>
   <property name="panels" type="array">
-    <value type="int" value="1"/>
+    <value type="int" value="101"/>
     <property name="dark-mode" type="bool" value="true"/>
-    <property name="panel-1" type="empty">
+    <property name="panel-101" type="empty">
       <property name="position" type="string" value="p=6;x=0;y=0"/>
       <property name="position-locked" type="bool" value="true"/>
       <property name="length" type="uint" value="100"/>
@@ -53,22 +55,22 @@ seed_panel() {
       <property name="background-style" type="uint" value="1"/>
       <property name="background-rgba" type="array">$rgba</property>
       <property name="plugin-ids" type="array">
-        <value type="int" value="1"/><value type="int" value="2"/><value type="int" value="3"/>
-        <value type="int" value="4"/><value type="int" value="5"/>
+        <value type="int" value="101"/><value type="int" value="102"/><value type="int" value="103"/>
+        <value type="int" value="104"/><value type="int" value="105"/>
       </property>
     </property>
   </property>
   <property name="plugins" type="empty">
-    <property name="plugin-1" type="string" value="applicationsmenu"/>
-    <property name="plugin-2" type="string" value="launcher">
+    <property name="plugin-101" type="string" value="applicationsmenu"/>
+    <property name="plugin-102" type="string" value="launcher">
       <property name="items" type="array"><value type="string" value="Alacritty.desktop"/></property>
     </property>
-    <property name="plugin-3" type="string" value="separator">
+    <property name="plugin-103" type="string" value="separator">
       <property name="expand" type="bool" value="true"/>
       <property name="style" type="uint" value="0"/>
     </property>
-    <property name="plugin-4" type="string" value="systray"/>
-    <property name="plugin-5" type="string" value="clock">
+    <property name="plugin-104" type="string" value="systray"/>
+    <property name="plugin-105" type="string" value="clock">
       <property name="digital-layout" type="uint" value="3"/>
       <property name="digital-time-format" type="string" value="%a %d %b  %I:%M %p"/>
     </property>
