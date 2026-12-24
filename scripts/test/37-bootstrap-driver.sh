@@ -208,7 +208,8 @@ FIX
   else
     fail "desktop: no xrdp certificate was made: $BD_OUT"
   fi
-  if [[ "$BD_OUT" == *"starts '/nonexistent-xorg', which is not installed"*1 ]]; then
+  # The count at the end proves the run got there: 1, or 2 where openssl is missing too.
+  if [[ "$BD_OUT" == *"starts '/nonexistent-xorg', which is not installed"*[12] ]]; then
     pass "desktop: an xrdp whose X server is missing is reported"
   else
     fail "desktop: xrdp with no X server went unreported: $BD_OUT"
