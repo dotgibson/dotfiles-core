@@ -10,7 +10,8 @@
   installs its own package names: `./bootstrap.sh --desktop` then also installs the
   CaskaydiaCove Nerd Font (pinned, SHA-256-checked), enables xrdp on systemd or OpenRC, makes
   an RDP login open i3 where the distro's xrdp would not, opens 3389 in firewalld, and links
-  the configs. Without the hook the flag is unknown, exactly as before, and a headless box is
+  the configs. For a distro that packages no xrdp (Arch, Gentoo), `blib_build_xrdp` builds it
+  and its Xorg driver from pinned commits. Without the hook the flag is unknown, exactly as before, and a headless box is
   untouched.
 
 ## [v7.21.0] - 2026-12-21

@@ -11,8 +11,8 @@ if [ -f "$caps" ] && ! fc-list 2>/dev/null | grep -q 'dotgibson caps'; then
   ln -sf "$caps" "$HOME/.local/share/fonts/dotgibson-caps.otf"
   fc-cache -f "$HOME/.local/share/fonts" >/dev/null 2>&1
 fi
-polybar-msg cmd quit >/dev/null 2>&1 || pkill -x polybar 2>/dev/null
-while pgrep -x polybar >/dev/null 2>&1; do sleep 0.1; done
+polybar-msg cmd quit >/dev/null 2>&1 || pkill -u "$UID" -x polybar 2>/dev/null
+while pgrep -u "$UID" -x polybar >/dev/null 2>&1; do sleep 0.1; done
 for bar in left center right; do
   polybar --reload "$bar" >/dev/null 2>&1 &
 done

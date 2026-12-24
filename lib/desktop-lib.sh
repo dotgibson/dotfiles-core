@@ -21,6 +21,12 @@ _BLIB_DESKTOP_SRC="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../linux-desktop" 
 _BLIB_NERDFONT_VERSION=3.4.0
 _BLIB_NERDFONT_SHA256=804b3d311665a059140466fe142cc76cf14ef0695b7c4d3a174f7f8fba46b6e3
 
+# xrdp from source, for a distro that packages none (blib_build_xrdp). The commits the release
+# tags point at, so git itself checks what was fetched, submodules included:
+#   git ls-remote --tags https://github.com/neutrinolabs/xrdp    # the ^{} line
+_BLIB_XRDP_COMMIT=2e444715dca4b909a16690f0d810601c8ce91c62     # v0.10.7
+_BLIB_XORGXRDP_COMMIT=c2d3cbafebe00be3221f985c06ef6b97f1c63790 # v0.10.5
+
 # blib_link_desktop <config_dir> — link the desktop's configs. Each directory is linked
 # whole, as nvim/ is, so a file added upstream needs no relink.
 blib_link_desktop() {
@@ -60,6 +66,73 @@ blib_install_nerd_font() {
     blib_ok "CaskaydiaCove Nerd Font → ~${dest#"$HOME"}"
   fi
   rm -rf "$tmp"
+  return 0
+}
+
+# _blib_xrdp_source <repo> <commit> <dir> — one neutrinolabs repo at exactly <commit>.
+_blib_xrdp_source() {
+  git init -q "$3/$1" &&
+    git -C "$3/$1" fetch -q --depth 1 "https://github.com/neutrinolabs/$1" "$2" &&
+    git -C "$3/$1" checkout -q FETCH_HEAD &&
+    git -C "$3/$1" submodule -q update --init --recursive --depth 1
+}
+
+# _blib_xrdp_compile <dir> — build + install both into /usr/local, config in /etc. xorgxrdp
+# finds xrdp's headers through pkg-config, which does not search /usr/local everywhere.
+_blib_xrdp_compile() {
+  local jobs unit=no
+  jobs="$(nproc 2>/dev/null || echo 2)"
+  [[ -d /run/systemd/system ]] && unit=/etc/systemd/system
+  (cd "$1/xrdp" && ./bootstrap && ./configure --prefix=/usr/local --sysconfdir=/etc \
+    --localstatedir=/var --with-systemdsystemunitdir="$unit" --enable-ibus=no &&
+    make -j"$jobs" && _blib_priv make install) &&
+    (cd "$1/xorgxrdp" && ./bootstrap &&
+      PKG_CONFIG_PATH="/usr/local/lib/pkgconfig:/usr/local/lib64/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}" \
+        ./configure --prefix=/usr/local --sysconfdir=/etc &&
+      make -j"$jobs" && _blib_priv make install)
+}
+
+# _blib_xrdp_configure — what a distro package's install script would have done: the account
+# xrdp drops to, keys that account can read, and the real Xorg binary. The `Xorg` on PATH is a
+# wrapper that refuses a session started off the console.
+_blib_xrdp_configure() {
+  local x ini=/etc/xrdp/sesman.ini
+  grep -q '^xrdp:' /etc/passwd ||
+    _blib_priv useradd --system --user-group --no-create-home --home-dir / --shell /sbin/nologin xrdp || return 1
+  _blib_priv chgrp xrdp /etc/xrdp/rsakeys.ini /etc/xrdp/cert.pem /etc/xrdp/key.pem &&
+    _blib_priv chmod 0640 /etc/xrdp/rsakeys.ini /etc/xrdp/cert.pem /etc/xrdp/key.pem || return 1
+  for x in /usr/lib/Xorg /usr/libexec/Xorg /usr/lib/xorg/Xorg; do
+    [[ -x "$x" ]] || continue
+    _blib_priv sed -i "s|^param=Xorg\$|param=$x|" "$ini"
+    return
+  done
+}
+
+# blib_build_xrdp — xrdp + its Xorg driver from pinned source. For bootstrap_desktop() on a
+# distro with no package (Arch has one only in the AUR, Gentoo none), after it has installed
+# the build tools. An xrdp from anywhere else is left alone. The driver is tied to the X
+# server's version, so the stamp records that too: re-run --desktop after an Xorg upgrade.
+blib_build_xrdp() {
+  local tmp log want stamp=/usr/local/share/xrdp/dotgibson-build
+  want="$_BLIB_XRDP_COMMIT $_BLIB_XORGXRDP_COMMIT xorg-$(pkg-config --modversion xorg-server 2>/dev/null || echo unknown)"
+  if [[ -r "$stamp" ]]; then
+    [[ "$(<"$stamp")" == "$want" ]] && return 0
+  elif command -v xrdp >/dev/null 2>&1 || [[ -x /usr/sbin/xrdp ]]; then
+    return 0
+  fi
+  tmp="$(mktemp -d)" || return 0
+  log="$tmp/build.log"
+  blib_say "xrdp + xorgxrdp from source (pinned commits; a few minutes)"
+  if { _blib_xrdp_source xrdp "$_BLIB_XRDP_COMMIT" "$tmp" &&
+    _blib_xrdp_source xorgxrdp "$_BLIB_XORGXRDP_COMMIT" "$tmp" &&
+    _blib_xrdp_compile "$tmp" && _blib_xrdp_configure &&
+    printf '%s\n' "$want" | _blib_desktop_put 0644 "$stamp"; } >"$log" 2>&1; then
+    [[ -d /run/systemd/system ]] && _blib_priv systemctl daemon-reload
+    blib_ok "xrdp built and installed into /usr/local"
+    rm -rf "$tmp"
+  else
+    blib_note_fail "xrdp: the source build failed — see $log"
+  fi
   return 0
 }
 
@@ -143,7 +216,7 @@ blib_desktop_services() {
       _blib_desktop_put 0644 /etc/lightdm/lightdm.conf.d/60-dotgibson-display.conf; } ||
       blib_note_fail "lightdm: could not install the display-setup script — the login screen stays at 1280x800"
   fi
-  if ! command -v xrdp >/dev/null 2>&1 && [[ ! -x /usr/sbin/xrdp ]]; then
+  if ! command -v xrdp >/dev/null 2>&1 && [[ ! -x /usr/sbin/xrdp && ! -x /usr/local/sbin/xrdp ]]; then
     blib_note_fail "xrdp is not installed — the desktop works on the console, not over RDP"
     return 0
   fi

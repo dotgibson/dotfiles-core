@@ -28,7 +28,7 @@ case "${1:-toggle}" in
     ;;
   close) close ;;
   # xss-lock answers the session lock; with no logind (or no xss-lock) lock directly
-  lock) close; { pgrep -x xss-lock && loginctl lock-session; } >/dev/null 2>&1 || i3lock ;;
+  lock) close; { pgrep -u "$(id -u)" -x xss-lock && loginctl lock-session; } >/dev/null 2>&1 || i3lock ;;
   logout) close; i3-msg -q exit ;;
   reboot) close; power reboot ;;
   poweroff) close; power poweroff ;;

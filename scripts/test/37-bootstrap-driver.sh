@@ -165,6 +165,30 @@ FIX
   else
     fail "driver: font hash gate (rc=$BD_RC): $BD_OUT"
   fi
+  # blib_build_xrdp is for a distro with no package. git is stubbed to fail, so this never
+  # touches the network: a packaged xrdp must not reach it, and a failed build is reported.
+  mkdir -p "$BD/xrdp-bin" "$BD/nogit-bin"
+  printf '#!/bin/sh\nexit 0\n' >"$BD/xrdp-bin/xrdp"
+  printf '#!/bin/sh\necho git-called; exit 1\n' >"$BD/nogit-bin/git"
+  chmod +x "$BD/xrdp-bin/xrdp" "$BD/nogit-bin/git"
+  # shellcheck disable=SC2016  # expanded by the child bash
+  _bd_desk='source "$1/lib/ux.sh"; source "$1/lib/bootstrap-lib.sh"; source "$1/lib/desktop-lib.sh"; blib_build_xrdp; blib_failed_count'
+  BD_OUT="$(PATH="$BD/xrdp-bin:$BD/nogit-bin:$PATH" TMPDIR="$BD" bash -c "$_bd_desk" _ "$HERE" 2>&1)"
+  if [[ "$BD_OUT" == 0 || -r /usr/local/share/xrdp/dotgibson-build ]]; then
+    pass "desktop: an xrdp the distro packages is never replaced by the source build"
+  else
+    fail "desktop: blib_build_xrdp with xrdp on PATH: $BD_OUT"
+  fi
+  if command -v xrdp >/dev/null 2>&1 || [[ -x /usr/sbin/xrdp || -r /usr/local/share/xrdp/dotgibson-build ]]; then
+    skip "desktop: the failed-build report (this host has a real xrdp)"
+  else
+    BD_OUT="$(PATH="$BD/nogit-bin:$PATH" TMPDIR="$BD" bash -c "$_bd_desk" _ "$HERE" 2>&1)"
+    if [[ "$BD_OUT" == *"xrdp: the source build failed"* && "$BD_OUT" == *1 ]]; then
+      pass "desktop: a source build that fails is reported, and the run goes on"
+    else
+      fail "desktop: blib_build_xrdp with a failing git: $BD_OUT"
+    fi
+  fi
   unset _bd_desk
 
   # ── links-only: wiring, no probe, no provisioning, no escalator demanded ───
