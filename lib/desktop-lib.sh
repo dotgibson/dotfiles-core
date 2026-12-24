@@ -148,7 +148,8 @@ _blib_desktop_put() {
 
 # _blib_desktop_service <name>… — enable + start each service this box has, on systemd or
 # OpenRC. A name with no unit is skipped; one that will not start is reported. Off a live
-# init (a container, a chroot) there is nothing to start.
+# init (a container, a chroot) there is nothing to start. OpenRC calls a daemon started once it
+# has forked, so ask again a moment later whether it is still up.
 _blib_desktop_service() {
   local s
   for s in "$@"; do
@@ -157,7 +158,8 @@ _blib_desktop_service() {
       _blib_priv systemctl enable --now "$s" >/dev/null 2>&1 ||
         blib_note_fail "$s: could not enable the service — sudo systemctl status $s"
     elif [[ -d /run/openrc && -x "/etc/init.d/$s" ]]; then
-      { _blib_priv rc-update add "$s" default && _blib_priv rc-service --ifstopped "$s" start; } >/dev/null 2>&1 ||
+      { _blib_priv rc-update add "$s" default && _blib_priv rc-service --ifstopped "$s" start &&
+        sleep 1 && _blib_priv rc-service "$s" status; } >/dev/null 2>&1 ||
         blib_note_fail "$s: could not enable the service — rc-service $s status"
     fi
   done
@@ -196,6 +198,35 @@ WM
   blib_install_system_file "$new" "$ini"
 }
 
+# _blib_desktop_xrdp_ready [confdir] — what xrdp needs before a login can work. It starts, and
+# answers on 3389, without either: a TLS certificate (Alpine's package makes one only if openssl
+# was already there) and the X server sesman runs (Alpine's driver package does not pull it in).
+_blib_desktop_xrdp_ready() {
+  local d="${1:-/etc/xrdp}" x tmp
+  if [[ -r "$d/xrdp.ini" ]] && grep -q '^certificate=[[:space:]]*$' "$d/xrdp.ini" &&
+    ! _blib_priv test -s "$d/cert.pem"; then
+    tmp="$(mktemp -d)" || return 0
+    if openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj "/CN=xrdp" \
+      -keyout "$tmp/key.pem" -out "$tmp/cert.pem" >/dev/null 2>&1 &&
+      _blib_desktop_put 0644 "$d/cert.pem" <"$tmp/cert.pem" &&
+      _blib_desktop_put 0600 "$d/key.pem" <"$tmp/key.pem"; then
+      # The daemon drops to this account where there is one, and has to read the key as it.
+      if grep -q '^xrdp:' /etc/group; then
+        { _blib_priv chgrp xrdp "$d/key.pem" && _blib_priv chmod 0640 "$d/key.pem"; } ||
+          blib_note_fail "xrdp: could not let the xrdp group read $d/key.pem — RDP will drop at the TLS handshake"
+      fi
+      blib_ok "xrdp: made a self-signed TLS certificate in $d"
+    else
+      blib_note_fail "xrdp: no TLS certificate in $d and could not make one (is openssl installed?) — RDP will not connect"
+    fi
+    rm -rf "$tmp"
+  fi
+  [[ -r "$d/sesman.ini" ]] || return 0
+  x="$(sed -n '/^\[Xorg\]/,/^\[/s/^param=//p' "$d/sesman.ini" | head -n1)"
+  [[ -z "$x" ]] || command -v "$x" >/dev/null 2>&1 ||
+    blib_note_fail "xrdp: $d/sesman.ini starts '$x', which is not installed — an RDP login will close at once"
+}
+
 # blib_desktop_services — the parts of the desktop that live outside $HOME: the SPICE agent
 # daemon, lightdm's resolution hook, and xrdp with its firewall port.
 blib_desktop_services() {
@@ -226,6 +257,7 @@ blib_desktop_services() {
     _blib_priv usermod -aG ssl-cert xrdp >/dev/null 2>&1 || true
   fi
   _blib_desktop_xrdp_session
+  _blib_desktop_xrdp_ready
   # On OpenRC nothing pulls these in: the bar's lock and power menu need logind (elogind).
   if [[ -d /run/openrc ]]; then _blib_desktop_service dbus elogind; fi
   _blib_desktop_service xrdp-sesman xrdp

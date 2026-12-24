@@ -189,6 +189,25 @@ FIX
       fail "desktop: blib_build_xrdp with a failing git: $BD_OUT"
     fi
   fi
+  # A packaged xrdp can start with no certificate and no X server behind it (Alpine's did).
+  mkdir -p "$BD/xrdp-etc"
+  printf 'certificate=\nkey_file=\n' >"$BD/xrdp-etc/xrdp.ini"
+  printf '[Xorg]\nparam=/nonexistent-xorg\nparam=-config\n[Xvnc]\nparam=Xvnc\n' >"$BD/xrdp-etc/sesman.ini"
+  # shellcheck disable=SC2016  # expanded by the child bash
+  _bd_desk='source "$1/lib/ux.sh"; source "$1/lib/bootstrap-lib.sh"; source "$1/lib/desktop-lib.sh"; BLIB_SU=""; _blib_desktop_xrdp_ready "$2"; blib_failed_count'
+  BD_OUT="$(TMPDIR="$BD" bash -c "$_bd_desk" _ "$HERE" "$BD/xrdp-etc" 2>&1)"
+  if ! command -v openssl >/dev/null 2>&1; then
+    skip "desktop: the missing xrdp certificate (no openssl here)"
+  elif openssl x509 -noout -in "$BD/xrdp-etc/cert.pem" 2>/dev/null && [[ -s "$BD/xrdp-etc/key.pem" ]]; then
+    pass "desktop: a missing xrdp certificate is made"
+  else
+    fail "desktop: no xrdp certificate was made: $BD_OUT"
+  fi
+  if [[ "$BD_OUT" == *"starts '/nonexistent-xorg', which is not installed"* ]]; then
+    pass "desktop: an xrdp whose X server is missing is reported"
+  else
+    fail "desktop: xrdp with no X server went unreported: $BD_OUT"
+  fi
   unset _bd_desk
 
   # ── links-only: wiring, no probe, no provisioning, no escalator demanded ───
