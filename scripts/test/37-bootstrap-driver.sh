@@ -192,9 +192,14 @@ FIX
   # A packaged xrdp can start with no certificate and no X server behind it (Alpine's did).
   mkdir -p "$BD/xrdp-etc"
   printf 'certificate=\nkey_file=\n' >"$BD/xrdp-etc/xrdp.ini"
-  printf '[Xorg]\nparam=/nonexistent-xorg\nparam=-config\n[Xvnc]\nparam=Xvnc\n' >"$BD/xrdp-etc/sesman.ini"
+  # Long enough that cutting the read short breaks the pipe, which `set -o pipefail` (every OS
+  # bootstrap sets it) turns into the end of the run.
+  {
+    printf '[Xvnc]\nparam=Xvnc\n[Xorg]\nparam=/nonexistent-xorg\n'
+    awk 'BEGIN { for (i = 0; i < 20000; i++) print "param=-filler" }'
+  } >"$BD/xrdp-etc/sesman.ini"
   # shellcheck disable=SC2016  # expanded by the child bash
-  _bd_desk='source "$1/lib/ux.sh"; source "$1/lib/bootstrap-lib.sh"; source "$1/lib/desktop-lib.sh"; BLIB_SU=""; _blib_desktop_xrdp_ready "$2"; blib_failed_count'
+  _bd_desk='set -euo pipefail; source "$1/lib/ux.sh"; source "$1/lib/bootstrap-lib.sh"; source "$1/lib/desktop-lib.sh"; BLIB_SU=""; _blib_desktop_xrdp_ready "$2"; blib_failed_count'
   BD_OUT="$(TMPDIR="$BD" bash -c "$_bd_desk" _ "$HERE" "$BD/xrdp-etc" 2>&1)"
   if ! command -v openssl >/dev/null 2>&1; then
     skip "desktop: the missing xrdp certificate (no openssl here)"
@@ -203,7 +208,7 @@ FIX
   else
     fail "desktop: no xrdp certificate was made: $BD_OUT"
   fi
-  if [[ "$BD_OUT" == *"starts '/nonexistent-xorg', which is not installed"* ]]; then
+  if [[ "$BD_OUT" == *"starts '/nonexistent-xorg', which is not installed"*1 ]]; then
     pass "desktop: an xrdp whose X server is missing is reported"
   else
     fail "desktop: xrdp with no X server went unreported: $BD_OUT"

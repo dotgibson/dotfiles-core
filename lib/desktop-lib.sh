@@ -222,7 +222,8 @@ _blib_desktop_xrdp_ready() {
     rm -rf "$tmp"
   fi
   [[ -r "$d/sesman.ini" ]] || return 0
-  x="$(sed -n '/^\[Xorg\]/,/^\[/s/^param=//p' "$d/sesman.ini" | head -n1)"
+  # One awk that reads to the end, not `| head`: under pipefail the broken pipe ends the run.
+  x="$(awk '/^\[/ { on = ($0 ~ /^\[Xorg\]/) } on && !n && sub(/^param=/, "") { print; n = 1 }' "$d/sesman.ini")"
   [[ -z "$x" ]] || command -v "$x" >/dev/null 2>&1 ||
     blib_note_fail "xrdp: $d/sesman.ini starts '$x', which is not installed — an RDP login will close at once"
 }
