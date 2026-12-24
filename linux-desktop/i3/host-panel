@@ -19,21 +19,95 @@ lock="${XDG_RUNTIME_DIR:-/tmp}/dotfiles-host-panel${DISPLAY//[^0-9]/}.pid"
 if [[ -r "$lock" ]] && kill -0 "$(cat "$lock")" 2>/dev/null; then exit 0; fi
 echo $$ >"$lock"
 
-pgrep -u "$(id -u)" -x xfce4-panel >/dev/null 2>&1 || { xfce4-panel >/dev/null 2>&1 & }
+# Kali ships a panel set-up of its own. Elsewhere the stock default is two panels, one a dock
+# along the bottom, in a light theme: so on a box with no panel config and no Xfce session,
+# write one top bar in the palette's colours. A file that is already there is never touched.
+# Returns 1 where the panel is the distro's or an Xfce session's, to be started as it is.
+seed_panel() {
+  local xml=xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml cfg c rgba=""
+  cfg="${XDG_CONFIG_HOME:-$HOME/.config}/$xml"
+  [[ -e "/etc/xdg/$xml" ]] && return 1
+  command -v xfce4-session >/dev/null 2>&1 && return 1
+  [[ -e "$cfg" ]] && return 0
+  # shellcheck source=linux-desktop/polybar/scripts/palette
+  source "$(dirname "$(readlink -f "$0")")/../polybar/scripts/palette"
+  for c in "${BG_DARK:1:2}" "${BG_DARK:3:2}" "${BG_DARK:5:2}" ff; do
+    # %d.%03d, not %f: a comma locale would write a number the panel cannot read
+    c=$((16#$c * 1000 / 255))
+    rgba+="<value type=\"double\" value=\"$((c / 1000)).$(printf '%03d' $((c % 1000)))\"/>"
+  done
+  mkdir -p "$(dirname "$cfg")" || return 1
+  cat >"$cfg" <<XML
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-panel" version="1.0">
+  <property name="configver" type="int" value="2"/>
+  <property name="panels" type="array">
+    <value type="int" value="1"/>
+    <property name="dark-mode" type="bool" value="true"/>
+    <property name="panel-1" type="empty">
+      <property name="position" type="string" value="p=6;x=0;y=0"/>
+      <property name="position-locked" type="bool" value="true"/>
+      <property name="length" type="uint" value="100"/>
+      <property name="size" type="uint" value="28"/>
+      <property name="icon-size" type="uint" value="16"/>
+      <property name="background-style" type="uint" value="1"/>
+      <property name="background-rgba" type="array">$rgba</property>
+      <property name="plugin-ids" type="array">
+        <value type="int" value="1"/><value type="int" value="2"/><value type="int" value="3"/>
+        <value type="int" value="4"/><value type="int" value="5"/>
+      </property>
+    </property>
+  </property>
+  <property name="plugins" type="empty">
+    <property name="plugin-1" type="string" value="applicationsmenu"/>
+    <property name="plugin-2" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="Alacritty.desktop"/></property>
+    </property>
+    <property name="plugin-3" type="string" value="separator">
+      <property name="expand" type="bool" value="true"/>
+      <property name="style" type="uint" value="0"/>
+    </property>
+    <property name="plugin-4" type="string" value="systray"/>
+    <property name="plugin-5" type="string" value="clock">
+      <property name="digital-layout" type="uint" value="3"/>
+      <property name="digital-time-format" type="string" value="%a %d %b  %I:%M %p"/>
+    </property>
+  </property>
+</channel>
+XML
+}
 
-# The panel window: an xfce4-panel window that sits at the top edge and spans the screen.
+# The second form is NixOS, whose wrapper renames the process (cut to 15 letters by the kernel).
+panel_pid() { pgrep -u "$(id -u)" -x '\.?xfce4-panel(-wr.*)?' 2>/dev/null | head -1; }
+
+if [[ -z "$(panel_pid)" ]]; then
+  # GTK_THEME: the panel's own dark-mode switch leaves its menus white where no theme is set.
+  if seed_panel; then
+    GTK_THEME="${GTK_THEME:-Adwaita:dark}" xfce4-panel >/dev/null 2>&1 &
+  else
+    xfce4-panel >/dev/null 2>&1 &
+  fi
+fi
+
+# The panel window: an xfce4-panel window that sits at the top edge and spans the screen. An
+# autohiding panel also leaves a 3-pixel strip there, hence the minimum height.
 panel="" height=0
 for _ in $(seq 1 50); do
   for w in $(xdotool search --onlyvisible --class xfce4-panel 2>/dev/null); do
     eval "$(xdotool getwindowgeometry --shell "$w" 2>/dev/null)" || continue
-    if [[ "${Y:-1}" -le 1 && "${WIDTH:-0}" -ge 400 && "${HEIGHT:-0}" -le 80 ]]; then
+    if [[ "${Y:-1}" -le 1 && "${WIDTH:-0}" -ge 400 && "${HEIGHT:-0}" -ge 16 && "${HEIGHT:-0}" -le 80 ]]; then
       panel="$w" height="$HEIGHT"
       break 2
     fi
   done
   sleep 0.2
 done
-[[ -n "$panel" ]] || exit 0
+if [[ -z "$panel" ]]; then
+  echo "host-panel: xfce4-panel has no panel along the top edge, so there is nothing to show on hover" >&2
+  exit 0
+fi
+# Its other windows at rest (a second panel) are not menus.
+others=" $(xdotool search --onlyvisible --class xfce4-panel 2>/dev/null | tr '\n' ' ')"
 
 # i3's top gap: the space the workspace leaves for polybar's islands, written by
 # i3/display-setup (scaled for DPI); i3 does not report global gaps over IPC.
@@ -61,8 +135,8 @@ show() {
 # panel's process below the panel itself; while one is open the panel stays.
 menu_open() {
   local w
-  for w in $(xdotool search --onlyvisible --pid "$(pgrep -u "$(id -u)" -x xfce4-panel | head -1)" 2>/dev/null); do
-    [[ "$w" == "$panel" ]] && continue
+  for w in $(xdotool search --onlyvisible --pid "$(panel_pid)" 2>/dev/null); do
+    [[ "$w" == "$panel" || "$others" == *" $w "* ]] && continue
     eval "$(xdotool getwindowgeometry --shell "$w" 2>/dev/null)" || continue
     ((${HEIGHT:-0} > 20 && ${Y:-0} >= height - 2)) && return 0
   done
@@ -72,7 +146,7 @@ menu_open() {
 # Start hidden.
 hide
 while sleep 0.15; do
-  kill -0 "$(pgrep -u "$(id -u)" -x xfce4-panel | head -1)" 2>/dev/null || break
+  kill -0 "$(panel_pid)" 2>/dev/null || break
   eval "$(xdotool getmouselocation --shell 2>/dev/null)" || continue
   if ((shown)); then
     ((Y > height + 6)) && ! menu_open && hide

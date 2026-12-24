@@ -214,6 +214,40 @@ FIX
   else
     fail "desktop: xrdp with no X server went unreported: $BD_OUT"
   fi
+
+  # The menu bar and the drawn wallpaper: what a distro that ships neither gets. The stubs
+  # report one panel along the top edge and no running process, so host-panel ends at once.
+  mkdir -p "$BD/desk-bin" "$BD/desk-home"
+  printf '#!/bin/sh\nexit 0\n' >"$BD/desk-bin/xfce4-panel"
+  printf '#!/bin/sh\nexit 1\n' >"$BD/desk-bin/pgrep"
+  # shellcheck disable=SC2016  # expanded by the stub
+  printf '#!/bin/sh\ncase "$1" in search) echo 1 ;; getwindowgeometry) printf "X=0\\nY=0\\nWIDTH=1440\\nHEIGHT=28\\n" ;; esac\n' >"$BD/desk-bin/xdotool"
+  printf '#!/bin/sh\nexit 0\n' >"$BD/desk-bin/i3-msg"
+  chmod +x "$BD/desk-bin/"*
+  _bd_desk="$BD/desk-home/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
+  _bd_panel() {
+    BD_OUT="$(env -u XDG_CONFIG_HOME PATH="$BD/desk-bin:$PATH" HOME="$BD/desk-home" XDG_RUNTIME_DIR="$BD" DISPLAY=:97 \
+      bash "$HERE/linux-desktop/i3/host-panel" 2>&1)"
+  }
+  if [[ -e /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml ]] || command -v xfce4-session >/dev/null 2>&1; then
+    skip "desktop: the menu bar's own layout (this host has an Xfce set-up)"
+  else
+    _bd_panel
+    if [[ -z "$BD_OUT" && "$(grep -c '<property name="panel-[0-9]"' "$_bd_desk" 2>/dev/null)" == 1 ]] &&
+      grep -q 'value="p=6;x=0;y=0"' "$_bd_desk" && [[ "$(grep -o 'type="double" value="[01]\.[0-9]*"' "$_bd_desk" | wc -l)" -eq 4 ]]; then
+      pass "desktop: a box with no panel set-up gets one bar along the top edge"
+    else
+      fail "desktop: host-panel wrote no usable layout: $BD_OUT $(cat "$_bd_desk" 2>/dev/null)"
+    fi
+    printf 'mine\n' >"$_bd_desk"
+    _bd_panel
+    if [[ "$(cat "$_bd_desk")" == mine ]]; then
+      pass "desktop: a panel set-up that is already there is left alone"
+    else
+      fail "desktop: host-panel overwrote an existing panel set-up"
+    fi
+  fi
+  unset -f _bd_panel
   unset _bd_desk
 
   # ── links-only: wiring, no probe, no provisioning, no escalator demanded ───

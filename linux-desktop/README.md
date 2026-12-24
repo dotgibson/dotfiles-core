@@ -13,7 +13,8 @@ Off by default. On an OS repo that supports it:
 sudo passwd "$USER"                     # RDP needs a password; a key-only account has none
 ```
 
-Then connect any RDP client to the box. An RDP login opens the desktop directly. On the
+Then connect any RDP client to the box. An RDP login opens the desktop directly: `alt-enter`
+opens a terminal, and so does the icon in the menu bar at the top edge. On the
 console, pick **i3** at the login screen.
 
 `--desktop` opens TCP 3389 in firewalld where firewalld is running, and it is skipped
@@ -26,7 +27,7 @@ under WSL, where Windows is the desktop.
 | compositor | `picom/` → `~/.config/picom` | (built into macOS / DWM) |
 | terminal | `alacritty/`, `ghostty/` → `~/.config/…`; `i3/term` picks | Ghostty / Windows Terminal |
 | session | `xsession` → `~/.xsession` | — |
-| the distro's own panel on hover | `i3/host-panel` (needs xfce4-panel) | the macOS menu bar |
+| a menu bar when the pointer touches the top edge | `i3/host-panel` (xfce4-panel, set up here unless the distro does) | the macOS menu bar |
 | screen fit | `i3/display-mode`, `i3/display-setup`, `i3/screen-watch`, `i3/spice-agent` | (automatic) |
 
 ## Two ways in, one set of configs
@@ -59,7 +60,7 @@ Files under `~/.config/dotfiles/`, one value each; press `alt-shift-r` after a c
 | --- | --- | --- |
 | `desktop-dpi` | `120` = 125%, `144` = 150%, `192` = 200% | `DOTFILES_DESKTOP_DPI` |
 | `desktop-resolution` | `1920x1080`, or `auto` for the display's preferred mode | `DOTFILES_DESKTOP_RES` |
-| `desktop-wallpaper` | a path to a picture; default is the distro's own | — |
+| `desktop-wallpaper` | a path to a picture; default is the distro's own, or one drawn from the palette | — |
 
 ## Why these choices
 

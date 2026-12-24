@@ -11,4 +11,8 @@
 # shellcheck source=/dev/null
 [ -r "$HOME/.profile" ] && . "$HOME/.profile"
 export XDG_CURRENT_DESKTOP=i3
+# However a terminal is opened (alt-enter, the launcher, the menu), it joins the desktop's own
+# tmux session and not the one an ssh login has open. i3/term sets the same.
+export DOTFILES_TMUX_SESSION="${DOTFILES_TMUX_SESSION:-desktop}"
+export DEBIAN_TMUX_SESSION="${DEBIAN_TMUX_SESSION:-$DOTFILES_TMUX_SESSION}"
 exec i3

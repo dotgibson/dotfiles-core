@@ -12,7 +12,9 @@
   an RDP login open i3 where the distro's xrdp would not, opens 3389 in firewalld, and links
   the configs. For a distro that packages no xrdp (Arch, Gentoo), `blib_build_xrdp` builds it
   and its Xorg driver from pinned commits. It makes the TLS certificate a package left out, and
-  reports an xrdp that has no X server to start. Without the hook the flag is unknown, exactly
+  reports an xrdp that has no X server to start. A distro that ships no wallpaper gets one
+  drawn from the palette, and one whose Xfce panel has no layout of its own gets a single menu
+  bar, shown when the pointer touches the top edge. Without the hook the flag is unknown, exactly
   as before, and a headless box is untouched.
 
 ## [v7.21.0] - 2026-12-21
