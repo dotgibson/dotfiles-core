@@ -79,6 +79,7 @@ export POLYBAR_FONT2="dotgibson caps:pixelsize=$((height * 22 / 28));$((height /
 # then its ID_LIKE parents, so a derivative shows its family's; unknown keeps Tux.
 # Octal bytes, not \uXXXX: an RDP session can start in the C locale, where bash prints the
 # escape itself instead of the glyph.
+# shellcheck disable=SC1091 # no such file on the macOS lint leg
 os_ids="$(. /etc/os-release 2>/dev/null && printf '%s %s' "${ID:-}" "${ID_LIKE:-}")"
 for id in $os_ids; do
   case "$id" in

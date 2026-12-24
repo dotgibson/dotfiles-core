@@ -198,11 +198,11 @@ WM
   blib_install_system_file "$new" "$ini"
 }
 
-# _blib_desktop_xrdp_ready [confdir] — what xrdp needs before a login can work. It starts, and
+# _blib_desktop_xrdp_ready <confdir> — what xrdp needs before a login can work. It starts, and
 # answers on 3389, without either: a TLS certificate (Alpine's package makes one only if openssl
 # was already there) and the X server sesman runs (Alpine's driver package does not pull it in).
 _blib_desktop_xrdp_ready() {
-  local d="${1:-/etc/xrdp}" x tmp
+  local d="$1" x tmp
   if [[ -r "$d/xrdp.ini" ]] && grep -q '^certificate=[[:space:]]*$' "$d/xrdp.ini" &&
     ! _blib_priv test -s "$d/cert.pem"; then
     tmp="$(mktemp -d)" || return 0
@@ -258,7 +258,7 @@ blib_desktop_services() {
     _blib_priv usermod -aG ssl-cert xrdp >/dev/null 2>&1 || true
   fi
   _blib_desktop_xrdp_session
-  _blib_desktop_xrdp_ready
+  _blib_desktop_xrdp_ready /etc/xrdp
   # On OpenRC nothing pulls these in: the bar's lock and power menu need logind (elogind).
   if [[ -d /run/openrc ]]; then _blib_desktop_service dbus elogind; fi
   _blib_desktop_service xrdp-sesman xrdp
