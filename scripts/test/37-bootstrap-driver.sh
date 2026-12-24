@@ -18,7 +18,7 @@ if have git; then
   mkdir -p "$BD/home" "$BD/config/tmux/plugins/tpm" "$BD/dotfiles/core" "$BD/dotfiles/defense/templates"
   # Same copy-per-directory as 34-link-run.sh, for the same reason (chmod +x inside
   # blib_link_core must never touch the checkout the audit is reading concurrently).
-  for _bd_d in zsh nvim tmux vim git starship lazygit mise jujutsu atuin tealdeer sesh ssh bin lib; do
+  for _bd_d in zsh nvim tmux vim git starship lazygit mise jujutsu atuin tealdeer sesh ssh bin lib linux-desktop; do
     [[ -e "$HERE/$_bd_d" ]] && cp -R "$HERE/$_bd_d" "$BD/dotfiles/core/$_bd_d"
   done
   printf '# fixture role layer\n' >"$BD/dotfiles/defense/defense.zsh"
@@ -58,6 +58,15 @@ if [[ "${FIX_PROVISION:-0}" != 0 ]]; then
     return 0
   }
 fi
+# The desktop (--desktop): the hook is what makes the flag exist. The font is stubbed present
+# and the services stood down, so the case needs no network and no root.
+blib_is_wsl() { [[ "${FIX_WSL:-0}" != 0 ]]; }
+if [[ "${FIX_DESKTOP:-0}" != 0 ]]; then
+  BOOTSTRAP_DESKTOP_SERVICES=0
+  bootstrap_desktop() { _log "desktop:$BLIB_DESKTOP"; }
+  fc-list() { [[ "${FIX_FONT:-present}" != present ]] || printf 'CaskaydiaCove Nerd Font\n'; }
+  curl() { while (($#)); do [[ "$1" == -o ]] && printf 'not the font\n' >"$2"; shift; done; }
+fi
 bootstrap_wire_pre_loader() { _log wire_pre; [[ -e "$HOME/.zshrc" ]] && _log "LOADER-ALREADY-WRITTEN"; return 0; }
 # FIX_ABORT fails the last wire hook under set -e: the links above it are made, and the run
 # still must not leave a fresh relink stamp (#1154).
@@ -84,6 +93,7 @@ FIX
     : >"$log"
     local -a _bd_env=(HOME="$BD/home" XDG_CONFIG_HOME="$BD/config" FIX_LOG="$log"
       FIX_PROVISION="${FIX_PROVISION:-0}" FIX_FAIL="${FIX_FAIL:-0}" FIX_LAZY="${FIX_LAZY:-0}"
+      FIX_DESKTOP="${FIX_DESKTOP:-0}" FIX_FONT="${FIX_FONT:-present}" FIX_WSL="${FIX_WSL:-0}"
       FIX_ABORT="${FIX_ABORT:-0}" XDG_STATE_HOME="$BD/state"
       BLIB_ONLY="" BLIB_SKIP="")
     # BLIB_SU is set EMPTY (what CI does) unless a case needs the driver to see it unset.
@@ -112,6 +122,50 @@ FIX
   else
     fail "driver: bare --only (rc=$BD_RC): $BD_OUT"
   fi
+
+  # ── --desktop: only where the repo declares bootstrap_desktop ───────────────
+  _bd_run desk-nohook --desktop
+  if [[ $BD_RC -eq 2 && "$BD_OUT" == *"unknown flag: --desktop"* && "$BD_OUT" != *"--desktop           also"* ]]; then
+    pass "driver: --desktop is unknown, and absent from --help, in a repo without bootstrap_desktop"
+  else
+    fail "driver: --desktop without the hook (rc=$BD_RC): $BD_OUT"
+  fi
+  FIX_PROVISION=1 FIX_DESKTOP=1 _bd_run desk-full --desktop
+  _bd_desk=ok
+  for _bd_d in i3 polybar picom alacritty ghostty; do
+    [[ -L "$BD/config/$_bd_d" && -d "$BD/config/$_bd_d/" ]] || _bd_desk="$_bd_d not linked"
+  done
+  [[ -L "$BD/home/.xsession" && -x "$BD/home/.xsession" ]] || _bd_desk="the .xsession link is missing"
+  if [[ $BD_RC -eq 0 && "$BD_LOG" == *"provision desktop:1 wire_pre"* && $_bd_desk == ok ]]; then
+    pass "driver: --desktop runs the repo's packages after provisioning, then links the configs and ~/.xsession"
+  else
+    fail "driver: --desktop ($_bd_desk, rc=$BD_RC, log='$BD_LOG'): $BD_OUT"
+  fi
+  FIX_PROVISION=1 FIX_DESKTOP=1 _bd_run desk-off
+  if [[ $BD_RC -eq 0 && "$BD_LOG" != *desktop* && ! -e "$BD/config/i3" && ! -e "$BD/home/.xsession" ]]; then
+    pass "driver: without the flag a repo that has the desktop installs and links none of it"
+  else
+    fail "driver: desktop leaked into a plain run (rc=$BD_RC, log='$BD_LOG')"
+  fi
+  FIX_PROVISION=1 FIX_DESKTOP=1 _bd_run desk-dry --desktop --dry-run
+  if [[ $BD_RC -eq 0 && "$BD_LOG" != *desktop* && ! -e "$BD/config/i3" && "$BD_OUT" == *"(dry run) would install the desktop packages"* ]]; then
+    pass "driver: --desktop --dry-run says what it would do and does none of it"
+  else
+    fail "driver: --desktop --dry-run (rc=$BD_RC, log='$BD_LOG'): $BD_OUT"
+  fi
+  FIX_PROVISION=1 FIX_DESKTOP=1 FIX_WSL=1 _bd_run desk-wsl --desktop
+  if [[ $BD_RC -eq 0 && "$BD_LOG" != *desktop* && ! -e "$BD/config/i3" && "$BD_OUT" == *"--desktop under WSL"* ]]; then
+    pass "driver: --desktop under WSL is skipped with a reason, and the rest of the run completes"
+  else
+    fail "driver: --desktop under WSL (rc=$BD_RC, log='$BD_LOG'): $BD_OUT"
+  fi
+  FIX_PROVISION=1 FIX_DESKTOP=1 FIX_FONT=absent _bd_run desk-font --desktop
+  if [[ $BD_RC -eq 0 && "$BD_OUT" == *"nerd font: SHA-256 mismatch"* && ! -d "$BD/home/.local/share/fonts" ]]; then
+    pass "driver: a font download with the wrong SHA-256 is refused, reported, and installs nothing"
+  else
+    fail "driver: font hash gate (rc=$BD_RC): $BD_OUT"
+  fi
+  unset _bd_desk
 
   # ── links-only: wiring, no probe, no provisioning, no escalator demanded ───
   FIX_PROVISION=1 _bd_run links --links-only

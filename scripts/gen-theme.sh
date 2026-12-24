@@ -273,6 +273,11 @@ ui-accent-tiers	zsh/05-ui.zsh
 pkgup-accent-tiers	zsh/60-update.zsh
 sep-rule-colors	zsh/00-tools.zsh
 ux-accent-tiers	lib/ux.sh
+desktop-i3-colors	linux-desktop/i3/config
+desktop-polybar-colors	linux-desktop/polybar/config.ini
+desktop-polybar-caps	linux-desktop/polybar/config.ini
+desktop-script-palette	linux-desktop/polybar/scripts/palette
+desktop-alacritty-colors	linux-desktop/alacritty/alacritty.toml
 sketchybar-colors	sketchybar/colors.sh	dotfiles-MacBook
 zebar-palette	desktop/zebar/vanilla-clear/styles.css	dotfiles-Windows"
 
@@ -611,6 +616,81 @@ emit_zebar_palette() {
   printf '%s--tn-orange: %s;\n' "$i" "$(pal orange)"
 }
 
+# linux-desktop/ — the i3 desktop's four consumers. i3 variables, polybar's [colors] keys,
+# shell assignments for the bar scripts, and Alacritty's tables.
+emit_desktop_i3_colors() {
+  local i="$1" k
+  for k in bg bg_dark fg fg_dark blue magenta red comment; do
+    # shellcheck disable=SC2016 # `$tn_` is i3's variable syntax, not ours
+    printf '%sset $tn_%-8s %s\n' "$i" "$k" "$(pal "$k")"
+  done
+}
+
+# The island fill is `black` at 93% alpha (PARITY.shared.md, Geometry), as #AARRGGBB.
+_desktop_island() { local h; h="$(pal black)"; printf '#ee%s' "${h#\#}"; }
+
+emit_desktop_polybar_colors() {
+  local i="$1"
+  printf '%sisland = %s\n' "$i" "$(_desktop_island)"
+  printf '%sbg = %s\n' "$i" "$(pal bg)"
+  printf '%sfg = %s\n' "$i" "$(pal fg)"
+  printf '%sfg-dim = %s\n' "$i" "$(pal fg_dark)"
+  printf '%sblue = %s\n' "$i" "$(pal blue)"
+  printf '%sgreen = %s\n' "$i" "$(pal green)"
+  printf '%syellow = %s\n' "$i" "$(pal yellow)"
+  printf '%sred = %s\n' "$i" "$(pal red)"
+  printf '%scyan = %s\n' "$i" "$(pal cyan)"
+  printf '%smagenta = %s\n' "$i" "$(pal magenta)"
+  printf '%sorange = %s\n' "$i" "$(pal orange)"
+  printf '%sgrey = %s\n' "$i" "$(pal comment)"
+}
+
+# Six end caps: one left + one right per island, the rim in the island's colour. a/b are the
+# left cap's fill and rim in dotgibson-caps.otf, c/d the right cap's.
+emit_desktop_polybar_caps() {
+  local i="$1" fill suffix rim
+  fill="$(_desktop_island)"
+  for suffix in "" -magenta -green; do
+    rim="$(pal "$([[ -n "$suffix" ]] && printf '%s' "${suffix#-}" || printf blue)")"
+    printf '%s[module/cap-left%s]\n%stype = custom/text\n' "$i" "$suffix" "$i"
+    printf '%sformat = "%%{T3}%%{F%s}a%%{F%s}b%%{F-}%%{T-}"\n' "$i" "$fill" "$rim"
+    printf '%s[module/cap-right%s]\n%stype = custom/text\n' "$i" "$suffix" "$i"
+    printf '%sformat = "%%{T3}%%{F%s}c%%{F%s}d%%{F-}%%{T-}"\n' "$i" "$fill" "$rim"
+  done
+}
+
+emit_desktop_script_palette() {
+  local i="$1"
+  printf '%sISLAND="%s"\n' "$i" "$(_desktop_island)"
+  printf '%sBG="%s"\n' "$i" "$(pal bg)"
+  printf '%sBG_DARK="%s"\n' "$i" "$(pal bg_dark)"
+  printf '%sBLUE="%s"\n' "$i" "$(pal blue)"
+  printf '%sGREEN="%s"\n' "$i" "$(pal green)"
+  printf '%sYELLOW="%s"\n' "$i" "$(pal yellow)"
+  printf '%sORANGE="%s"\n' "$i" "$(pal orange)"
+  printf '%sRED="%s"\n' "$i" "$(pal red)"
+  printf '%sGREY="%s"\n' "$i" "$(pal comment)"
+}
+
+emit_desktop_alacritty_colors() {
+  local i="$1" t
+  printf '%s[colors.primary]\n' "$i"
+  printf '%sbackground = "%s"\n%sforeground = "%s"\n\n' "$i" "$(pal bg)" "$i" "$(pal fg)"
+  printf '%s[colors.selection]\n' "$i"
+  printf '%sbackground = "%s"\n%sforeground = "%s"\n' "$i" "$(pal bg_visual)" "$i" "$(pal fg)"
+  for t in normal bright; do
+    printf '\n%s[colors.%s]\n' "$i" "$t"
+    printf '%sblack = "%s"\n' "$i" "$(pal "$([[ $t == normal ]] && echo black || echo terminal_black)")"
+    printf '%sred = "%s"\n' "$i" "$(pal red)"
+    printf '%sgreen = "%s"\n' "$i" "$(pal green)"
+    printf '%syellow = "%s"\n' "$i" "$(pal yellow)"
+    printf '%sblue = "%s"\n' "$i" "$(pal blue)"
+    printf '%smagenta = "%s"\n' "$i" "$(pal magenta)"
+    printf '%scyan = "%s"\n' "$i" "$(pal cyan)"
+    printf '%swhite = "%s"\n' "$i" "$(pal "$([[ $t == normal ]] && echo fg_dark || echo fg)")"
+  done
+}
+
 render_for() { # $1 = id, $2 = indent — called as `region_build_file <file> render_for`
   case "$1" in
   palette-colors) emit_palette_colors "$2" ;;
@@ -626,6 +706,11 @@ render_for() { # $1 = id, $2 = indent — called as `region_build_file <file> re
   zsyntax-styles) emit_zsyntax_styles "$2" ;;
   transient-prompt-chars) emit_transient_prompt_chars "$2" ;;
   ui-accent-tiers) emit_ui_accent_tiers "$2" ;;
+  desktop-i3-colors) emit_desktop_i3_colors "$2" ;;
+  desktop-polybar-colors) emit_desktop_polybar_colors "$2" ;;
+  desktop-polybar-caps) emit_desktop_polybar_caps "$2" ;;
+  desktop-script-palette) emit_desktop_script_palette "$2" ;;
+  desktop-alacritty-colors) emit_desktop_alacritty_colors "$2" ;;
   ux-accent-tiers) emit_ux_accent_tiers "$2" ;;
   sketchybar-colors) emit_sketchybar_colors "$2" ;;
   zebar-palette) emit_zebar_palette "$2" ;;

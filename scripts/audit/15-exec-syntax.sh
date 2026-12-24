@@ -12,6 +12,10 @@
 # file's name carries run order only. See the header of scripts/audit-core.sh for the
 # contract.
 
+# The desktop's extensionless scripts, for every gate that finds shell by `*.sh` (§3, §5).
+# i3/config is i3's own language, so the i3/ glob subtracts it.
+DESKTOP_SCRIPTS=('linux-desktop/i3/*' ':!linux-desktop/i3/config' 'linux-desktop/polybar/scripts/palette' 'linux-desktop/xsession')
+
 # ── 2. executable-bit assertions ─────────────────────────────────────────────
 hdr "executable bits"
 if have git && git rev-parse --git-dir >/dev/null 2>&1; then
@@ -31,7 +35,13 @@ if have git && git rev-parse --git-dir >/dev/null 2>&1; then
         pass "src  $path"
       else fail "sourced lib must NOT be executable, is $mode: $path"; fi
       ;;
-    *.sh | bin/clip | bin/clip-paste)
+    linux-desktop/i3/config | linux-desktop/polybar/scripts/palette)
+      # Read, not run: i3's own config, and the colour assignments the bar scripts source.
+      if [[ "$mode" == 100644 ]]; then
+        pass "src  $path"
+      else fail "read, not executed — must be 100644, is $mode: $path"; fi
+      ;;
+    *.sh | bin/clip | bin/clip-paste | linux-desktop/i3/* | linux-desktop/xsession)
       if [[ "$mode" == 100755 ]]; then
         pass "+x   $path"
       else fail "must be executable (100755), is $mode: $path"; fi
@@ -62,7 +72,7 @@ while IFS= read -r f; do
     fail "bash syntax error: $f"
     [ -n "$syn_out" ] && fail_detail "$syn_out"
   fi
-done < <(_audit_ls '*.sh' 'bin/clip' 'bin/clip-paste')
+done < <(_audit_ls '*.sh' 'bin/clip' 'bin/clip-paste' "${DESKTOP_SCRIPTS[@]}")
 if ((SCOPE_SHELL)); then
   if have zsh; then
     # The sourced modules AND the autoloaded completion functions (zsh/completions/_*,

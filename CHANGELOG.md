@@ -1,5 +1,18 @@
 ## [Unreleased]
 
+### Added
+
+- **The Linux desktop is Core's, so every distro can have it** (`linux-desktop/`,
+  `lib/desktop-lib.sh`, `blib_main` in `lib/bootstrap-lib.sh`). i3, the three-island polybar,
+  picom and Alacritty over RDP were built for Kali in dotfiles-Debian; the configs move here,
+  with the bar's logo and the wallpaper picked per distro and the colours generated from
+  `theme/palette.toml`. An OS repo turns it on by declaring `bootstrap_desktop()`, which
+  installs its own package names: `./bootstrap.sh --desktop` then also installs the
+  CaskaydiaCove Nerd Font (pinned, SHA-256-checked), enables xrdp on systemd or OpenRC, makes
+  an RDP login open i3 where the distro's xrdp would not, opens 3389 in firewalld, and links
+  the configs. Without the hook the flag is unknown, exactly as before, and a headless box is
+  untouched.
+
 ## [v7.21.0] - 2026-12-21
 
 ### Added

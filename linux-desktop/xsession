@@ -1,0 +1,14 @@
+#!/bin/sh
+# linux-desktop/xsession — linked to ~/.xsession by `./bootstrap.sh --desktop`.
+#
+# xrdp's startwm.sh hands the session to /etc/X11/Xsession, which runs ~/.xsession
+# when it exists. Where it does not (Arch, Alpine), the bootstrap points xrdp at it. So an
+# RDP login lands in i3 instead of the distro's default desktop, and a
+# local console login (lightdm) still offers its own session list.
+#
+# Read the login environment first: an RDP session skips the login shell, so PATH
+# would otherwise lack ~/.local/bin, where this repo puts half the CLI stack.
+# shellcheck source=/dev/null
+[ -r "$HOME/.profile" ] && . "$HOME/.profile"
+export XDG_CURRENT_DESKTOP=i3
+exec i3
