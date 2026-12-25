@@ -24,7 +24,7 @@ elif have shellcheck; then
       fail "shellcheck: $f"
       fail_detail "$sc_out"
     fi
-  done < <(_audit_ls '*.sh' 'bin/clip' 'bin/clip-paste')
+  done < <(_audit_ls '*.sh' 'bin/clip' 'bin/clip-paste' "${DESKTOP_SCRIPTS[@]}")
   ((sc_fail)) || pass "shellcheck (all bash scripts clean)"
 else
   skip "shellcheck (not installed)"

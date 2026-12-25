@@ -18,7 +18,7 @@ if have git; then
   mkdir -p "$BD/home" "$BD/config/tmux/plugins/tpm" "$BD/dotfiles/core" "$BD/dotfiles/defense/templates"
   # Same copy-per-directory as 34-link-run.sh, for the same reason (chmod +x inside
   # blib_link_core must never touch the checkout the audit is reading concurrently).
-  for _bd_d in zsh nvim tmux vim git starship lazygit mise jujutsu atuin tealdeer sesh ssh bin lib; do
+  for _bd_d in zsh nvim tmux vim git starship lazygit mise jujutsu atuin tealdeer sesh ssh bin lib linux-desktop; do
     [[ -e "$HERE/$_bd_d" ]] && cp -R "$HERE/$_bd_d" "$BD/dotfiles/core/$_bd_d"
   done
   printf '# fixture role layer\n' >"$BD/dotfiles/defense/defense.zsh"
@@ -58,6 +58,15 @@ if [[ "${FIX_PROVISION:-0}" != 0 ]]; then
     return 0
   }
 fi
+# The desktop (--desktop): the hook is what makes the flag exist. The font is stubbed present
+# and the services stood down, so the case needs no network and no root.
+blib_is_wsl() { [[ "${FIX_WSL:-0}" != 0 ]]; }
+if [[ "${FIX_DESKTOP:-0}" != 0 ]]; then
+  BOOTSTRAP_DESKTOP_SERVICES=0
+  bootstrap_desktop() { _log "desktop:$BLIB_DESKTOP"; }
+  fc-list() { [[ "${FIX_FONT:-present}" != present ]] || printf 'CaskaydiaCove Nerd Font\n'; }
+  curl() { while (($#)); do [[ "$1" == -o ]] && printf 'not the font\n' >"$2"; shift; done; }
+fi
 bootstrap_wire_pre_loader() { _log wire_pre; [[ -e "$HOME/.zshrc" ]] && _log "LOADER-ALREADY-WRITTEN"; return 0; }
 # FIX_ABORT fails the last wire hook under set -e: the links above it are made, and the run
 # still must not leave a fresh relink stamp (#1154).
@@ -84,6 +93,7 @@ FIX
     : >"$log"
     local -a _bd_env=(HOME="$BD/home" XDG_CONFIG_HOME="$BD/config" FIX_LOG="$log"
       FIX_PROVISION="${FIX_PROVISION:-0}" FIX_FAIL="${FIX_FAIL:-0}" FIX_LAZY="${FIX_LAZY:-0}"
+      FIX_DESKTOP="${FIX_DESKTOP:-0}" FIX_FONT="${FIX_FONT:-present}" FIX_WSL="${FIX_WSL:-0}"
       FIX_ABORT="${FIX_ABORT:-0}" XDG_STATE_HOME="$BD/state"
       BLIB_ONLY="" BLIB_SKIP="")
     # BLIB_SU is set EMPTY (what CI does) unless a case needs the driver to see it unset.
@@ -112,6 +122,133 @@ FIX
   else
     fail "driver: bare --only (rc=$BD_RC): $BD_OUT"
   fi
+
+  # ── --desktop: only where the repo declares bootstrap_desktop ───────────────
+  _bd_run desk-nohook --desktop
+  if [[ $BD_RC -eq 2 && "$BD_OUT" == *"unknown flag: --desktop"* && "$BD_OUT" != *"--desktop           also"* ]]; then
+    pass "driver: --desktop is unknown, and absent from --help, in a repo without bootstrap_desktop"
+  else
+    fail "driver: --desktop without the hook (rc=$BD_RC): $BD_OUT"
+  fi
+  FIX_PROVISION=1 FIX_DESKTOP=1 _bd_run desk-full --desktop
+  _bd_desk=ok
+  for _bd_d in i3 polybar picom alacritty ghostty; do
+    [[ -L "$BD/config/$_bd_d" && -d "$BD/config/$_bd_d/" ]] || _bd_desk="$_bd_d not linked"
+  done
+  [[ -L "$BD/home/.xsession" && -x "$BD/home/.xsession" ]] || _bd_desk="the .xsession link is missing"
+  if [[ $BD_RC -eq 0 && "$BD_LOG" == *"provision desktop:1 wire_pre"* && $_bd_desk == ok ]]; then
+    pass "driver: --desktop runs the repo's packages after provisioning, then links the configs and ~/.xsession"
+  else
+    fail "driver: --desktop ($_bd_desk, rc=$BD_RC, log='$BD_LOG'): $BD_OUT"
+  fi
+  FIX_PROVISION=1 FIX_DESKTOP=1 _bd_run desk-off
+  if [[ $BD_RC -eq 0 && "$BD_LOG" != *desktop* && ! -e "$BD/config/i3" && ! -e "$BD/home/.xsession" ]]; then
+    pass "driver: without the flag a repo that has the desktop installs and links none of it"
+  else
+    fail "driver: desktop leaked into a plain run (rc=$BD_RC, log='$BD_LOG')"
+  fi
+  FIX_PROVISION=1 FIX_DESKTOP=1 _bd_run desk-dry --desktop --dry-run
+  if [[ $BD_RC -eq 0 && "$BD_LOG" != *desktop* && ! -e "$BD/config/i3" && "$BD_OUT" == *"(dry run) would install the desktop packages"* ]]; then
+    pass "driver: --desktop --dry-run says what it would do and does none of it"
+  else
+    fail "driver: --desktop --dry-run (rc=$BD_RC, log='$BD_LOG'): $BD_OUT"
+  fi
+  FIX_PROVISION=1 FIX_DESKTOP=1 FIX_WSL=1 _bd_run desk-wsl --desktop
+  if [[ $BD_RC -eq 0 && "$BD_LOG" != *desktop* && ! -e "$BD/config/i3" && "$BD_OUT" == *"--desktop under WSL"* ]]; then
+    pass "driver: --desktop under WSL is skipped with a reason, and the rest of the run completes"
+  else
+    fail "driver: --desktop under WSL (rc=$BD_RC, log='$BD_LOG'): $BD_OUT"
+  fi
+  FIX_PROVISION=1 FIX_DESKTOP=1 FIX_FONT=absent _bd_run desk-font --desktop
+  if [[ $BD_RC -eq 0 && "$BD_OUT" == *"nerd font: SHA-256 mismatch"* && ! -d "$BD/home/.local/share/fonts" ]]; then
+    pass "driver: a font download with the wrong SHA-256 is refused, reported, and installs nothing"
+  else
+    fail "driver: font hash gate (rc=$BD_RC): $BD_OUT"
+  fi
+  # blib_build_xrdp is for a distro with no package. git is stubbed to fail, so this never
+  # touches the network: a packaged xrdp must not reach it, and a failed build is reported.
+  mkdir -p "$BD/xrdp-bin" "$BD/nogit-bin"
+  printf '#!/bin/sh\nexit 0\n' >"$BD/xrdp-bin/xrdp"
+  printf '#!/bin/sh\necho git-called; exit 1\n' >"$BD/nogit-bin/git"
+  chmod +x "$BD/xrdp-bin/xrdp" "$BD/nogit-bin/git"
+  # shellcheck disable=SC2016  # expanded by the child bash
+  _bd_desk='source "$1/lib/ux.sh"; source "$1/lib/bootstrap-lib.sh"; source "$1/lib/desktop-lib.sh"; blib_build_xrdp; blib_failed_count'
+  BD_OUT="$(PATH="$BD/xrdp-bin:$BD/nogit-bin:$PATH" TMPDIR="$BD" bash -c "$_bd_desk" _ "$HERE" 2>&1)"
+  if [[ "$BD_OUT" == 0 || -r /usr/local/share/xrdp/dotgibson-build ]]; then
+    pass "desktop: an xrdp the distro packages is never replaced by the source build"
+  else
+    fail "desktop: blib_build_xrdp with xrdp on PATH: $BD_OUT"
+  fi
+  if command -v xrdp >/dev/null 2>&1 || [[ -x /usr/sbin/xrdp || -r /usr/local/share/xrdp/dotgibson-build ]]; then
+    skip "desktop: the failed-build report (this host has a real xrdp)"
+  else
+    BD_OUT="$(PATH="$BD/nogit-bin:$PATH" TMPDIR="$BD" bash -c "$_bd_desk" _ "$HERE" 2>&1)"
+    if [[ "$BD_OUT" == *"xrdp: the source build failed"* && "$BD_OUT" == *1 ]]; then
+      pass "desktop: a source build that fails is reported, and the run goes on"
+    else
+      fail "desktop: blib_build_xrdp with a failing git: $BD_OUT"
+    fi
+  fi
+  # A packaged xrdp can start with no certificate and no X server behind it (Alpine's did).
+  mkdir -p "$BD/xrdp-etc"
+  printf 'certificate=\nkey_file=\n' >"$BD/xrdp-etc/xrdp.ini"
+  # Long enough that cutting the read short breaks the pipe, which `set -o pipefail` (every OS
+  # bootstrap sets it) turns into the end of the run.
+  {
+    printf '[Xvnc]\nparam=Xvnc\n[Xorg]\nparam=/nonexistent-xorg\n'
+    awk 'BEGIN { for (i = 0; i < 20000; i++) print "param=-filler" }'
+  } >"$BD/xrdp-etc/sesman.ini"
+  # shellcheck disable=SC2016  # expanded by the child bash
+  _bd_desk='set -euo pipefail; source "$1/lib/ux.sh"; source "$1/lib/bootstrap-lib.sh"; source "$1/lib/desktop-lib.sh"; BLIB_SU=""; _blib_desktop_xrdp_ready "$2"; blib_failed_count'
+  BD_OUT="$(TMPDIR="$BD" bash -c "$_bd_desk" _ "$HERE" "$BD/xrdp-etc" 2>&1)"
+  if ! command -v openssl >/dev/null 2>&1; then
+    skip "desktop: the missing xrdp certificate (no openssl here)"
+  elif openssl x509 -noout -in "$BD/xrdp-etc/cert.pem" 2>/dev/null && [[ -s "$BD/xrdp-etc/key.pem" ]]; then
+    pass "desktop: a missing xrdp certificate is made"
+  else
+    fail "desktop: no xrdp certificate was made: $BD_OUT"
+  fi
+  # The count at the end proves the run got there: 1, or 2 where openssl is missing too.
+  if [[ "$BD_OUT" == *"starts '/nonexistent-xorg', which is not installed"*[12] ]]; then
+    pass "desktop: an xrdp whose X server is missing is reported"
+  else
+    fail "desktop: xrdp with no X server went unreported: $BD_OUT"
+  fi
+
+  # The menu bar and the drawn wallpaper: what a distro that ships neither gets. The stubs
+  # report one panel along the top edge and no running process, so host-panel ends at once.
+  mkdir -p "$BD/desk-bin" "$BD/desk-home"
+  printf '#!/bin/sh\nexit 0\n' >"$BD/desk-bin/xfce4-panel"
+  printf '#!/bin/sh\nexit 1\n' >"$BD/desk-bin/pgrep"
+  # shellcheck disable=SC2016  # expanded by the stub
+  printf '#!/bin/sh\ncase "$1" in search) echo 1 ;; getwindowgeometry) printf "X=0\\nY=0\\nWIDTH=1440\\nHEIGHT=28\\n" ;; esac\n' >"$BD/desk-bin/xdotool"
+  printf '#!/bin/sh\nexit 0\n' >"$BD/desk-bin/i3-msg"
+  chmod +x "$BD/desk-bin/"*
+  _bd_desk="$BD/desk-home/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
+  _bd_panel() {
+    BD_OUT="$(env -u XDG_CONFIG_HOME PATH="$BD/desk-bin:$PATH" HOME="$BD/desk-home" XDG_RUNTIME_DIR="$BD" DISPLAY=:97 \
+      bash "$HERE/linux-desktop/i3/host-panel" 2>&1)"
+  }
+  if grep -q 'p=6;' /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml 2>/dev/null || command -v xfce4-session >/dev/null 2>&1; then
+    skip "desktop: the menu bar's own layout (this host has an Xfce set-up)"
+  else
+    _bd_panel
+    if [[ -z "$BD_OUT" && "$(grep -c '<property name="panel-[0-9]*"' "$_bd_desk" 2>/dev/null)" == 1 ]] &&
+      grep -q 'value="p=6;x=0;y=0"' "$_bd_desk" && [[ "$(grep -o 'type="double" value="[01]\.[0-9]*"' "$_bd_desk" | wc -l)" -eq 4 ]]; then
+      pass "desktop: a box with no panel set-up gets one bar along the top edge"
+    else
+      fail "desktop: host-panel wrote no usable layout: $BD_OUT $(cat "$_bd_desk" 2>/dev/null)"
+    fi
+    printf 'mine\n' >"$_bd_desk"
+    _bd_panel
+    if [[ "$(cat "$_bd_desk")" == mine ]]; then
+      pass "desktop: a panel set-up that is already there is left alone"
+    else
+      fail "desktop: host-panel overwrote an existing panel set-up"
+    fi
+  fi
+  unset -f _bd_panel
+  unset _bd_desk
 
   # ── links-only: wiring, no probe, no provisioning, no escalator demanded ───
   FIX_PROVISION=1 _bd_run links --links-only

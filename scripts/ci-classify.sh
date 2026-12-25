@@ -24,7 +24,7 @@
 #                shipped modules, so shell AND nvim, but NOT atuin
 #   • atuin      zsh/00-tools.zsh + atuin/**      → shell AND atuin
 #   • nvim       nvim/**                         → nvim
-#   • shell      zsh/ bin/ maint/ tmux/ sesh/ starship/ mise/ git/ tealdeer/ theme/ **/*.sh → shell
+#   • shell      zsh/ linux-desktop/ bin/ maint/ tmux/ sesh/ starship/ mise/ git/ tealdeer/ theme/ **/*.sh → shell
 #                (theme/ is the palette gen-theme.sh renders into zsh+tmux+starship+lazygit;
 #                 NOT nvim — nvim's colours come from the tokyonight plugin, which is that
 #                 script's SOURCE, not one of its outputs)
@@ -119,7 +119,7 @@ while IFS= read -r f; do
     shell=true
     atuin=true
     ;;
-  zsh/* | bin/* | maint/* | tmux/* | sesh/* | starship/* | mise/* | git/* | tealdeer/* | theme/* | *.sh) shell=true ;;
+  zsh/* | linux-desktop/* | bin/* | maint/* | tmux/* | sesh/* | starship/* | mise/* | git/* | tealdeer/* | theme/* | *.sh) shell=true ;;
   # examples/ is repo-meta: bootstrap links NOTHING from it (see examples/README.md), so a
   # change there gates nothing — it would otherwise hit the fail-closed arm and force a full
   # run with an "unrecognised path" line, which reads like a bug rather than a showcase edit.
