@@ -5,10 +5,29 @@ wholesale, `scripts/release.sh` runs that generator on every release, and
 `scripts/audit-core.sh` §9e fails when this file is not byte-identical to a fresh
 render. To fix a conflict or a stray edit, re-run the generator — never patch it.
 
-The last 8 released sections of `CHANGELOG.md` (v7.21.0 … v7.16.0), vendored into every OS repo's
+The last 8 released sections of `CHANGELOG.md` (v7.22.0 … v7.17.0), vendored into every OS repo's
 `core/` by `core.vendor` so `core whatsnew` can answer offline. The full changelog is
 repo-meta and stays upstream:
 [dotgibson/dotfiles-core/CHANGELOG.md](https://github.com/dotgibson/dotfiles-core/blob/main/CHANGELOG.md).
+
+## [v7.22.0] - 2026-12-25
+
+### Added
+
+- **The Linux desktop is Core's, so every distro can have it** (`linux-desktop/`,
+  `lib/desktop-lib.sh`, `blib_main` in `lib/bootstrap-lib.sh`). i3, the three-island polybar,
+  picom and Alacritty over RDP were built for Kali in dotfiles-Debian; the configs move here,
+  with the bar's logo and the wallpaper picked per distro and the colours generated from
+  `theme/palette.toml`. An OS repo turns it on by declaring `bootstrap_desktop()`, which
+  installs its own package names: `./bootstrap.sh --desktop` then also installs the
+  CaskaydiaCove Nerd Font (pinned, SHA-256-checked), enables xrdp on systemd or OpenRC, makes
+  an RDP login open i3 where the distro's xrdp would not, opens 3389 in firewalld, and links
+  the configs. For a distro that packages no xrdp (Arch, Gentoo), `blib_build_xrdp` builds it
+  and its Xorg driver from pinned commits. It makes the TLS certificate a package left out, and
+  reports an xrdp that has no X server to start. A distro that ships no wallpaper gets one
+  drawn from the palette, and one whose Xfce panel has no layout of its own gets a single menu
+  bar, shown when the pointer touches the top edge. Without the hook the flag is unknown, exactly
+  as before, and a headless box is untouched.
 
 ## [v7.21.0] - 2026-12-21
 
@@ -354,18 +373,3 @@ repo-meta and stays upstream:
   `ubuntu-latest` and `macos-latest`, and `.github/actionlint.yaml` is deleted, since the
   `ubuntu-26.04` label was its only entry. The luacheck cache key keeps `matrix.os`, so the
   cache is not busted for nothing (#1201).
-
-## [v7.16.0] - 2026-10-14
-
-### Added
-
-- **`sync-core.sh` refuses to vendor an unreleased commit.** `make sync` defaults to `main`,
-  so an ad-hoc run put one repo on a `main` tip no release pointed at (dotgibson/dotfiles-Arch#203,
-  stamped `v7.14.0-11-g200ebaa`, 32 minutes before v7.15.0 was tagged): unreleased behaviour
-  landed in one repo ahead of the fleet, `core.version` understated what `core/` carried, and
-  fleet-drift flagged it the next morning. The sync now classifies the resolved commit by the
-  same alias-proof `git describe` it already stamps into `core.lock` and exits 1 unless the
-  commit sits exactly at a `vX.Y.Z` tag. A tagless (greenfield) Core still syncs; a checkout
-  that lacks the commit or its tags is told to fetch rather than called unreleased. The fan-out
-  is unaffected (it passes the released SHA). `SYNC_ALLOW_UNRELEASED=1` is the explicit,
-  logged override. `--dry-run` refuses too, so a rehearsal says what the real run would.
