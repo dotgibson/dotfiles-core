@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [v7.22.0] - 2026-12-25
+
 ### Added
 
 - **The Linux desktop is Core's, so every distro can have it** (`linux-desktop/`,
