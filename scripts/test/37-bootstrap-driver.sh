@@ -64,7 +64,7 @@ blib_is_wsl() { [[ "${FIX_WSL:-0}" != 0 ]]; }
 if [[ "${FIX_DESKTOP:-0}" != 0 ]]; then
   BOOTSTRAP_DESKTOP_SERVICES=0
   bootstrap_desktop() { _log "desktop:$BLIB_DESKTOP"; }
-  fc-list() { [[ "${FIX_FONT:-present}" != present ]] || printf 'CaskaydiaCove Nerd Font\n'; }
+  fc-list() { [[ "${FIX_FONT:-present}" != present ]] || printf 'CaskaydiaCove Nerd Font\nJetBrainsMono Nerd Font\n'; }
   curl() { while (($#)); do [[ "$1" == -o ]] && printf 'not the font\n' >"$2"; shift; done; }
 fi
 bootstrap_wire_pre_loader() { _log wire_pre; [[ -e "$HOME/.zshrc" ]] && _log "LOADER-ALREADY-WRITTEN"; return 0; }
@@ -160,7 +160,7 @@ FIX
     fail "driver: --desktop under WSL (rc=$BD_RC, log='$BD_LOG'): $BD_OUT"
   fi
   FIX_PROVISION=1 FIX_DESKTOP=1 FIX_FONT=absent _bd_run desk-font --desktop
-  if [[ $BD_RC -eq 0 && "$BD_OUT" == *"nerd font: SHA-256 mismatch"* && ! -d "$BD/home/.local/share/fonts" ]]; then
+  if [[ $BD_RC -eq 0 && "$BD_OUT" == *"nerd font CaskaydiaCove: SHA-256 mismatch"* && "$BD_OUT" == *"nerd font JetBrainsMono: SHA-256 mismatch"* && ! -d "$BD/home/.local/share/fonts" ]]; then
     pass "driver: a font download with the wrong SHA-256 is refused, reported, and installs nothing"
   else
     fail "driver: font hash gate (rc=$BD_RC): $BD_OUT"

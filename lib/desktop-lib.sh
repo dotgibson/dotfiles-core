@@ -15,11 +15,12 @@
 
 _BLIB_DESKTOP_SRC="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../linux-desktop" 2>/dev/null && pwd)"
 
-# The bar and the terminal both name this family; without it every icon is a box. The hash
-# is of the release asset, so bump the two together:
+# The bar names CaskaydiaCove and the terminal JetBrainsMono, as on the Mac; without them every
+# icon is a box. Each hash is of the release asset, so bump the version and both together:
 #   curl -fsSL <url> | sha256sum
 _BLIB_NERDFONT_VERSION=3.4.0
 _BLIB_NERDFONT_SHA256=804b3d311665a059140466fe142cc76cf14ef0695b7c4d3a174f7f8fba46b6e3
+_BLIB_NERDFONT_MONO_SHA256=ef552a3e638f25125c6ad4c51176a6adcdce295ab1d2ffacf0db060caf8c1582
 
 # xrdp from source, for a distro that packages none (blib_build_xrdp). The commits the release
 # tags point at, so git itself checks what was fetched, submodules included:
@@ -42,28 +43,34 @@ blib_link_desktop() {
   blib_link "$_BLIB_DESKTOP_SRC/xsession" "$HOME/.xsession"
 }
 
-# blib_install_nerd_font — the patched CaskaydiaCove family into ~/.local/share/fonts.
-# Presence is asked of fontconfig, so a distro package or an earlier run is a no-op.
+# blib_install_nerd_font — the desktop's two patched families into ~/.local/share/fonts.
 blib_install_nerd_font() {
-  local dest="$HOME/.local/share/fonts/CaskaydiaCoveNerdFont" tmp got rc=0
-  local url="https://github.com/ryanoasis/nerd-fonts/releases/download/v${_BLIB_NERDFONT_VERSION}/CascadiaCode.tar.xz"
+  _blib_nerd_font CaskaydiaCove CascadiaCode "$_BLIB_NERDFONT_SHA256" "the bar's icons will be boxes"
+  _blib_nerd_font JetBrainsMono JetBrainsMono "$_BLIB_NERDFONT_MONO_SHA256" "the terminal falls back to another font"
+}
+
+# _blib_nerd_font <family> <asset> <sha256> <consequence> — one family, e.g. JetBrainsMono.
+# Presence is asked of fontconfig, so a distro package or an earlier run is a no-op.
+_blib_nerd_font() {
+  local dest="$HOME/.local/share/fonts/${1}NerdFont" tmp got rc=0
+  local url="https://github.com/ryanoasis/nerd-fonts/releases/download/v${_BLIB_NERDFONT_VERSION}/${2}.tar.xz"
   # Captured, not piped into grep -q: under the caller's pipefail, grep closing the pipe
   # early fails fc-list with SIGPIPE and an installed font reads as missing.
   got="$(fc-list 2>/dev/null || true)"
-  [[ "$got" == *"CaskaydiaCove Nerd Font"* ]] && return 0
+  [[ "$got" == *"$1 Nerd Font"* ]] && return 0
   tmp="$(mktemp -d)" || return 0
-  blib_say "CaskaydiaCove Nerd Font $_BLIB_NERDFONT_VERSION (pinned download, sha256-checked)"
+  blib_say "$1 Nerd Font $_BLIB_NERDFONT_VERSION (pinned download, sha256-checked)"
   curl -fsSL --retry 3 --retry-delay 2 -o "$tmp/font.tar.xz" "$url" || rc=$?
   if ((rc != 0)); then
-    blib_note_fail "nerd font: download failed (curl exit $rc) — the bar's icons will be boxes"
-  elif got="$(sha256sum "$tmp/font.tar.xz" | cut -d' ' -f1)" && [[ "$got" != "$_BLIB_NERDFONT_SHA256" ]]; then
-    blib_note_fail "nerd font: SHA-256 mismatch (expected $_BLIB_NERDFONT_SHA256, got $got) — refused to install"
+    blib_note_fail "nerd font $1: download failed (curl exit $rc) — $4"
+  elif got="$(sha256sum "$tmp/font.tar.xz" | cut -d' ' -f1)" && [[ "$got" != "$3" ]]; then
+    blib_note_fail "nerd font $1: SHA-256 mismatch (expected $3, got $got) — refused to install"
   elif ! { mkdir -p "$tmp/x" "$dest" && tar -xf "$tmp/font.tar.xz" -C "$tmp/x" 2>/dev/null &&
     cp "$tmp/x/"*.ttf "$dest/"; }; then
-    blib_note_fail "nerd font: could not unpack it (is xz installed?) — the bar's icons will be boxes"
+    blib_note_fail "nerd font $1: could not unpack it (is xz installed?) — $4"
   else
     if command -v fc-cache >/dev/null 2>&1; then fc-cache -f "$dest" >/dev/null 2>&1 || true; fi
-    blib_ok "CaskaydiaCove Nerd Font → ~${dest#"$HOME"}"
+    blib_ok "$1 Nerd Font → ~${dest#"$HOME"}"
   fi
   rm -rf "$tmp"
   return 0

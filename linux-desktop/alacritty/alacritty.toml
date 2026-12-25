@@ -1,8 +1,8 @@
 # linux-desktop/alacritty/alacritty.toml — the Linux desktop's terminal, linked to
 # ~/.config/alacritty/alacritty.toml.
 #
-# A port of dotfiles-MacBook/ghostty/config: TokyoNight Storm, 0.9 opacity,
-# CaskaydiaCove Nerd Font with ligatures, bar cursor, 12px padding, the same
+# A port of dotfiles-MacBook/ghostty/config: TokyoNight Storm, 0.75 opacity,
+# JetBrainsMono Nerd Font with ligatures, bar cursor, 12px padding, the same
 # ctrl/shift+enter CSI-u sequences. Why Alacritty and not Ghostty by default: this
 # desktop is mostly a VM seen over RDP, where every terminal renders through software
 # OpenGL; Alacritty is the lightest of them and packaged on every distro in the fleet. Tabs and splits
@@ -13,19 +13,22 @@
 # Colours are generated from theme/palette.toml (make gen-theme).
 
 [window]
-# Ghostty runs 0.75 WITH a 20px blur, which averages the wallpaper into a dark glass;
-# with no blur here (no GPU) 0.75 let a bright wallpaper straight through and the
-# terminal read pale blue beside the Mac's. 0.9 lands on the same dark tone.
-opacity = 0.9
+# Ghostty's own 0.75. There is no blur here (no GPU), so a bright wallpaper shows through
+# more than on the Mac; the one i3/display-setup draws is dark enough for it.
+opacity = 0.75
 padding = { x = 12, y = 12 }
 dynamic_padding = true
 decorations = "None"
 
 [font]
-normal = { family = "CaskaydiaCove Nerd Font", style = "Regular" }
-bold = { family = "CaskaydiaCove Nerd Font", style = "Bold" }
-italic = { family = "CaskaydiaCove Nerd Font", style = "Italic" }
-size = 12.0
+normal = { family = "JetBrainsMono Nerd Font", style = "Regular" }
+bold = { family = "JetBrainsMono Nerd Font", style = "Bold" }
+italic = { family = "JetBrainsMono Nerd Font", style = "Italic" }
+# The Mac's 16pt is 12pt at 96 DPI, but there a letter is 9.6px wide, and Alacritty rounds that
+# to 9 or 10 depending on the box's font hinting. 12.5 is exactly 10 on both; with a pixel off
+# the line that is a 10x21 cell, beside the Mac's 9.6x21.
+size = 12.5
+offset = { x = 0, y = -1 }
 
 [cursor]
 style = { shape = "Beam", blinking = "On" }
