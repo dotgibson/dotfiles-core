@@ -7,11 +7,10 @@
 # shellcheck source=linux-desktop/polybar/scripts/palette
 source "${BASH_SOURCE[0]%/*}/palette"
 # pixels: inside the pill either side of the number, and between neighbouring numbers
-# (sketchybar's label.padding 3 + item padding 4); i3/display-setup scales both
-PAD="%{O${POLYBAR_WS_PAD:-3}}" GAP="%{O${POLYBAR_WS_GAP:-4}}"
-# extra room after the logo: a distro glyph draws past its cell and ate the padding,
-# so the first pill touched it (sketchybar leaves a clear gap after the Apple)
-LEAD="%{O${POLYBAR_WS_LEAD:-8}}"
+# (measured on the Mac: a 16pt pill every 22pt); i3/display-setup scales both
+PAD="%{O${POLYBAR_WS_PAD:-3}}" GAP="%{O${POLYBAR_WS_GAP:-6}}"
+# extra room after the logo, on top of the cell of air in config.ini
+LEAD="%{O${POLYBAR_WS_LEAD:-1}}"
 
 draw() {
   # an %{O} offset is painted in the CURRENT background, which before any %{B} is the

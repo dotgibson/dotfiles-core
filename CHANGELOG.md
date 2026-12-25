@@ -1,5 +1,18 @@
 ## [Unreleased]
 
+## [v7.22.1] - 2026-12-25
+
+### Changed
+
+- **The Linux desktop looks like the Mac's** (`linux-desktop/`, `lib/desktop-lib.sh`). The
+  terminal font is now JetBrainsMono Nerd Font at the Mac's letter and line size. The configs
+  had copied `CaskaydiaCove Nerd Font` from the Mac's Ghostty config, but the Mac never showed
+  it: the name was in single quotes, which Ghostty keeps as part of the name, so it fell back
+  to its built-in JetBrains Mono. `--desktop` installs both families (pinned,
+  SHA-256-checked); the bar keeps CaskaydiaCove, as sketchybar does. Alacritty is as
+  see-through as Ghostty (0.75), the focused window's right edge is blue instead of purple, and
+  the bar's logo and workspace numbers are spaced as on the Mac.
+
 ## [v7.22.0] - 2026-12-25
 
 ### Added

@@ -71,8 +71,8 @@ export POLYBAR_FONT1="CaskaydiaCove Nerd Font:style=Bold:pixelsize=$px;$(scale 3
 # polybar renders a pixelsize a third larger), so both scale with the bar height
 # the workspace pills' padding, in pixels (scripts/workspaces.sh)
 export POLYBAR_WS_PAD="$(scale 3)"
-export POLYBAR_WS_GAP="$(scale 4)"
-export POLYBAR_WS_LEAD="$(scale 8)"
+export POLYBAR_WS_GAP="$(scale 6)"
+export POLYBAR_WS_LEAD="$(scale 1)"
 export POLYBAR_FONT2="dotgibson caps:pixelsize=$((height * 22 / 28));$((height / 7))"
 
 # The logo on the left island: this distro's, as a Nerd Font glyph (nf-linux-*). ID first,

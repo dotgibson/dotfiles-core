@@ -45,7 +45,7 @@ gaps outer -1
 gaps top 43
 
 #                       border   bg       text     indicator child_border
-client.focused          $tn_blue    $tn_blue    $tn_bg      $tn_magenta $tn_blue
+client.focused          $tn_blue    $tn_blue    $tn_bg      $tn_blue    $tn_blue
 client.focused_inactive $tn_comment $tn_comment $tn_fg      $tn_comment $tn_comment
 client.unfocused        $tn_comment $tn_bg      $tn_fg_dark $tn_comment $tn_comment
 client.urgent           $tn_red     $tn_red     $tn_bg      $tn_red     $tn_red
