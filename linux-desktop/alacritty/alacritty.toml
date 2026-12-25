@@ -24,10 +24,11 @@ decorations = "None"
 normal = { family = "JetBrainsMono Nerd Font", style = "Regular" }
 bold = { family = "JetBrainsMono Nerd Font", style = "Bold" }
 italic = { family = "JetBrainsMono Nerd Font", style = "Italic" }
-# 12pt at 96 DPI is the Mac's 16pt at 72: the same 16px letters. Alacritty rounds the 9.6px
-# advance down and the 21.1px line up; the offset puts the cell at 10x21, beside the Mac's 9.6x21.
-size = 12.0
-offset = { x = 1, y = -1 }
+# The Mac's 16pt is 12pt at 96 DPI, but there a letter is 9.6px wide, and Alacritty rounds that
+# to 9 or 10 depending on the box's font hinting. 12.5 is exactly 10 on both; with a pixel off
+# the line that is a 10x21 cell, beside the Mac's 9.6x21.
+size = 12.5
+offset = { x = 0, y = -1 }
 
 [cursor]
 style = { shape = "Beam", blinking = "On" }
