@@ -67,7 +67,8 @@ check_id() { # Proxmox must agree about which machine this id is
     die "VM $VMID on $PVE is '$got', not '$NAME' — fix $LIST; nothing was changed"
 }
 
-has_snapshot() { pve "qm listsnapshot $VMID" | tr -d '\r' | grep -Eq -- "-> $1( |\$)"; }
+# Read whole, not piped into grep -q: under pipefail an early match can fail the pipe.
+has_snapshot() { grep -Eq -- "-> $1([[:space:]]|\$)" <<<"$(pve "qm listsnapshot $VMID")"; }
 
 confirm() { # confirm <text>
   local answer=""
@@ -77,7 +78,7 @@ confirm() { # confirm <text>
   [[ "$answer" == "$NAME" ]] || die "stopped, nothing was changed"
 }
 
-running() { pve "qm status $VMID" | grep -q 'status: running'; }
+running() { [[ "$(pve "qm status $VMID")" == *"status: running"* ]]; }
 
 power_off() { # a clean shutdown, so what is saved is not mid-write
   ! running || pve "qm shutdown $VMID --timeout 120" || die "$NAME did not shut down; nothing was saved"
@@ -142,7 +143,7 @@ case "$what" in
 v[0-9]*.[0-9]*.[0-9]*)
   to="" newer=""
   for c in $(git rev-list --first-parent origin/main -- core.lock); do
-    if git show "$c:core.lock" 2>/dev/null | grep -qx "core_version=${what#v}"; then
+    if grep -qx "core_version=${what#v}" <<<"$(git show "$c:core.lock" 2>/dev/null)"; then
       to="${newer:+$newer^}"
       to="${to:-origin/main}"
       break
