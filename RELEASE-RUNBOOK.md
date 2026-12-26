@@ -724,7 +724,22 @@ This catches the auth-scope, argument, and resolve-path bugs that PR CI cannot s
 
 ---
 
-## 7. Troubleshooting
+## 7. Try a release on a test VM
+
+For a distro nobody has a physical machine for. List the VMs in `~/.config/dotfiles/test-vms`
+(`scripts/test-vm.sh --help` has the format), then:
+
+```bash
+./scripts/test-vm.sh try fedora v7.22.1 --reset             # a released version, from a known state
+./scripts/test-vm.sh try fedora main --core fix/my-branch   # Core before it is released
+```
+
+`--reset` loses everything on the VM since its `ready` snapshot. `test-vm.sh save fedora` makes
+or replaces that snapshot.
+
+---
+
+## 8. Troubleshooting
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |

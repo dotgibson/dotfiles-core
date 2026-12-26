@@ -1,5 +1,14 @@
 ## [Unreleased]
 
+### Added
+
+- **`make test-vm` puts a release or a branch on a test VM** (`scripts/test-vm.sh`), for the
+  distros nobody has a physical machine for. `try fedora v7.22.1` installs that release and
+  its desktop, `--core <branch>` tests Core before it is released, `--reset` first rolls the
+  Proxmox VM back to its `ready` snapshot, and `save` makes that snapshot. The VMs are listed
+  in `~/.config/dotfiles/test-vms`, not in the repo, and a reset is refused unless Proxmox's
+  own name for the VM id matches.
+
 ## [v7.22.1] - 2026-12-25
 
 ### Changed
