@@ -10,7 +10,7 @@
 #   ./scripts/test-vm.sh reset <vm> [snapshot] [--yes]
 #   ./scripts/test-vm.sh save <vm> [snapshot] [--yes]
 #
-#   try     install on the VM and run its bootstrap with --desktop. <what> is `main` (the
+#   try     install on the VM and run its bootstrap, desktop included. <what> is `main` (the
 #           default), a Core release such as v7.22.1 (that repo as it last stood on it), or
 #           a branch of the OS repo. --core replaces core/ with a dotfiles-core branch or
 #           tag, to test Core before it is released.
@@ -175,7 +175,16 @@ if [ -n "$core" ]; then
   rm -f "$lib"
 fi
 echo "$repo at $(git log -1 --format='%h %s'), Core $(cat core/core.version)${core:+ from $core}"
-./bootstrap.sh --desktop
+# A version from before the shared desktop refuses the flag, so ask it first.
+flag=--desktop
+case "$(./bootstrap.sh --help 2>/dev/null || true)" in
+*--desktop*) ;;
+*)
+  flag=""
+  echo "test-vm: this version has no --desktop, so it is installed without one; the VM's desktop is broken until the next try of a newer version"
+  ;;
+esac
+./bootstrap.sh ${flag:+"$flag"}
 # NixOS takes its packages from the system configuration, not from the bootstrap.
 if command -v nixos-rebuild >/dev/null 2>&1; then sudo nixos-rebuild switch; fi
 REMOTE
