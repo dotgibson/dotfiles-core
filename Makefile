@@ -7,7 +7,7 @@
 # pre-commit call the same scripts/audit-core.sh, so `make audit` == green CI.
 # ──────────────────────────────────────────────────────────────────────────────
 .DEFAULT_GOAL := help
-.PHONY: help setup doctor audit audit-changed test bench profile bench-gate bench-atuin bench-atuin-systemd verify-atuin-guard verify-atuin-guard-autostart lint sync sync-dry sync-nvim fleet-vocabulary fleet-release-triggers fleet-vendor-guidance fleet-drift fleet-health fleet-app-scope core-integrity parity-check freshness-dashboard hooks update-hooks update-plugins update-fleet-versions check-fleet-versions update-tool-checksums check-nvim check-pins check-modern gen-theme check-theme gen-aliases check-aliases gen-porting-matrix check-porting-matrix gen-desktop-parity check-desktop-parity gen-hero-tape gen-hero-tape-fleet check-hero-tape check-hero-size check-hero-render changelog-recent release tag publish release-notes
+.PHONY: help setup doctor audit audit-changed test bench profile bench-gate bench-atuin bench-atuin-systemd verify-atuin-guard verify-atuin-guard-autostart lint sync sync-dry sync-nvim fleet-vocabulary fleet-release-triggers fleet-vendor-guidance fleet-drift fleet-health test-vm fleet-app-scope core-integrity parity-check freshness-dashboard hooks update-hooks update-plugins update-fleet-versions check-fleet-versions update-tool-checksums check-nvim check-pins check-modern gen-theme check-theme gen-aliases check-aliases gen-porting-matrix check-porting-matrix gen-desktop-parity check-desktop-parity gen-hero-tape gen-hero-tape-fleet check-hero-tape check-hero-size check-hero-render changelog-recent release tag publish release-notes
 
 help: ## Show this help
 	@echo "dotfiles-core — make targets:"
@@ -90,6 +90,9 @@ parity-check: ## Verify PARITY.md's aligned rows hold across zsh + pwsh (needs s
 
 fleet-health: ## Live fleet-health table from GitHub: release, Core drift, CI on main, open PRs/issues, stale issues
 	@./scripts/fleet-health.sh
+
+test-vm: ## Install a release or branch on a test VM: make test-vm ARGS="try fedora v7.22.1 --reset"
+	@./scripts/test-vm.sh $(ARGS)
 
 freshness-dashboard: ## Compose the weekly fleet-health board (drift + integrity + pins) as markdown
 	@./scripts/freshness-dashboard.sh
