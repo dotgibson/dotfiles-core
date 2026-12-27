@@ -8,6 +8,11 @@
   Proxmox VM back to its `ready` snapshot, and `save` makes that snapshot. The VMs are listed
   in `~/.config/dotfiles/test-vms`, not in the repo, and a reset is refused unless Proxmox's
   own name for the VM id matches.
+- **CI restarts itself when GitHub has no Mac free** (`.github/workflows/rerun-unassigned.yml`,
+  `scripts/rerun-unassigned.sh`). `audit (macos-latest)` is a required check, and a shortage of
+  Mac runners cancelled it before a step had run, which blocked the merge until someone
+  restarted it by hand. Only that case is retried, up to eight attempts; a real failure, a
+  timeout or a run a newer push replaced is left alone.
 
 ### Changed
 
