@@ -250,6 +250,21 @@ FIX
   unset -f _bd_panel
   unset _bd_desk
 
+  # A checkout that moved leaves the bar's font link dead while fc-list still names the font.
+  mkdir -p "$BD/desk-home/.local/share/fonts"
+  _bd_caps="$BD/desk-home/.local/share/fonts/dotgibson-caps.otf"
+  ln -sfn "$BD/gone/dotgibson-caps.otf" "$_bd_caps"
+  for _bd_stub in polybar polybar-msg fc-cache; do printf '#!/bin/sh\nexit 0\n' >"$BD/desk-bin/$_bd_stub"; done
+  printf '#!/bin/sh\necho "x.otf: dotgibson caps:style=Regular"\n' >"$BD/desk-bin/fc-list"
+  chmod +x "$BD/desk-bin/"*
+  PATH="$BD/desk-bin:$PATH" HOME="$BD/desk-home" bash "$HERE/linux-desktop/polybar/launch.sh" >/dev/null 2>&1
+  if [[ -s "$_bd_caps" ]]; then
+    pass "desktop: the bar's font link follows a checkout that moved"
+  else
+    fail "desktop: a dead font link stayed dead: $(readlink "$_bd_caps")"
+  fi
+  unset _bd_caps _bd_stub
+
   # ── links-only: wiring, no probe, no provisioning, no escalator demanded ───
   FIX_PROVISION=1 _bd_run links --links-only
   if [[ $BD_RC -eq 0 && "$BD_LOG" == "guard wire_pre wire_post closing:0" ]]; then

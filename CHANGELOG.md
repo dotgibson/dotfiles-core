@@ -9,6 +9,19 @@
   in `~/.config/dotfiles/test-vms`, not in the repo, and a reset is refused unless Proxmox's
   own name for the VM id matches.
 
+### Changed
+
+- **`scripts/test-vm.sh` keeps the repo in `~/code/dotgibson/` on the VM**, as on the other
+  machines, instead of the home folder.
+
+### Fixed
+
+- **The Linux bar's round ends come back after a checkout moves.** `polybar/launch.sh` skipped
+  the font link whenever fontconfig still listed the font, and its cache goes on listing a link
+  that is dead. It now checks where the link points.
+- **Gentoo's desktop shows a Gentoo wallpaper** when `x11-themes/gentoo10-backgrounds` is
+  installed, instead of the drawn one.
+
 ## [v7.22.1] - 2026-12-25
 
 ### Changed

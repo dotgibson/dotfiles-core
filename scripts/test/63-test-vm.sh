@@ -88,7 +88,7 @@ SH
   _tvm try demo v1.0.0 && _tvm_ran " fixed core=1.0.0"
   _tvm_ok "try <release> is the repo as it LAST stood on that Core, without --desktop if it has none" test $? -eq 0
   _tvm try demo main --core main && _tvm_ran "--desktop two core=9.9.9" &&
-    [[ ! -e "$TVM/home/dotfiles-Demo/core/zz-not-vendored" ]]
+    [[ ! -e "$TVM/home/code/dotgibson/dotfiles-Demo/core/zz-not-vendored" ]]
   _tvm_ok "--core vendors a Core branch, filtered" test $? -eq 0
   _tvm try demo && _tvm_ran "--desktop two core=1.1.0"
   _tvm_ok "the next try undoes an earlier --core" test $? -eq 0
