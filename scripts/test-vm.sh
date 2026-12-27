@@ -12,8 +12,8 @@
 #
 #   try     install on the VM and run its bootstrap, desktop included. <what> is `main` (the
 #           default), a Core release such as v7.22.1 (that repo as it last stood on it), or
-#           a branch of the OS repo. --core replaces core/ with a dotfiles-core branch or
-#           tag, to test Core before it is released.
+#           a branch of the OS repo. The VM keeps it in ~/code/dotgibson/. --core replaces
+#           core/ with a dotfiles-core branch or tag, to test Core before it is released.
 #   reset   roll the VM back to a snapshot (default: ready) and start it. EVERYTHING on the
 #           VM since that snapshot is lost.
 #   save    shut the VM down, take the snapshot (default: ready; an old one of that name is
@@ -134,7 +134,8 @@ do_save() { # do_save <snapshot>
 remote_try() {
   cat <<'REMOTE'
 set -euo pipefail
-repo="$1" what="$2" core="$3" dir="$HOME/$1" url=https://github.com/dotgibson
+repo="$1" what="$2" core="$3" dir="$HOME/code/dotgibson/$1" url=https://github.com/dotgibson
+mkdir -p "${dir%/*}"
 [ -d "$dir/.git" ] || git clone -q "$url/$repo" "$dir"
 cd "$dir"
 git fetch -q --prune "$url/$repo" '+refs/heads/*:refs/remotes/origin/*'
