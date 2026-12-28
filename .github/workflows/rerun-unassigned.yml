@@ -1,0 +1,32 @@
+name: rerun-unassigned
+
+# Restarts a `ci` run whose macOS job was cancelled because GitHub had no machine for it. The
+# rules, and what it deliberately leaves alone, are in scripts/rerun-unassigned.sh.
+#
+# workflow_run only takes effect from the default branch, and it runs THIS repo's main copy of
+# the script, never the pull request's: the job holds actions:write.
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  rerun:
+    if: github.event.workflow_run.conclusion == 'cancelled' || github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write # restart the run
+      checks: read # the annotation that says why the job was cancelled
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Restart the run if a job never got a machine
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: ./scripts/rerun-unassigned.sh "$GITHUB_REPOSITORY" "$RUN_ID"
