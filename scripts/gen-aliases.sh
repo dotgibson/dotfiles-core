@@ -123,7 +123,7 @@ named-dirs	dir	dots proj
 network	alias	myip ports
 jj	alias	jjs jjl jjd
 uv	alias	uvr uvs
-functions	fn	mkcd cdup fcd extract mkbak serve genpw please pullall core-doctor core-version core-status core-whatsnew core-help
+functions	fn	mkcd cdup fcd extract mkbak serve genpw please keep pullall core-doctor core-version core-status core-whatsnew core-help
 git-core	alias	g
 git-status	alias	gst gss gsb
 git-staging	alias	ga gaa gap

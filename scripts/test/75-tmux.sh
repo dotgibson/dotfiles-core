@@ -241,13 +241,14 @@ ucheck "serve: a failed default route does not reprint the tunnel addr as (lan)"
   "source '$UI' || exit 1; source '$FN' || exit 1; out=\$(_serve_advertise 8000); [[ \$out == *'(tun0)'* && \$out != *'(lan)'* ]]" \
   PATH="$SRVBIN"
 
-# ── nested tmux over ssh (tmux-nest.sh + the zsh ssh wrapper) ─────────────────────
-# The wrapper decides from ssh's argv whether a connection is an interactive login (the
-# only case that may hand the outer tmux's keys away); a wrong "yes" on `ssh host cmd`
-# would hide the bar under a one-shot command, a wrong "no" brings back the nested mess.
-hdr "nested tmux: _core_ssh_interactive classifies ssh argv"
+# ── ssh from tmux (tmux-nest.sh, the zsh ssh wrapper, keep) ───────────────────────
+# The wrapper decides from ssh's argv whether a connection is an interactive login, and
+# names the host for the status bar. A wrong "yes" labels a one-shot command's pane, a wrong
+# "no" leaves you with no sign that the pane is on a server.
+hdr "ssh + tmux: _core_ssh_interactive classifies ssh argv"
 _nest_cases='
-t() { _core_ssh_interactive "$@" && r=yes || r=no; [[ $r == $exp ]] || { print -u2 "want $exp: ssh $*"; bad=1; }; }
+t() { REPLY=""; _core_ssh_interactive "$@" && r=yes || r=no; [[ $r == $exp ]] || { print -u2 "want $exp: ssh $*"; bad=1; }
+      [[ $exp == no || $REPLY == *host* ]] || { print -u2 "host not named ($REPLY): ssh $*"; bad=1; }; }
 bad=0
 exp=yes; t host; t user@host; t -p 22 host; t -p22 host; t -A -i k host; t -J jump host
          t -t host tmux a; t -- host; t -o Port=2 host; t -L 8080:localhost:80 host
@@ -256,54 +257,76 @@ exp=no;  t host uptime; t -N -L 1:a:2 host; t -T host; t -f host; t -W h:22 jump
 exit $bad'
 if have zsh; then
   if out="$(zsh -fc "source '$HERE/zsh/30-functions.zsh' 2>/dev/null; $_nest_cases" 2>&1)"; then
-    pass "ssh wrapper: logins pass through, remote commands/-N/-f/-T/-W/-O do not"
+    pass "ssh wrapper: logins are named, remote commands/-N/-f/-T/-W/-O are left alone"
   else fail "ssh wrapper misclassified: $out"; fi
+
+  # An ssh login must not auto-attach tmux: Core sets the opt-out every OS layer reads.
+  _autotmux() { # env assignments → what an OS layer would see
+    env -u TMUX -u SSH_CONNECTION -u SSH_TTY -u DOTFILES_SSH_TMUX -u DOTFILES_NO_AUTOTMUX "$@" \
+      zsh -fc "source '$HERE/zsh/30-functions.zsh' 2>/dev/null; print -r -- \"\${DOTFILES_NO_AUTOTMUX:-}\""
+  }
+  _ssh="SSH_CONNECTION=1.2.3.4 5 6.7.8.9 22"
+  if [[ "$(_autotmux A=1)|$(_autotmux "$_ssh")|$(_autotmux "$_ssh" DOTFILES_SSH_TMUX=1)" == "|1|" ]]; then
+    pass "auto-tmux: off for an ssh login, on locally and with DOTFILES_SSH_TMUX=1"
+  else fail "auto-tmux opt-out is wrong for a local shell, an ssh login or DOTFILES_SSH_TMUX=1"; fi
 else skip "zsh not installed"; fi
 
-# The passthrough itself, against a REAL private tmux server (-L): mark → prefix None, key
-# table off, status off; a pane change to an unmarked pane leaves it; coming back re-enters;
-# unmark restores the globals. And depth: a session whose client arrived over ssh with
-# LC_DOTFILES_DEPTH=1 reads @dot_depth 2 / @dot_remote 1 — and stays 2 when recomputed
-# (the count-up-on-every-attach bug writing the depth back into the env would cause).
-hdr "nested tmux: tmux-nest.sh passthrough + depth (live tmux -L)"
+# Against a REAL private tmux server: during an ssh the local session's prefix, key table
+# and bar are untouched (hiding them is what v7.20-v7.22 did), and only the pane is labelled.
+hdr "ssh + tmux: tmux-nest.sh keeps the local tmux in charge (live tmux -S)"
 NEST="$HERE/tmux/scripts/tmux-nest.sh"
 if have tmux; then
   _nsock="$SANDBOX/nest.sock"
   _nt() { tmux -S "$_nsock" "$@" 2>/dev/null; }
   _nest() { TMUX="$_nsock,0,0" bash "$NEST" "$@"; }
-  SSH_CONNECTION="1.2.3.4 5 6.7.8.9 22" LC_DOTFILES_DEPTH=1 \
-    tmux -S "$_nsock" -f /dev/null new-session -d -s main -x 80 -y 20 2>/dev/null
+  _nopts() { printf '%s/%s/%s' "$(_nt show -qv -t main prefix)" "$(_nt show -qv -t main key-table)" "$(_nt show -qv -t main status)"; }
+  tmux -S "$_nsock" -f /dev/null new-session -d -s main -x 80 -y 20 2>/dev/null
   _nt set -g prefix C-a
-  # -f /dev/null has the default update-environment (tmux.conf adds LC_DOTFILES_DEPTH), so
-  # put the value the attaching ssh client would have brought into the session by hand.
-  _nt set-environment -t main LC_DOTFILES_DEPTH 1
   _p1="$(_nt display -p -t main '#{pane_id}')"
-  _nest mark "$_p1"
-  if [[ "$(_nt show -v -t main prefix)/$(_nt show -v -t main key-table)/$(_nt show -v -t main status)" == "None/off/off" ]]; then
-    pass "mark: outer session goes passthrough (prefix None, table off, bar hidden)"
-  else fail "mark did not enter passthrough"; fi
-  _nt new-window -t main
-  _p2="$(_nt display -p -t main '#{pane_id}')"
-  _nest sync "$_p2"
-  if [[ -z "$(_nt show -v -t main key-table)" ]]; then
-    pass "sync on an unmarked pane leaves passthrough"
-  else fail "sync kept passthrough on a pane with no ssh"; fi
-  _nest sync "$_p1"
-  if [[ "$(_nt show -v -t main key-table)" == off ]]; then
-    pass "sync back on the ssh pane re-enters passthrough"
-  else fail "sync did not re-enter passthrough on the marked pane"; fi
+  _nest mark "$_p1" 'b#(x)ox.lan'
+  if [[ "$(_nopts)" == "//" && "$(_nt show -pqv -t "$_p1" @dot_ssh)" == "bxox.lan" ]]; then
+    pass "mark: names the server on the pane, sanitised; prefix, keys and bar untouched"
+  else fail "mark: session=$(_nopts) host=$(_nt show -pqv -t "$_p1" @dot_ssh)"; fi
+  _nest on "$_p1"
+  if [[ "$(_nopts)" == "None/off/" ]]; then
+    pass "F12 hands over the keys and leaves the bar up"
+  else fail "F12 hand-over: $(_nopts), want None/off/"; fi
   _nest unmark "$_p1"
-  if [[ -z "$(_nt show -qv -t main prefix)$(_nt show -qv -t main key-table)" && "$(_nt show -gv prefix)" == C-a ]]; then
-    pass "unmark restores the global prefix and key table"
-  else fail "unmark left the session altered"; fi
+  if [[ "$(_nopts)" == "//" && -z "$(_nt show -pqv -t "$_p1" @dot_ssh)" ]]; then
+    pass "unmark clears the label and a hand-over left on"
+  else fail "unmark left: $(_nopts)"; fi
+  # A session the old config left hidden comes back when the new one loads.
+  _nt set -t main prefix None \; set -t main key-table off \; set -t main status off \; set -t main @dot_nest on
+  _nest depth
+  if [[ "$(_nopts)" == "//" ]]; then pass "a bar hidden by v7.20-v7.22 is restored on reload"
+  else fail "old hidden bar not restored: $(_nopts)"; fi
+  # A session that hides its own bar (the scratch and Claude pop-ups) is not ours to touch.
+  _nt set -t main status off
+  _nest depth
+  if [[ "$(_nopts)" == "//off" ]]; then pass "a session's own hidden bar is left alone"
+  else fail "depth changed a session's own status: $(_nopts)"; fi
+  _nt set -u -t main status
+  # Inside another tmux: C-b, and no bar until there is a second window. The values an
+  # attaching ssh client would bring are put in by hand (-f /dev/null has no
+  # LC_DOTFILES_DEPTH in update-environment). Twice, because writing the depth back into the
+  # environment would count up on every attach.
+  _nt set-environment -t main LC_DOTFILES_DEPTH 1
+  _nt set-environment -t main SSH_CONNECTION "1.2.3.4 5 6.7.8.9 22"
   _nest depth
   _nest depth
-  if [[ "$(_nt show -qv -t main @dot_depth)/$(_nt show -qv -t main @dot_remote)" == "2/1" ]]; then
-    pass "depth: an ssh client at L1 makes this tmux L2, stable across recomputes"
-  else fail "depth wrong: $(_nt show -qv -t main @dot_depth)/$(_nt show -qv -t main @dot_remote)"; fi
-  # Passthrough must not take the mouse away: an ssh to a box with no tmux of its own
-  # could not be scrolled or selected when `off` held only F12 (the wheel was dropped).
-  # Load tmux.conf's own `bind -T off` lines into the live server and ask for each one.
+  if [[ "$(_nt show -qv -t main @dot_depth)/$(_nt show -qv -t main @dot_remote)/$(_nopts)" == "2/1/C-b//off" ]]; then
+    pass "a tmux inside a tmux reads L2, takes C-b and hides its bar, stable across recomputes"
+  else fail "nested: $(_nt show -qv -t main @dot_depth)/$(_nt show -qv -t main @dot_remote)/$(_nopts)"; fi
+  _nt new-window -d -t main
+  _nest depth
+  if [[ "$(_nopts)" == "C-b//" ]]; then pass "a second window brings the nested bar back"
+  else fail "nested with two windows: $(_nopts)"; fi
+  _nt set-environment -r -t main LC_DOTFILES_DEPTH
+  _nest depth
+  if [[ "$(_nopts)" == "//" ]]; then pass "attached at the console again, it is an ordinary session"
+  else fail "un-nested session kept: $(_nopts)"; fi
+  # F12 must not take the mouse away: an unbound wheel is dropped, so a server with no tmux
+  # of its own could not be scrolled. Load tmux.conf's own `bind -T off` lines.
   _offbinds="$SANDBOX/off-binds.conf"
   grep -E '^bind -T off ' "$HERE/tmux/tmux.conf" >"$_offbinds"
   _nt source-file "$_offbinds"
@@ -312,9 +335,21 @@ if have tmux; then
     _nt list-keys -T off "$_k" >/dev/null || _miss="$_miss $_k"
   done
   if [[ -z "$_miss" ]]; then
-    pass "passthrough keeps the mouse and a local prefix: C-b/wheel/drag/click in the off table"
-  else fail "off table is missing:$_miss (no local prefix or no scrolling while ssh'd out)"; fi
+    pass "F12 keeps the mouse and a way back: F12/C-b/wheel/drag/click in the off table"
+  else fail "off table is missing:$_miss"; fi
   _nt kill-server
+
+  # A tmux without floating panes must start without an error. The old probe trusted
+  # `list-commands new-pane`'s exit status, which is 0 either way, so every server start on
+  # tmux < 3.7 opened on "unknown command: new-pane".
+  _ksock="$SANDBOX/keys.sock"
+  tmux -S "$_ksock" -f "$HERE/tmux/tmux.reset.conf" new-session -d -x 80 -y 20 2>/dev/null
+  sleep 1
+  if out="$(tmux -S "$_ksock" show-messages 2>/dev/null; tmux -S "$_ksock" capture-pane -p 2>/dev/null)" \
+    && [[ "$out" != *"unknown command"* ]]; then
+    pass "tmux.reset.conf loads with no unknown command on $(tmux -V)"
+  else fail "tmux.reset.conf: $(grep 'unknown command' <<<"$out" | head -1)"; fi
+  tmux -S "$_ksock" kill-server 2>/dev/null
 else skip "tmux not installed"; fi
 
 # A prompt must never be drawn on the ALTERNATE screen: output there never reaches tmux's
