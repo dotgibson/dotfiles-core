@@ -16,6 +16,10 @@
 
 ### Changed
 
+- **`PORTING-MATRIX.md` says Arch installs every tool `core-doctor` checks for.** Its
+  `ouch`, `jnv`, `lnav`, `gping`, `hyperfine`, `watchexec`, `shellcheck`, `shfmt` and
+  `git-absorb` cells are now read from `dotfiles-Arch`'s package list, and viddy, carapace
+  and op are pinned downloads there instead of a `paru -S` hint.
 - **`scripts/test-vm.sh` keeps the repo in `~/code/dotgibson/` on the VM**, as on the other
   machines, instead of the home folder.
 

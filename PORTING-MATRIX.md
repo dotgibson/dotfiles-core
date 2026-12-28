@@ -160,7 +160,7 @@ and a footnote here.** The footnotes below stay hand-written.
 | duf              | `duf`             | `duf`             | testing¹⁴                  | `sys-fs/duf`                        | `duf`                      | `duf`         |
 | dust             | `dust`            | `dust`            | `dust`                     | `sys-block/dust`                    | `du-dust`⁴                 | asset²⁸       |
 | procs            | `procs`           | `procs`           | `procs`                    | `sys-process/procs`                 | `procs`                    | asset²⁸       |
-| viddy¹⁶          | AUR¹⁶             | `viddy`¹⁸         | `viddy`                    | cargo³                              | cargo²¹                    | —²⁹           |
+| viddy¹⁶          | asset¹⁶           | `viddy`¹⁸         | `viddy`                    | cargo³                              | cargo²¹                    | —²⁹           |
 | sd²²             | `sd`              | `sd`              | `sd`                       | `sys-apps/sd`¹²                     | `sd`                       | `sd`          |
 | gron             | `gron`            | `gron`            | `gron`                     | go³                                 | `gron`                     | `gron`        |
 | jnv¹⁷            | `jnv`             | cargo             | cargo³                     | cargo                               | cargo                      | —²⁹           |
@@ -171,8 +171,8 @@ and a footnote here.** The footnotes below stay hand-written.
 | xh               | `xh`              | `xh`              | `xh`                       | `net-misc/xh`¹²                     | `xh`                       | asset²⁸       |
 | doggo            | `doggo`           | `doggo`¹⁸         | `doggo`                    | `net-dns/doggo`                     | go³                        | go³           |
 | gping¹⁹          | `gping`           | `gping`¹⁹         | `gping`                    | GURU¹⁹                              | `gping`¹⁹                  | `gping`       |
-| carapace         | AUR²⁷             | rpm²⁷             | `carapace`                 | `app-shells/carapace`¹²             | deb²⁷                      | deb²⁷         |
-| op (1Password)¹³ | AUR               | vendor rpm        | vendor apk                 | GURU¹²                              | vendor apt                 | vendor apt    |
+| carapace         | asset²⁷           | rpm²⁷             | `carapace`                 | `app-shells/carapace`¹²             | deb²⁷                      | deb²⁷         |
+| op (1Password)¹³ | asset¹³           | vendor rpm        | vendor apk                 | GURU¹²                              | vendor apt                 | vendor apt    |
 | hyperfine²¹      | `hyperfine`       | `hyperfine`       | `hyperfine`                | `app-benchmarks/hyperfine`          | `hyperfine`                | `hyperfine`   |
 | watchexec²¹ ²⁵   | `watchexec`       | `watchexec`       | `watchexec`                | cargo²⁵                             | cargo²⁵                    | —²⁹           |
 | shellcheck²¹     | `shellcheck`      | `ShellCheck`      | `shellcheck`               | `dev-util/shellcheck-bin`           | `shellcheck`               | `shellcheck`  |
@@ -336,9 +336,8 @@ rather than the VCS — a second reason to spell it `jj` on both packaging paths
 It is carried in three OS repos' `packages.txt` — `dotfiles-Alpine`,
 `dotfiles-Arch` and `dotfiles-openSUSE` (package `jujutsu`, binary `jj`;
 openSUSE since dotgibson/dotfiles-openSUSE#229). Arch used to list it only as a
-commented opt-in, but `dotfiles-Arch` declares no `TOOLS_OPTIN` — so `core-doctor`
-falls back to `_CORE_DOCTOR_OPTIN`, which does not list `jj`, and counts it EXPECTED
-there; leaving it out rendered a false ✗ on every fresh box
+commented opt-in, but `core-doctor` counts `jj` EXPECTED there (`dotfiles-Arch` now
+declares `TOOLS_OPTIN=none`, so every probed tool is); leaving it out rendered a false ✗ on every fresh box
 (dotgibson/dotfiles-Arch#201, which installs `difftastic`¹⁰ and `ast-grep`¹¹ for the
 same reason). **Gentoo installs it, but not from
 `packages.txt`**: that file is the UNCONDITIONAL emerge, and an atom there would
@@ -432,8 +431,8 @@ already merged the source one must `emerge --unmerge dev-util/shellcheck` first.
 which differs per family: dnf/rpm repo (Fedora/openSUSE), apt repo (Debian/Kali), apk repo
 (Alpine — a native musl build, so it's fine on the musl outlier), and the GURU
 `app-misc/1password-cli` (Gentoo; chosen over `::gentoo`'s older `app-admin/op-cli-bin`, see ¹²).
-**Arch** installs nothing: it has no AUR helper, so bootstrap.sh only prints a
-`paru -S 1password-cli` hint, the same shape as `viddy` and `carapace`. A vendor repo, **not** the OS repo; the apt/rpm setup is key-first (the repo entry
+**Arch** has no vendor repo and no AUR helper, so bootstrap.sh installs 1Password's own zip,
+pinned and SHA-256-checked in `install/tool-assets.tsv`. Elsewhere it is a vendor repo, **not** the OS repo; the apt/rpm setup is key-first (the repo entry
 is added only after 1Password's signing key has been fetched and imported, so a failed key
 leaves no repo behind — it does not roll back a repo whose later install fails).
 ¹⁴ Alpine **`testing`-only** (`duf`, `glow`, `tealdeer`, `ouch`). All four are musl-fine
@@ -467,29 +466,28 @@ Where unpackaged, `bootstrap.sh` builds it best-effort via `cargo install --lock
 (the same cargo path as yazi/dust/tealdeer) — **not on Kali**: `dotfiles-Debian` installs
 Kali's `cargo` but cargo-installs none of yazi/viddy/ast-grep, hence `cargo²¹` in those cells.
 **Arch** is the other exception: it ships no rust toolchain and builds no AUR
-helper (see its `packages.txt`), so bootstrap prints a hint to `paru -S viddy` instead of
-auto-installing. Inert without the binary.
+helper, so bootstrap installs the pinned binary from Core's `lib/tool-assets.tsv`. Inert without the binary.
 
 ¹⁷ jnv: OPT-IN interactive jq-filter editor + collapsible JSON viewer — the "explore an
 unfamiliar API/JSON response" verb, complementing `jq` (transform), `gron` (grep), and `yq`
 (YAML). Its own command (no alias, like `jq`/`gron`/`ast-grep`), probed into the
 `_CORE_PROBED` ledger by `zsh/00-tools.zsh` and carrying no flag since #694, inert
 without the binary. A **Rust** CLI (embeds `jaq`, so no external
-`jq` needed). **On Linux this is detect-only on every repo but four — `jnv` is in no
-`install/packages.txt` anywhere, so elsewhere `core-doctor` reports it present only once you
-install it yourself. The exceptions, per ²¹: `dotfiles-Alpine`'s `bootstrap.sh` DOES install it
+`jq` needed). **On Linux this is detect-only on every repo but five, so elsewhere `core-doctor` reports it present only once you
+install it yourself. The exceptions, per ²¹: `dotfiles-Arch`'s `install/packages.txt` carries
+it, `dotfiles-Alpine`'s `bootstrap.sh` DOES install it
 (cargo, best-effort — hence `cargo³` in its cell, since `jnv` is unpackaged on all five
 Alpine branches including `testing` on edge, making cargo its only source there),
 `dotfiles-Gentoo` cargo-builds it in the opt-in extras block that `--no-extras` skips, and
 `dotfiles-Fedora`'s `bootstrap.sh` cargo-builds it unconditionally (no Fedora release packages
 it; dotgibson/dotfiles-Fedora#209), and so does `dotfiles-openSUSE`'s
 (dotgibson/dotfiles-openSUSE#229). On macOS the `Brewfile` carries it.** Everywhere else the row above names where that platform
-gets it when you opt in — Arch `pacman -S jnv`, Nix, or `cargo install --locked jnv` — not
+gets it when you opt in — Nix, or `cargo install --locked jnv` — not
 an automatic install. **Arch's cell used to read `AUR` and
 this footnote used to prescribe `paru -S jnv`; both are now wrong.** jnv entered `extra` as
 0.7.1-1 on 2026-04-01, confirmed on-box with `pacman -Si jnv` (`Repository: extra`), so no AUR
 helper is involved on Arch any more. Wiring it into the per-repo bootstrap
-(the ³ best-effort path viddy/yazi use) is done on Alpine, Gentoo and Fedora and remains a
+(the ³ best-effort path viddy/yazi use) is done on Alpine, Gentoo, Fedora and openSUSE and remains a
 tracked follow-up on the rest. jnv is in neither `::gentoo` nor GURU, nor any Zugaina-indexed overlay
 (checked 2026-09-27, dotgibson/dotfiles-Gentoo#209).
 
@@ -758,8 +756,8 @@ opt-in extras block that `--no-extras` skips; and `gping`¹⁹ via GURU), and `d
 equivalent; its `install/packages.txt` carries the rest of the family plus `difftastic`¹⁰ and
 `uv`³⁰, dotgibson/dotfiles-Fedora#209), and `dotfiles-openSUSE` (`jnv`¹⁷ via cargo,
 **unconditionally**; its `install/packages.txt` carries the rest of the family plus `uv`³⁰,
-dotgibson/dotfiles-openSUSE#229). For the other five repos "no bootstrap installs it"
-still holds.
+dotgibson/dotfiles-openSUSE#229). `dotfiles-Arch` installs the whole family too, all of it from
+`install/packages.txt`. For the other four repos "no bootstrap installs it" still holds.
 
 **How the Gentoo half of that went unnoticed is the lesson worth keeping:** this table was
 previously verified against each repo's `install/packages.txt` **alone**, and Gentoo is the repo
@@ -775,16 +773,16 @@ on F44, with every cell installed by a real `bootstrap.sh` run; openSUSE column 
 and the packaged name in that tool's row above is what you would install by hand rather than
 what a bootstrap gives you:
 
-| Tool           | macOS `Brewfile` | Alpine             | Gentoo                                    | Fedora                                | openSUSE                    | Arch / Debian |
-| -------------- | ---------------- | ------------------ | ----------------------------------------- | ------------------------------------- | --------------------------- | ------------- |
-| `hyperfine`    | ✓                | `hyperfine`        | `app-benchmarks/hyperfine`                | `hyperfine`                           | `hyperfine`                 | —             |
-| `shellcheck`   | ✓                | `shellcheck`       | `dev-util/shellcheck-bin`                 | `ShellCheck`                          | `ShellCheck`                | —             |
-| `shfmt`        | ✓                | `shfmt`            | bootstrap, go⁷ (unconditional)            | `shfmt`                               | `shfmt`                     | —             |
-| `ouch`         | ✓                | bootstrap, cargo¹⁴ | bootstrap, `app-arch/ouch` (extras)       | bootstrap, cargo (no `unrar`/`bzip3`) | `ouch`¹⁸                    | —             |
-| `lnav`²⁴       | ✓                | `lnav`             | `app-admin/lnav`                          | `lnav`                                | `lnav` (Tumbleweed only)    | —             |
-| `git-absorb`²⁶ | ✓                | `git-absorb`       | `dev-vcs/git-absorb`                      | `git-absorb`                          | `git-absorb`                | —             |
-| `gping`¹⁹      | ✓                | `gping`            | bootstrap, `net-analyzer/gping` (GURU¹²)  | bootstrap, cargo                      | `gping`                     | —             |
-| `watchexec`²⁵  | —                | `watchexec`        | bootstrap, cargo `watchexec-cli` (extras) | bootstrap, cargo `watchexec-cli`      | `watchexec`                 | —             |
+| Tool           | macOS `Brewfile` | Alpine             | Gentoo                                    | Fedora                                | openSUSE                 | Arch         | Debian |
+| -------------- | ---------------- | ------------------ | ----------------------------------------- | ------------------------------------- | ------------------------ | ------------ | ------ |
+| `hyperfine`    | ✓                | `hyperfine`        | `app-benchmarks/hyperfine`                | `hyperfine`                           | `hyperfine`              | `hyperfine`  | —      |
+| `shellcheck`   | ✓                | `shellcheck`       | `dev-util/shellcheck-bin`                 | `ShellCheck`                          | `ShellCheck`             | `shellcheck` | —      |
+| `shfmt`        | ✓                | `shfmt`            | bootstrap, go⁷ (unconditional)            | `shfmt`                               | `shfmt`                  | `shfmt`      | —      |
+| `ouch`         | ✓                | bootstrap, cargo¹⁴ | bootstrap, `app-arch/ouch` (extras)       | bootstrap, cargo (no `unrar`/`bzip3`) | `ouch`¹⁸                 | `ouch`       | —      |
+| `lnav`²⁴       | ✓                | `lnav`             | `app-admin/lnav`                          | `lnav`                                | `lnav` (Tumbleweed only) | `lnav`       | —      |
+| `git-absorb`²⁶ | ✓                | `git-absorb`       | `dev-vcs/git-absorb`                      | `git-absorb`                          | `git-absorb`             | `git-absorb` | —      |
+| `gping`¹⁹      | ✓                | `gping`            | bootstrap, `net-analyzer/gping` (GURU¹²)  | bootstrap, cargo                      | `gping`                  | `gping`      | —      |
+| `watchexec`²⁵  | —                | `watchexec`        | bootstrap, cargo `watchexec-cli` (extras) | bootstrap, cargo `watchexec-cli`      | `watchexec`              | `watchexec`  | —      |
 
 - **openSUSE has its own column now.** It used to share the last column with Arch and Debian,
   split only on the `ouch` row, which `dotfiles-openSUSE` added to its `install/packages.txt` in
@@ -1174,9 +1172,10 @@ with an actual `go install` before believing it.**
 - **Arch** — the AUR, and the package name matters: **`carapace-bin`** (1.8.0-1, `provides`/
   `conflicts` `carapace`, covers x86_64/aarch64/i686) just unpacks the upstream tarball, while
   the AUR also carries a from-source **`carapace`** that is x86_64-only and needs a Go
-  toolchain. Prefer `paru -S carapace-bin`. Note the same exception ¹⁶ records for viddy:
-  `dotfiles-Arch`'s bootstrap builds no AUR helper, so on a bare box this is a manual step —
-  or lift the binary straight out of the upstream `.tar.gz` into `~/.local/bin`.
+  toolchain. Prefer `paru -S carapace-bin`. `dotfiles-Arch`'s
+  bootstrap builds no AUR helper, so it installs the upstream `.tar.gz`'s binary into
+  `~/.local/bin`, pinned and SHA-256-checked in its own `install/tool-assets.tsv`. Delete that
+  copy before moving to the AUR package, or it shadows it.
 - **Alpine (`carapace`, `community`) and Gentoo (`app-shells/carapace`, GURU per ¹²) need no
   fallback at all** — both are genuinely packaged and both bootstraps install them. Those two
   cells carry no ²⁷ because they are verified fine, not because they were skipped.
@@ -1188,8 +1187,8 @@ short-circuits the whole block once the binary exists). Upstream ships no rpm/ap
 neither distro packages it, so there is no upgrade source to point at; updating is a
 deliberate manual step and `carapace --version` is how you would know you are behind. That is
 the real cost, and it is still the right trade: `go install` cannot work at all, so the choice
-is a manually-updated binary or no carapace. Arch is the exception — `carapace-bin` from the
-AUR is a normal package that `paru -Syu` refreshes.
+is a manually-updated binary or no carapace. Arch has a second option:
+`carapace-bin` from the AUR is a normal package that `paru -Syu` refreshes.
 
 **Building from source** is the escape hatch for an arch with no published artifact. Verified
 end-to-end in #416:
@@ -1217,9 +1216,9 @@ Core's side is unchanged by any of this: `zsh/00-tools.zsh` sets `HAVE_CARAPACE`
 (`zsh/10-options.zsh`), feeding fzf-tab. Inert without the binary.
 
 **All three OS repos that called the impossible `go install` have been fixed**, and this
-footnote is the contract each was fixed against. `dotfiles-Arch/bootstrap.sh` prints a
-`paru -S carapace-bin` hint instead: Arch is the one target with a real, upgradable package,
-and hand-placing the upstream binary in `~/.local/bin` would silently shadow it forever.
+footnote is the contract each was fixed against. `dotfiles-Arch/bootstrap.sh` installs
+the pinned upstream tarball (it used to print a `paru -S carapace-bin` hint, which left every
+fresh box without carapace).
 `dotfiles-openSUSE/bootstrap.sh` installs upstream's `linux_<arch>.rpm` release asset via
 `zypper` (`--no-gpg-checks --allow-unsigned-rpm`), accepting that nothing upgrades it after.
 `dotfiles-Offense` installs no carapace at all: it stopped being an OS-native layer, and the
