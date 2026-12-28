@@ -398,9 +398,13 @@ step() {
 #
 # So name the installed tools. By NAME, not by requested version: `ruby 3.4` installed under a
 # `ruby = "4.0"` request must still move to 4.0. An installed tool no config requests is a no-op.
+#
+# A runtime this box COMPILES is reported, not upgraded. `<tool>.compile = true` is how a box
+# says so (Alpine's /etc/mise/config.toml, for ruby), and one ruby patch release there held
+# maint-run for 20 of its 25 minutes, printing nothing, on a 1-CPU VM with 1 GiB of RAM.
 _mise_upgrade_installed() {
-  local _ls _name _rest _seen=" "
-  local -a _tools=()
+  local _ls _name _rest _seen=" " _new
+  local -a _tools=() _compiled=()
   if ! _ls="$(_to "$MAINT_MISE_TIMEOUT" mise ls --installed --no-header </dev/null 2>/dev/null)"; then
     log "  ✗ mise upgrade (could not list the installed runtimes) — continuing"
     return 0
@@ -408,13 +412,30 @@ _mise_upgrade_installed() {
   while read -r _name _rest; do
     [[ -n "$_name" && "$_seen" != *" $_name "* ]] || continue
     _seen+="$_name "
-    _tools+=("$_name")
+    # An unset key, and a tool with no such setting, both exit non-zero with nothing on stdout.
+    if [[ "$(_to 30 mise settings get "$_name.compile" </dev/null 2>/dev/null)" == true ]]; then
+      _compiled+=("$_name")
+    else
+      _tools+=("$_name")
+    fi
   done <<<"$_ls"
-  if ((${#_tools[@]} == 0)); then
+  if ((${#_tools[@]} + ${#_compiled[@]} == 0)); then
     log "mise: no runtimes installed — nothing to upgrade (install them with: mise install)"
     return 0
   fi
-  step "mise upgrade" _to "$MAINT_MISE_TIMEOUT" mise upgrade --yes "${_tools[@]}"
+  # Each count is tested before its array is expanded: bash 3.2 calls an empty one unbound.
+  if ((${#_tools[@]})); then
+    step "mise upgrade" _to "$MAINT_MISE_TIMEOUT" mise upgrade --yes "${_tools[@]}"
+  fi
+  ((${#_compiled[@]})) || return 0
+  for _name in "${_compiled[@]}"; do
+    if ! _new="$(_to "$MAINT_MISE_TIMEOUT" mise outdated --no-header "$_name" </dev/null 2>/dev/null)"; then
+      log "mise: ${_name} update check UNAVAILABLE — it compiles from source here, so this run never upgrades it"
+    elif [[ -n "$_new" ]]; then
+      log "mise: ${_name} has an update, NOT applied: it compiles from source here and can take 20+ minutes. When you have the time: mise upgrade ${_name}"
+      printf '%s\n' "$_new" | tee -a "$LOG"
+    fi
+  done
 }
 
 log "═══════════ dotfiles-maint start ($(uname -s) $(hostname 2>/dev/null)) ═══════════"

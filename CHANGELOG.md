@@ -21,10 +21,12 @@
 
 ### Fixed
 
+- **`maint-run` no longer compiles ruby on Alpine.** A runtime the box builds from source
+  (`ruby.compile = true`) is now left out of the daily upgrade, and the run says when an update
+  is waiting. One ruby patch release had held it for 20 minutes with nothing on screen.
 - **`maint-run` no longer installs runtimes you never asked for.** A bare `mise upgrade` installs
-  every tool the config declares, so on Alpine the daily run started compiling ruby, which
-  `bootstrap.sh` deliberately leaves out because it hangs a small VM. The run now upgrades only
-  the runtimes already installed; `mise install` is still how you add one.
+  every missing tool the config declares. The run now upgrades only what is already installed;
+  `mise install` is still how you add one.
 - **The Linux bar's round ends come back after a checkout moves.** `polybar/launch.sh` skipped
   the font link whenever fontconfig still listed the font, and its cache goes on listing a link
   that is dead. It now checks where the link points.
