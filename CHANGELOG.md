@@ -33,6 +33,12 @@
 
 ### Fixed
 
+- **`maint-run` no longer compiles ruby on Alpine.** A runtime the box builds from source
+  (`ruby.compile = true`) is now left out of the daily upgrade, and the run says when an update
+  is waiting. One ruby patch release had held it for 20 minutes with nothing on screen.
+- **`maint-run` no longer installs runtimes you never asked for.** A bare `mise upgrade` installs
+  every missing tool the config declares. The run now upgrades only what is already installed;
+  `mise install` is still how you add one.
 - **tmux older than 3.7 no longer opens with `unknown command: new-pane`**
   (`tmux/tmux.reset.conf`). The check for floating panes passed on every version.
 - **The Linux bar's round ends come back after a checkout moves.** `polybar/launch.sh` skipped
