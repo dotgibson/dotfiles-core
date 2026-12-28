@@ -13,14 +13,27 @@
   Mac runners cancelled it before a step had run, which blocked the merge until someone
   restarted it by hand. Only that case is retried, up to eight attempts; a real failure, a
   timeout or a run a newer push replaced is left alone.
+- **`keep [name]` starts or rejoins a tmux session that survives a dropped ssh connection**
+  (`zsh/30-functions.zsh`). Run it on the server, before the long job. Closing it or detaching
+  from it ends the login too. An ssh login says so in one line when a session is still running.
 
 ### Changed
 
+- **During ssh, the tmux on your own machine stays in charge** (`tmux/tmux.conf`,
+  `tmux/scripts/tmux-nest.sh`, `zsh/30-functions.zsh`). Its bar no longer disappears, `C-a` is
+  always its prefix, so new panes and windows open locally, and the bar names the server the
+  active pane is on. An ssh login is now a plain shell: no tmux starts there, so there is no
+  session restore to wait for and one exit leaves. `DOTFILES_SSH_TMUX=1` in a server's
+  `~/.zshenv` brings the auto-attach back there. A tmux inside another one (`keep`) uses `C-b`
+  and shows its bar once it has a second window. This replaces v7.20's hand-over, which hid the
+  local bar and gave up its keys for every ssh; `F12` still does that by hand, bar included.
 - **`scripts/test-vm.sh` keeps the repo in `~/code/dotgibson/` on the VM**, as on the other
   machines, instead of the home folder.
 
 ### Fixed
 
+- **tmux older than 3.7 no longer opens with `unknown command: new-pane`**
+  (`tmux/tmux.reset.conf`). The check for floating panes passed on every version.
 - **The Linux bar's round ends come back after a checkout moves.** `polybar/launch.sh` skipped
   the font link whenever fontconfig still listed the font, and its cache goes on listing a link
   that is dead. It now checks where the link points.
