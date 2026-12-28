@@ -137,6 +137,49 @@ else
 fi
 
 
+# ── the daily run upgrades installed runtimes and installs none ───────────────
+# A bare `mise upgrade` installs every declared-but-missing tool, which on Alpine started the
+# ruby compile bootstrap refuses to run on a small VM. The stub answers `ls --installed` from
+# $INSTALLED and records the argv of `upgrade`.
+if sed -n '/^_mise_upgrade_installed() {/,/^}/p' "$_MAINT_SH" >"$_MRT/upg.bash" && [[ -s "$_MRT/upg.bash" ]]; then
+  _mise_upg() { # <installed listing> <ls rc>
+    INSTALLED="$1" LS_RC="$2" bash -uc '
+      _to() { shift; "$@"; }
+      log() { printf "LOG %s\n" "$*"; }
+      step() { shift; "$@"; }
+      MAINT_MISE_TIMEOUT=30
+      mise() {
+        case "$1" in
+        ls) [[ " $* " == *" --installed "* ]] || return 9
+            printf "%s" "$INSTALLED"; return "$LS_RC" ;;
+        upgrade) shift; printf "UPGRADE %s\n" "$*" ;;
+        esac
+      }
+      . "'"$_MRT/upg.bash"'"
+      _mise_upgrade_installed' 2>&1
+  }
+  out="$(_mise_upg $'node  24.1.0  ~/c.toml  lts\nnode  22.1.0\nnpm:x  1.0.0\n' 0)"
+  if [[ "$out" == "UPGRADE --yes node npm:x" ]]; then
+    pass "maint: mise upgrade names each installed runtime once, so a missing one is never installed"
+  else
+    fail "maint: mise upgrade must name only the installed runtimes — got '$out'"
+  fi
+  out="$(_mise_upg '' 0)"
+  if [[ "$out" == LOG*"no runtimes installed"* && "$out" != *UPGRADE* ]]; then
+    pass "maint: with no runtime installed, mise upgrade is not called (a bare one installs them all)"
+  else
+    fail "maint: an empty box must not reach a bare mise upgrade — got '$out'"
+  fi
+  out="$(_mise_upg '' 1)"
+  if [[ "$out" == LOG*"✗ mise upgrade"* && "$out" != *UPGRADE* ]]; then
+    pass "maint: a failed runtime listing is logged as ✗ and never becomes a bare mise upgrade"
+  else
+    fail "maint: a failed mise ls must be logged and skip the upgrade — got '$out'"
+  fi
+else
+  fail "maint: could not extract _mise_upgrade_installed from ${_MAINT_SH##*/}"
+fi
+
 # ── every unbounded call in the runner is unbounded ON PURPOSE (#899, out of #820) ────
 # Two findings from #820's read, and one test, because they have one repair: a ceiling.
 #

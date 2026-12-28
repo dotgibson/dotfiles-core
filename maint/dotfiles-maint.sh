@@ -388,6 +388,35 @@ step() {
   if ((rc == 0)); then log "  ✓ ${label}"; else log "  ✗ ${label} (rc=${rc}) — continuing"; fi
 }
 
+# _mise_upgrade_installed — upgrade the runtimes this box HAS, never install the ones it lacks.
+# A bare `mise upgrade` treats a declared-but-missing tool as outdated and INSTALLS it
+# (measured on 2026.12.20: `upgrade --dry-run` says "Would install ruby@4.0.10" on a box with
+# no ruby), and auto_install=false does not stop it. Installing is a separate decision in
+# every OS repo. On Alpine it is guarded: bootstrap leaves the runtimes out unless asked,
+# because ruby has no musl build and compiling it hangs a VM under ~2 GiB. The daily run
+# walked straight past that guard and started the compile anyway.
+#
+# So name the installed tools. By NAME, not by requested version: `ruby 3.4` installed under a
+# `ruby = "4.0"` request must still move to 4.0. An installed tool no config requests is a no-op.
+_mise_upgrade_installed() {
+  local _ls _name _rest _seen=" "
+  local -a _tools=()
+  if ! _ls="$(_to "$MAINT_MISE_TIMEOUT" mise ls --installed --no-header </dev/null 2>/dev/null)"; then
+    log "  ✗ mise upgrade (could not list the installed runtimes) — continuing"
+    return 0
+  fi
+  while read -r _name _rest; do
+    [[ -n "$_name" && "$_seen" != *" $_name "* ]] || continue
+    _seen+="$_name "
+    _tools+=("$_name")
+  done <<<"$_ls"
+  if ((${#_tools[@]} == 0)); then
+    log "mise: no runtimes installed — nothing to upgrade (install them with: mise install)"
+    return 0
+  fi
+  step "mise upgrade" _to "$MAINT_MISE_TIMEOUT" mise upgrade --yes "${_tools[@]}"
+}
+
 log "═══════════ dotfiles-maint start ($(uname -s) $(hostname 2>/dev/null)) ═══════════"
 
 # ── Homebrew ──────────────────────────────────────────────────────────────────
@@ -405,7 +434,7 @@ fi
 # ── mise (runtime/tool versions per your config) ──────────────────────────────
 if have mise; then
   step "mise plugins update" _to "$MAINT_MISE_TIMEOUT" mise plugins update
-  step "mise upgrade" _to "$MAINT_MISE_TIMEOUT" mise upgrade --yes
+  _mise_upgrade_installed
   # `mise upgrade` keeps each tool current WITHIN its configured constraint
   # (python="3.12" tracks 3.12.x) but never crosses a pin — moving 3.12→3.13 is a
   # deliberate call (breakage risk for pinned tooling), so it stays manual. Surface

@@ -21,6 +21,10 @@
 
 ### Fixed
 
+- **`maint-run` no longer installs runtimes you never asked for.** A bare `mise upgrade` installs
+  every tool the config declares, so on Alpine the daily run started compiling ruby, which
+  `bootstrap.sh` deliberately leaves out because it hangs a small VM. The run now upgrades only
+  the runtimes already installed; `mise install` is still how you add one.
 - **The Linux bar's round ends come back after a checkout moves.** `polybar/launch.sh` skipped
   the font link whenever fontconfig still listed the font, and its cache goes on listing a link
   that is dead. It now checks where the link points.
