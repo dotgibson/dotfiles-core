@@ -184,6 +184,7 @@ one-liner, which is why the front door itself is not a row in the table.
 | `serve [-l\|--local] [port]` | HTTP server in the CWD (default 8000); all interfaces, or loopback with -l |
 | `genpw [length]` | random alphanumeric password (default 16) via openssl, /dev/urandom fallback |
 | `please` | re-run the last command with sudo (previews + confirms first) |
+| `keep [name]` | on a server: start or rejoin a tmux session that survives a dropped connection (default: main) |
 | `pullall [dir]` | pull every git repo under a dir in parallel (prunes, stashes, fast-forwards trunk) |
 | `core-doctor [-v\|--versions] [--json]` | report Core's detected tools + which integrations are actually wired (-v adds versions; --json for machines) |
 | `core-version` | print the vendored Core layer's version |
