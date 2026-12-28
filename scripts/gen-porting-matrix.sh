@@ -300,28 +300,28 @@ yq⁶	yq go-yq yq-go	=	=	=	=	=	go³
 duf	-	=	=	testing¹⁴	=	=	=
 dust	dust du-dust	=	=	=	=	=⁴	asset²⁸
 procs	-	=	=	=	=	=	asset²⁸
-viddy¹⁶	-	AUR¹⁶	\`viddy\`¹⁸	=	cargo³	cargo²¹	—²⁹
+viddy¹⁶	-	asset¹⁶	\`viddy\`¹⁸	=	cargo³	cargo²¹	—²⁹
 sd²²	-	=	=	=	\`sys-apps/sd\`¹²	=	=
 gron	-	=	=	=	go³	=	=
-jnv¹⁷	-	\`jnv\`	cargo	cargo³	cargo	cargo	—²⁹
+jnv¹⁷	-	=	cargo	cargo³	cargo	cargo	—²⁹
 jc⁴⁰	-	=	=⁴⁰	=	=⁴⁰	=	=
-lnav²¹ ²⁴	-	\`lnav\`	=	=	=²⁴	=²⁴	\`lnav\`
+lnav²¹ ²⁴	-	=	=	=	=²⁴	=²⁴	\`lnav\`
 glow	-	=	=	testing¹⁴	\`app-misc/glow\`¹²	=¹⁵	charm apt
 gum	-	=	=	=	mise³⁰	=¹⁵	charm apt
 xh	-	=	=	=	\`net-misc/xh\`¹²	=	asset²⁸
 doggo	-	=	\`doggo\`¹⁸	=	=	go³	go³
-gping¹⁹	-	\`gping\`	=¹⁹	=	GURU¹⁹	=¹⁹	\`gping\`
-carapace	-	AUR²⁷	rpm²⁷	=	\`app-shells/carapace\`¹²	deb²⁷	deb²⁷
-op (1Password)¹³	op 1password-cli	AUR	vendor rpm	vendor apk	GURU¹²	vendor apt	vendor apt
-hyperfine²¹	-	\`hyperfine\`	=	=	=	\`hyperfine\`	\`hyperfine\`
-watchexec²¹ ²⁵	-	\`watchexec\`	=	=	cargo²⁵	cargo²⁵	—²⁹
-shellcheck²¹	shellcheck ShellCheck shellcheck-bin	\`shellcheck\`	=	=	=	=	\`shellcheck\`
-shfmt⁷ ²¹	-	\`shfmt\`	=	=	go²¹	=⁷	\`shfmt\`
-ouch²¹	-	\`ouch\`	=¹⁸	testing¹⁴	GURU¹² ²¹	cargo²¹	—²⁹
+gping¹⁹	-	=	=¹⁹	=	GURU¹⁹	=¹⁹	\`gping\`
+carapace	-	asset²⁷	rpm²⁷	=	\`app-shells/carapace\`¹²	deb²⁷	deb²⁷
+op (1Password)¹³	op 1password-cli	asset¹³	vendor rpm	vendor apk	GURU¹²	vendor apt	vendor apt
+hyperfine²¹	-	=	=	=	=	\`hyperfine\`	\`hyperfine\`
+watchexec²¹ ²⁵	-	=	=	=	cargo²⁵	cargo²⁵	—²⁹
+shellcheck²¹	shellcheck ShellCheck shellcheck-bin	=	=	=	=	=	\`shellcheck\`
+shfmt⁷ ²¹	-	=	=	=	go²¹	=⁷	\`shfmt\`
+ouch²¹	-	=	=¹⁸	testing¹⁴	GURU¹² ²¹	cargo²¹	—²⁹
 jujutsu (jj)⁸	jujutsu jj	=	=	=	\`dev-vcs/jj\`²¹	cargo²¹	—²⁹
 sesh⁹	-	go⁹	go⁹	go⁹	go⁹	go⁹	go³
 difftastic¹⁰	-	=	=	=	=	asset²⁸	asset²⁸
-git-absorb²¹ ²⁶	-	\`git-absorb\`	=	=	=	=	\`git-absorb\`
+git-absorb²¹ ²⁶	-	=	=	=	=	=	\`git-absorb\`
 ast-grep¹¹	-	=	=¹⁸	=	cargo²¹	cargo²¹	—²⁹
 uv³⁰	uv python3-uv	=	=	=	=	asset²⁸	asset²⁸
 w3m	-	=	=	=	=	=	="

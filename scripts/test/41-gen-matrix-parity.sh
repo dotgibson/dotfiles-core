@@ -423,9 +423,9 @@ EOF
   fi
   # The OTHER half of the table: a repo starts installing an ASSERTED tool.
   _gp_fixture && _gp_run >/dev/null
-  printf 'lnav  # now packaged\n' >>"$GPF/dotfiles-Arch/install/packages.txt"
+  printf 'viddy  # now packaged\n' >>"$GPF/dotfiles-Arch/install/packages.txt"
   _gp_flip_out="$(_gp_out --check)"
-  if [[ "$(_gp_run --check)" == 2 ]] && grep -q 'lnav / arch is asserted as' <<<"$_gp_flip_out" && grep -q 'change the cell to =' <<<"$_gp_flip_out"; then
+  if [[ "$(_gp_run --check)" == 2 ]] && grep -q 'viddy / arch is asserted as' <<<"$_gp_flip_out" && grep -q 'change the cell to =' <<<"$_gp_flip_out"; then
     pass "gen-porting-matrix: a repo installing an asserted tool fails --check with 2 and names the cell to flip"
   else
     fail "gen-porting-matrix: an asserted cell the repo now installs went unreported"

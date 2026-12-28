@@ -20,6 +20,10 @@
 
 ### Changed
 
+- **`PORTING-MATRIX.md` says Arch installs every tool `core-doctor` checks for.** Its
+  `ouch`, `jnv`, `lnav`, `gping`, `hyperfine`, `watchexec`, `shellcheck`, `shfmt` and
+  `git-absorb` cells are now read from `dotfiles-Arch`'s package list, and viddy, carapace
+  and op are pinned downloads there instead of a `paru -S` hint.
 - **During ssh, the tmux on your own machine stays in charge** (`tmux/tmux.conf`,
   `tmux/scripts/tmux-nest.sh`, `zsh/30-functions.zsh`). Its bar no longer disappears, `C-a` is
   always its prefix, so new panes and windows open locally, and the bar names the server the

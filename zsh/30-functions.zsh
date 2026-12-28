@@ -922,8 +922,8 @@ typeset -ga _CORE_DOCTOR_GROUPS=(
 #
 # So the array below is NOT a placeholder awaiting that file. It is the DEFAULT a box falls
 # back to when its OS repo declares no TOOLS_OPTIN. #667 authored the declarations. Today
-# openSUSE, Gentoo and Debian declare one, and Arch, Alpine, NixOS, macOS and Fedora omit
-# it. Arch and Alpine package jj and ast-grep, so the default is already right there.
+# openSUSE, Gentoo and Debian declare a list, Arch and Fedora declare `none`, and Alpine,
+# NixOS and macOS omit it. Alpine packages jj and ast-grep, so the default is right there.
 # macOS's Brewfile column in PORTING-MATRIX.md's footnote-21 table adds no delta worth
 # declaring. Fedora installs EVERY tool in this array (dotgibson/dotfiles-Fedora#209), so
 # its honest declaration is the empty set. An empty TOOLS_OPTIN cannot say that (it falls
