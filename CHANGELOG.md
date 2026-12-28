@@ -2,6 +2,12 @@
 
 ### Added
 
+- **The Linux desktop can show the dotgibson mark in the bar, and open Ghostty without a
+  graphics card** (`linux-desktop/i3/display-setup`, `linux-desktop/i3/term`). `dotgibson` in
+  `~/.config/dotfiles/desktop-logo` puts the mark, gradient ring included, where the distro's
+  logo is; `ghostty` or `alacritty` in `~/.config/dotfiles/desktop-terminal` picks the terminal
+  instead of the OpenGL check. Both are off by default; dotfiles-Debian's bootable image is
+  what they are for.
 - **`make test-vm` puts a release or a branch on a test VM** (`scripts/test-vm.sh`), for the
   distros nobody has a physical machine for. `try fedora v7.22.1` installs that release and
   its desktop, `--core <branch>` tests Core before it is released, `--reset` first rolls the
