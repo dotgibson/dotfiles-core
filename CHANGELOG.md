@@ -15,7 +15,8 @@
   timeout or a run a newer push replaced is left alone.
 - **`keep [name]` starts or rejoins a tmux session that survives a dropped ssh connection**
   (`zsh/30-functions.zsh`). Run it on the server, before the long job. Closing it or detaching
-  from it ends the login too. An ssh login says so in one line when a session is still running.
+  from it ends the login too. An ssh login says so in one line when a session is still running,
+  and Tab after `keep` lists them.
 
 ### Changed
 
