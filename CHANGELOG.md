@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [v7.23.0] - 2026-12-28
+
 ### Added
 
 - **The Linux desktop can show the dotgibson mark in the bar, and open Ghostty without a
