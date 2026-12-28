@@ -26,6 +26,10 @@
   that is dead. It now checks where the link points.
 - **Gentoo's desktop shows a Gentoo wallpaper** when `x11-themes/gentoo10-backgrounds` is
   installed, instead of the drawn one.
+- **`bootstrap.sh` no longer asks for a password when sudo doesn't need one.** At a terminal it
+  always ran `sudo -v`, which prompts if any matching rule wants a password, even beside a
+  password-free one. On openSUSE that prompt is for root's password. It now asks only when sudo
+  really needs an answer.
 
 ## [v7.22.1] - 2026-12-25
 

@@ -363,9 +363,8 @@ case "$_ka_mode" in *"-n -v|"*"-n -v"*) pass "the background refresh uses 'sudo 
 # and a bare `sudo -v` prompted anyway (sudoers verifypw=all + Fedora's stock passworded
 # wheel rule), so the run died "authentication failed" with no terminal to type into.
 # These branches are the ones a run WITHOUT a controlling terminal takes — CI, ssh
-# without -t, and this suite on a runner. At a real terminal the helper primes with a bare
-# `-v` as it always did, and the shim would never be asked for `-n true`; so the block is
-# skipped there rather than asserted against a branch it cannot reach. Each shim answers
+# without -t, and this suite on a runner. A real terminal takes a different branch (its own
+# block follows), so this one is skipped there rather than asserted against code it cannot reach. Each shim answers
 # by argv: the harness IS the sudoers policy.
 if { : </dev/tty; } 2>/dev/null; then
   skip "keepalive prime (#1018): this shell has a controlling terminal, so the non-interactive branches are unreachable here — CI covers them"
@@ -409,6 +408,47 @@ _ka_p="$(_ka_prime 'exit 1' SUDO_ASKPASS=/usr/bin/false)"
 case "$_ka_p" in 1\|*"askpass helper did not authenticate"*) pass "keepalive prime: a failing askpass helper is reported as such" ;; *) fail "keepalive prime: a failing askpass helper is misreported (got $_ka_p)" ;; esac
 unset _ka_p _ka_pbin _ka_pargv
 unset -f _ka_prime
+fi
+# The same probes WITH a terminal, which the block above cannot reach. openSUSE's stock sudoers
+# (`ALL ALL=(ALL) ALL` + `Defaults targetpw`) made a bare `-v` ask a NOPASSWD user for ROOT's
+# password. python's pty gives the child a controlling terminal wherever the suite runs.
+if have python3; then
+  _ka_tbin="$(mktemp -d "$SANDBOX/katty.XXXXXX")"
+  _ka_tty() { # <shim body> — prime at a terminal against the shim, print "rc|argv"
+    : >"$_ka_tbin/argv"
+    printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "%s"\n%s\n' "$_ka_tbin/argv" "$1" >"$_ka_tbin/sudo"
+    chmod +x "$_ka_tbin/sudo"
+    cat >"$_ka_tbin/run.sh" <<EOF
+source "$HERE/lib/bootstrap-lib.sh"
+{ : </dev/tty; } 2>/dev/null || { echo no-tty >"$_ka_tbin/rc"; exit; }
+BLIB_SU="$_ka_tbin/sudo" BLIB_DRY=0
+blib_sudo_keepalive_start; r=\$?
+blib_sudo_keepalive_stop
+echo "\$r" >"$_ka_tbin/rc"
+EOF
+    python3 - "$BASH" "$_ka_tbin/run.sh" <<'PY'
+import os, pty, sys
+pid, fd = pty.fork()
+if pid == 0:
+    os.execv(sys.argv[1], sys.argv[1:])
+try:
+    while os.read(fd, 4096):
+        pass
+except OSError:
+    pass
+os.waitpid(pid, 0)
+PY
+    printf '%s|%s' "$(cat "$_ka_tbin/rc" 2>/dev/null)" "$(tr '\n' ',' <"$_ka_tbin/argv")"
+  }
+  # A bare `-v` is the PROMPT: argv exactly "-v", so it is told apart from the refresher's "-n -v".
+  _ka_p="$(_ka_tty 'case "$*" in "-n true") exit 0 ;; *) exit 1 ;; esac')"
+  case "$_ka_p" in 0\|*",-v,"*) fail "keepalive prime: a NOPASSWD user is prompted at a terminal (got $_ka_p)" ;; 0\|"-n -v,-n true,"*) pass "keepalive prime: at a terminal, a NOPASSWD user is not prompted" ;; *) fail "keepalive prime: the NOPASSWD user is not primed at a terminal (got $_ka_p)" ;; esac
+  _ka_p="$(_ka_tty 'case "$*" in "-v") exit 0 ;; *) exit 1 ;; esac')"
+  case "$_ka_p" in 0\|"-n -v,-n true,-v,"*) pass "keepalive prime: at a terminal, a user who needs a password is still prompted" ;; *) fail "keepalive prime: no prompt for a user who needs one (got $_ka_p)" ;; esac
+  unset _ka_p _ka_tbin
+  unset -f _ka_tty
+else
+  skip "keepalive prime at a terminal (python3 not installed)"
 fi
 # The refresher's SLEEPER is a separate process. Killing only the loop shell leaves it
 # running — orphaned for up to its full duration — and the pid check above cannot see that,
