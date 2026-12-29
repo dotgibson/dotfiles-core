@@ -278,6 +278,7 @@ desktop-polybar-colors	linux-desktop/polybar/config.ini
 desktop-polybar-caps	linux-desktop/polybar/config.ini
 desktop-script-palette	linux-desktop/polybar/scripts/palette
 desktop-alacritty-colors	linux-desktop/alacritty/alacritty.toml
+desktop-ghostty-ring	linux-desktop/ghostty/ring.css
 sketchybar-colors	sketchybar/colors.sh	dotfiles-MacBook
 zebar-palette	desktop/zebar/vanilla-clear/styles.css	dotfiles-Windows"
 
@@ -616,8 +617,8 @@ emit_zebar_palette() {
   printf '%s--tn-orange: %s;\n' "$i" "$(pal orange)"
 }
 
-# linux-desktop/ — the i3 desktop's four consumers. i3 variables, polybar's [colors] keys,
-# shell assignments for the bar scripts, and Alacritty's tables.
+# linux-desktop/ — the i3 desktop's consumers. i3 variables, polybar's [colors] keys,
+# shell assignments for the bar scripts, Alacritty's tables and Ghostty's GTK colours.
 emit_desktop_i3_colors() {
   local i="$1" k
   for k in bg bg_dark fg fg_dark blue magenta red comment; do
@@ -657,6 +658,12 @@ emit_desktop_polybar_caps() {
     printf '%s[module/cap-right%s]\n%stype = custom/text\n' "$i" "$suffix" "$i"
     printf '%sformat = "%%{T3}%%{F%s}c%%{F%s}d%%{F-}%%{T-}"\n' "$i" "$fill" "$rim"
   done
+}
+
+emit_desktop_ghostty_ring() {
+  local i="$1"
+  printf '%s@define-color ring %s;\n' "$i" "$(pal blue)"
+  printf '%s@define-color ring_inactive %s;\n' "$i" "$(pal comment)"
 }
 
 emit_desktop_script_palette() {
@@ -711,6 +718,7 @@ render_for() { # $1 = id, $2 = indent — called as `region_build_file <file> re
   desktop-polybar-caps) emit_desktop_polybar_caps "$2" ;;
   desktop-script-palette) emit_desktop_script_palette "$2" ;;
   desktop-alacritty-colors) emit_desktop_alacritty_colors "$2" ;;
+  desktop-ghostty-ring) emit_desktop_ghostty_ring "$2" ;;
   ux-accent-tiers) emit_ux_accent_tiers "$2" ;;
   sketchybar-colors) emit_sketchybar_colors "$2" ;;
   zebar-palette) emit_zebar_palette "$2" ;;
