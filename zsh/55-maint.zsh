@@ -526,7 +526,8 @@ $record" >"$_MAINT_AUTO" || return 1
   fi
   # A user timer runs only while you are logged in, unless your account lingers.
   if [[ "$(_maint_scheduler)" == systemd ]] && (($+commands[loginctl])); then
-    loginctl enable-linger 2>/dev/null </dev/null || sudo loginctl enable-linger "$USER" ||
+    # --no-ask-password: root needs no polkit helper, and a box without one prints an error.
+    loginctl enable-linger 2>/dev/null </dev/null || sudo loginctl --no-ask-password enable-linger "$USER" ||
       _core_hint "it will run only while you are logged in; to change that: sudo loginctl enable-linger $USER"
   fi
 }
