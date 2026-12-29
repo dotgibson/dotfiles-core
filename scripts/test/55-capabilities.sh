@@ -182,7 +182,7 @@ else
     'PKG_CLEANUP=sudo dnf autoremove' 'PKG_UPGRADE_PARTIAL=sudo dnf upgrade' \
     'PKG_COUNT_REFRESH=dnf makecache' PKG_COUNT_EXIT_TRUSTED=1 \
     'PKG_PENDING_MATCH=^v[[:space:]]' PKG_PENDING_FIELD=3 'PKG_PENDING_FS=|' \
-    MAINT_UNATTENDED_UPGRADE=1; do
+    MAINT_UNATTENDED_UPGRADE=1 'PKG_UNATTENDED_ARGS=-o Dpkg::Options::=--force-confold'; do
     _cap_k="${_cap_kv%%=*}"
     { grep -v "^${_cap_k}=" "$CAPV/no-664"; printf '%s\n' "$_cap_kv"; } >"$CAPV/k-$_cap_k"
     "$CAPCHK" "$CAPV/k-$_cap_k" >/dev/null 2>&1 || {

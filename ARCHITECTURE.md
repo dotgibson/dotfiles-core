@@ -180,8 +180,11 @@ emerge` probe standing in for "is this a rolling distro" — a probe for a BINAR
 - **The line between interactive and unattended apply has not moved.** `60-update.zsh`
   never applies unattended — `up` is a verb you run. Scheduled apply lives one file over,
   in `maint/dotfiles-maint.sh`, and is **opt-in and deliberately narrowed**: off unless
-  `MAINT_SYSTEM_UPGRADE=1`, and even then refused on Kali (engagement boxes) and on
-  Arch/Gentoo (rolling distros that must not upgrade unattended). That file dispatches
+  `maint-install --auto` (or `MAINT_SYSTEM_UPGRADE=1`), and even then refused on Kali
+  (engagement boxes) and on Arch/Gentoo (rolling distros that must not upgrade unattended).
+  The same switch lets the run install a newer dotfiles **release** first
+  (`maint/dotfiles-release.sh`), which it puts back if the shell then fails to start.
+  That file dispatches
   through the same declaration in #665; what Core will not do, either way, is apply
   _by default_.
 

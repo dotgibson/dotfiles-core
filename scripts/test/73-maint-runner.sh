@@ -262,18 +262,22 @@ _mr_unbounded="$(awk '
   }' "$_MAINT_SH")"
 # ALLOWED to be unbounded, each for a reason that is not "nobody got to it":
 #   zsh: byte-compile …  local CPU over a fixed file set — no network, and nothing to stall on
+#   dotfiles: newest release
+#                        bounds each of its own steps; a ceiling over the whole could land
+#                        between moving the checkout and relinking it
 #   system: refresh/upgrade/cleanup
 #                        a privileged package-manager TRANSACTION. dpkg and rpm interrupted
 #                        mid-transaction leave a half-configured system, so a ceiling here
 #                        would trade a slow run for a broken box. Unbounded is the safe answer,
 #                        and it is the reason this is an inventory rather than a blanket rule.
-_mr_allowed="system: cleanup
+_mr_allowed="dotfiles: newest release
+system: cleanup
 system: refresh
 system: upgrade
 zsh: byte-compile fragments + plugins"
 _mr_got="$(printf '%s\n' "$_mr_unbounded" | grep -v '^$' | sort || true)"
 if [[ "$_mr_got" == "$_mr_allowed" ]]; then
-  pass "maint: every step() that reaches the network has a ceiling; the unbounded ones are the declared four"
+  pass "maint: every step() that reaches the network has a ceiling; the unbounded ones are the declared five"
 else
   fail "maint: the set of step() calls with no _to ceiling changed (#899 F4) — got '${_mr_got//$'\n'/, }', declared '${_mr_allowed//$'\n'/, }'. A new entry is a step that can block \`maint-run\` forever, on the tty arm through a grandchild holding the tee pipe; a missing one means this inventory needs updating with the reason."
 fi
@@ -684,6 +688,13 @@ if [[ -s "$_MRT/apw.bash" && -s "$_MRT/apply.bash" && -s "$_MRT/priv.bash" ]]; t
     pass "maint: MAINT_UNATTENDED_UPGRADE under declarative is the mutable path (nixos-rebuild activates; no staged line)"
   else
     fail "maint: declarative apply — got: ${out//$'\n'/ | }"
+  fi
+  # The order is a contract: the sudo rule (55-maint.zsh, _maint_sudo_rule) allows these words.
+  out="$(_mr_apply 'MAINT_UNATTENDED_UPGRADE) printf 1;; PKG_UPGRADE) printf "sudo apt-get full-upgrade";; PKG_ASSUME_YES) printf -- -y;; PKG_UNATTENDED_ARGS) printf -- "-o A::B=c";;')"
+  if [[ "$out" == *"STEP: system: upgrade sudo -n apt-get full-upgrade -o A::B=c -y"* ]]; then
+    pass "maint: PKG_UNATTENDED_ARGS go between the upgrade verb and its assume-yes flag"
+  else
+    fail "maint: unattended arguments — got: ${out//$'\n'/ | }"
   fi
   unset _mr_atomic _mr_steps
 else

@@ -359,6 +359,7 @@ actually needs:
 | `PKG_COUNT_REFRESH` | run before `PKG_COUNT_PENDING` in the count path only (Homebrew) |
 | `SCHEDULER_UNIT_DIR` | the **directory** your scheduler reads units from. **Required** for `systemd`/`launchd`, forbidden for `cron`/`none`. A directory, not a path — Core appends its own unit name |
 | `MAINT_UNATTENDED_UPGRADE` | `1` to let the daily run apply **system** upgrades. **Omitting it refuses**, and that is the safe direction — it is the second of two gates, with the operator's `MAINT_SYSTEM_UPGRADE=1` |
+| `PKG_UNATTENDED_ARGS` | extra arguments for `PKG_UPGRADE` in that unattended run, for a question the manager would otherwise stop on (Debian: keep the config files you edited) |
 | `PKG_COUNT_EXIT_TRUSTED` | `1` when a non-zero exit from `PKG_COUNT_PENDING` means "could not answer", so the count reports `-1` rather than `0`. Off by default — most archives overload that status |
 | `PKG_PENDING_MATCH` | ERE selecting lines that name a package. Default `.` |
 | `PKG_PENDING_FIELD` | which field holds the name. Default `1` |
