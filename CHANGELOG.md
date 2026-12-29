@@ -1,5 +1,24 @@
 ## [Unreleased]
 
+### Added
+
+- **A box can keep itself up to date** (`maint-install --auto`, `maint/dotfiles-release.sh`).
+  Every day it installs the newest published release of its dotfiles, if there is one, then
+  runs the usual maintenance and upgrades system packages, whether or not there was a release.
+  A release that stops the shell from starting is put back by itself; `maint-run --undo` puts
+  one back by hand. Off by default. System packages stay manual where the OS repo does not
+  allow unattended upgrades (Kali, Arch, Gentoo, Alpine, NixOS, openSUSE Tumbleweed and
+  MicroOS). Where it does, `--auto` adds a sudo rule for exactly those upgrade commands. New
+  packages in a release still need `./bootstrap.sh`, and the shell says so.
+- **`PKG_UNATTENDED_ARGS`**, an optional capability: extra arguments for the unattended system
+  upgrade, so Debian can tell dpkg to keep edited config files instead of stopping to ask.
+
+### Fixed
+
+- **`maint-run` upgrades the tools Mason installed in Neovim** (`maint/mason-upgrade.lua`). It
+  only refreshed Mason's catalogue, so language servers and formatters stayed at the version
+  they were first installed at.
+
 ## [v7.24.0] - 2026-12-28
 
 ### Changed
