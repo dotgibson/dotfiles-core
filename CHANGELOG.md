@@ -15,6 +15,11 @@
 
 ### Fixed
 
+- **The Linux lock screen hides the desktop** (`linux-desktop/picom/`). picom treated i3lock as
+  an unfocused window and made it 5% see-through, so open windows and their text showed
+  behind it. It is solid now, up to the corners of the screen.
+- **Ghostty's stars stand still on Linux** (`linux-desktop/ghostty/shaders/space.glsl`). They
+  were meant to, but every redraw moved them to a new place, so they jumped while typing.
 - **`maint-run` upgrades the tools Mason installed in Neovim** (`maint/mason-upgrade.lua`). It
   only refreshed Mason's catalogue, so language servers and formatters stayed at the version
   they were first installed at.
