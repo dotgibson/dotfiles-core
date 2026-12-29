@@ -18,6 +18,10 @@
 - **The Linux lock screen hides the desktop** (`linux-desktop/picom/`). picom treated i3lock as
   an unfocused window and made it 5% see-through, so open windows and their text showed
   behind it. It is solid now, up to the corners of the screen.
+- **The Linux drop-down terminal no longer uses the CPU while hidden** (`linux-desktop/i3/`).
+  It started at login, and a Ghostty window hidden before it was ever shown keeps repainting:
+  without a GPU, about half of what a visible terminal costs, all day. The first `alt-space`
+  starts it now, so that one press takes a moment longer.
 - **Ghostty's stars stand still on Linux** (`linux-desktop/ghostty/shaders/space.glsl`). They
   were meant to, but every redraw moved them to a new place, so they jumped while typing.
 - **`maint-run` upgrades the tools Mason installed in Neovim** (`maint/mason-upgrade.lua`). It
