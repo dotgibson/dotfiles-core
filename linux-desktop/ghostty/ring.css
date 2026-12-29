@@ -1,0 +1,25 @@
+/* linux-desktop/ghostty/ring.css — the ring around a Ghostty window, as on the Mac.
+ *
+ * i3 draws a square border and picom only trims its outside, so a rounded window lost its
+ * ring at every corner. Ghostty draws its own instead (gtk-custom-css): an outline, because
+ * GTK paints that over the terminal, inset by its own width, because i3 gives the window
+ * nothing outside itself. i3/config turns i3's border off for these windows, and picom trims
+ * them to the same 18px: the Mac's ring is 18.5pt outside (macOS 27's 16pt window corners
+ * plus JankyBorders). Keep the 18 here and in both picom configs in step. */
+/* core:theme:gen desktop-ghostty-ring */
+@define-color ring #7aa2f7;
+@define-color ring_inactive #565f89;
+/* core:theme:end desktop-ghostty-ring */
+window {
+  border-radius: 18px;
+  outline: 3px solid @ring;
+  outline-offset: -3px;
+}
+window:backdrop {
+  outline-color: @ring_inactive;
+}
+/* no ring on a full-screen window, as with i3's own */
+window.fullscreen {
+  border-radius: 0;
+  outline: none;
+}

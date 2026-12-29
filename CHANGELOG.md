@@ -1,5 +1,20 @@
 ## [Unreleased]
 
+### Changed
+
+- **Ghostty on the Linux desktop looks like the Mac's** (`linux-desktop/ghostty/`,
+  `linux-desktop/picom/`, `linux-desktop/i3/config`). Its corners are the Mac's 18px instead
+  of 9, and the ring keeps its width round the curve: Ghostty draws it (`ring.css`), because
+  i3's is square and picom only trimmed its outside away. The Mac's star field is behind the
+  text too, standing still, because moving it costs two CPU cores without a graphics card.
+
+### Fixed
+
+- **The right end of the Linux bar is no longer cut off on a narrow screen**
+  (`linux-desktop/i3/display-setup`). At 1280px, where a VM starts, the power button and the
+  island's round end were past its edge. Below 1400px the clock now gives up the space it
+  does not use, and the free-disk readout is left out.
+
 ## [v7.23.0] - 2026-12-28
 
 ### Added
