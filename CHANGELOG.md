@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [v7.24.0] - 2026-12-28
+
 ### Changed
 
 - **Ghostty on the Linux desktop looks like the Mac's** (`linux-desktop/ghostty/`,
