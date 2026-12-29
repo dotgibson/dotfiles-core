@@ -16,6 +16,8 @@ hdr "automatic dotfiles releases (maint/dotfiles-release.sh, hermetic)"
 _RU="$SANDBOX/release-update"
 rm -rf "$_RU"
 mkdir -p "$_RU/bin" "$_RU/home/.config/zsh" "$_RU/run"
+# The physical path, as the script itself records it: a macOS temp dir is behind a symlink.
+_RU="$(cd "$_RU" && pwd -P)"
 _rug() { git -C "$1" -c user.name=t -c user.email=t@example.invalid -c commit.gpgsign=false -c tag.gpgsign=false "${@:2}"; }
 _ru_run() {
   env HOME="$_RU/home" XDG_CONFIG_HOME="$_RU/home/.config" XDG_STATE_HOME="$_RU/state" \
