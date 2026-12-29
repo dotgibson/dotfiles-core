@@ -7,6 +7,10 @@
   of 9, and the ring keeps its width round the curve: Ghostty draws it (`ring.css`), because
   i3's is square and picom only trimmed its outside away. The Mac's star field is behind the
   text too, standing still, because moving it costs two CPU cores without a graphics card.
+- **The Linux bar and windows sit where the Mac's do** (`linux-desktop/polybar/`,
+  `linux-desktop/i3/`). Measured on a Mac screenshot: the bar's islands have 9px corners
+  instead of half-round ends and start 10px from the sides, and a window stops 2px above the
+  bottom of the screen.
 
 ### Fixed
 

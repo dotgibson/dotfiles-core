@@ -11,7 +11,9 @@
 # Changed:
 #   custom-shader-animation  the stars stand still. Moving, they redraw every frame: two of
 #                        a VM's four cores without a GPU, and a shared iGPU through VirGL.
-#   window-padding-*     the Mac's 12 plus the 3px ring, which is inside the window here
+#   window-padding-*     in points, so 10 is 13px here at 96 DPI. That puts the text about as
+#                        far inside the ring as the Mac's 12 does (10-15px; the Mac's is 12,
+#                        and the rest is what whole columns leave over)
 theme = TokyoNight Storm
 background-opacity = 0.75
 
@@ -32,8 +34,8 @@ window-decoration = false
 gtk-custom-css = ring.css
 window-save-state = always
 confirm-close-surface = false
-window-padding-x = 15
-window-padding-y = 15
+window-padding-x = 10
+window-padding-y = 10
 window-padding-balance = true
 unfocused-split-opacity = 0.85
 
