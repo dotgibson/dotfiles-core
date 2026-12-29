@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [v7.25.0] - 2026-12-29
+
 ### Added
 
 - **A box can keep itself up to date** (`maint-install --auto`, `maint/dotfiles-release.sh`).
