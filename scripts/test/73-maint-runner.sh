@@ -483,6 +483,18 @@ if have nvim; then
         "${_nvarms[@]}" >/dev/null 2>&1
       _nv_bad=$?
 
+      # Negative: a parser does not build. nvim-treesitter raises nothing; its task returns false.
+      _ts_bad='lua package.preload["nvim-treesitter"] = function() return { update = function() return { wait = function() return false end } end } end; package.preload["nvim-treesitter.config"] = function() return { get_installed = function() return { "vimdoc" } end } end; package.preload["mason"] = function() return {} end'
+      nvim --clean --headless \
+        --cmd "$_ts_bad" --cmd "$_lazy_stub" --cmd "$_mason_stub" \
+        "${_nvarms[@]}" >"$_MRT/nvim-parser.out" 2>&1
+      _nv_parser=$?
+      if ((_nv_parser != 0)) && grep -q 'TSUpdate: a parser did not build' "$_MRT/nvim-parser.out"; then
+        pass "maint: a parser that did not build fails the neovim step"
+      else
+        fail "maint: a parser that did not build is reported as a success (rc=$_nv_parser)"
+      fi
+
       if ((_nv_ok == 0)); then
         pass "maint: the neovim step still exits 0 when every arm runs"
       else

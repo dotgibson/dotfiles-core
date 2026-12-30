@@ -10,6 +10,9 @@
   the big window to its size. The drop-down has its own session, `dropdown`, now.
 - **tmux 3.2 starts without an `invalid option: cursor-style` error** (`tmux/tmux.conf`). The
   option arrived in tmux 3.3, and Enterprise Linux 9 ships 3.2a.
+- **The daily run says so when a Neovim syntax parser does not build** (`maint/dotfiles-maint.sh`).
+  It logged a ✓ and left new highlight rules on an old parser, which can make Neovim's `:` line
+  print an error on every key.
 
 ## [v7.25.0] - 2026-12-29
 
