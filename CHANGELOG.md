@@ -1,5 +1,16 @@
 ## [Unreleased]
 
+### Added
+
+- **Install everything inside your home folder, with no admin rights**
+  (`./bootstrap.sh --home-only`, `lib/home-lib.sh`). For SteamOS, Bazzite and machines you do
+  not administer. zsh, Neovim, tmux and about 40 command-line tools come from pinned,
+  SHA-256-checked downloads (`lib/home-tools.tsv`, x86-64 and ARM), bash hands over to zsh, and
+  nothing can ask for a password. What the system already has is left alone unless it is too
+  old. The choice is remembered, so the daily update and later runs stay in the home folder,
+  and a re-run upgrades the tools. `up` says the system updates itself there. An OS repo gets
+  the flag with this release.
+
 ### Fixed
 
 - **`maint-install --auto` no longer ends in a red `pkttyagent` error** on a box without polkit,
