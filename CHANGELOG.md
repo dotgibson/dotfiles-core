@@ -8,6 +8,9 @@
 - **The Linux drop-down terminal no longer fills the window behind it with dots**
   (`linux-desktop/i3/term`). The two shared one tmux session, so opening the drop-down shrank
   the big window to its size. The drop-down has its own session, `dropdown`, now.
+- **The daily run says so when a Neovim syntax parser does not build** (`maint/dotfiles-maint.sh`).
+  It logged a ✓ and left new highlight rules on an old parser, which can make Neovim's `:` line
+  print an error on every key.
 
 ## [v7.25.0] - 2026-12-29
 
