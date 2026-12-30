@@ -484,7 +484,10 @@ if have nvim; then
       _nv_bad=$?
 
       # Negative: a parser does not build. nvim-treesitter raises nothing; its task returns false.
-      _ts_bad='lua package.preload["nvim-treesitter"] = function() return { update = function() return { wait = function() return false end } end } end; package.preload["nvim-treesitter.config"] = function() return { get_installed = function() return { "vimdoc" } end } end; package.preload["mason"] = function() return {} end'
+      _ts_bad='lua package.preload["nvim-treesitter"] = function() return { update = function() return { wait = function() return false end } end } end; package.preload["nvim-treesitter.config"] = function() return { get_installed = function() return { "vimdoc" } end, get_install_dir = function() return vim.env._MRT_INFO end } end; package.preload["mason"] = function() return {} end'
+      mkdir -p "$_MRT/parser-info"
+      : >"$_MRT/parser-info/vimdoc.revision"
+      export _MRT_INFO="$_MRT/parser-info"
       nvim --clean --headless \
         --cmd "$_ts_bad" --cmd "$_lazy_stub" --cmd "$_mason_stub" \
         "${_nvarms[@]}" >"$_MRT/nvim-parser.out" 2>&1
@@ -494,6 +497,20 @@ if have nvim; then
       else
         fail "maint: a parser that did not build is reported as a success (rc=$_nv_parser)"
       fi
+
+      # A half-installed parser (no .revision file) makes the real update() throw, so it must be
+      # reinstalled BEFORE the update — and only it, never the healthy ones.
+      _ts_half='lua local log = function(s) local f = io.open(vim.env._MRT_INFO .. "/calls", "a"); f:write(s .. "\n"); f:close() end; local task = { wait = function() return true end }; package.preload["nvim-treesitter"] = function() return { install = function(l, o) log("install " .. table.concat(l, ",") .. " " .. tostring(o.force)); return task end, update = function(l) log("update " .. table.concat(l, ",")); return task end } end; package.preload["nvim-treesitter.config"] = function() return { get_installed = function() return { "vimdoc", "sql" } end, get_install_dir = function() return vim.env._MRT_INFO end } end; package.preload["mason"] = function() return {} end'
+      nvim --clean --headless \
+        --cmd "$_ts_half" --cmd "$_lazy_stub" --cmd "$_mason_stub" \
+        "${_nvarms[@]}" >/dev/null 2>&1
+      _nv_half=$?
+      if ((_nv_half == 0)) && [[ "$(cat "$_MRT/parser-info/calls" 2>/dev/null)" == $'install sql true\nupdate vimdoc,sql' ]]; then
+        pass "maint: a half-installed parser is reinstalled before the update"
+      else
+        fail "maint: a half-installed parser is not repaired first (rc=$_nv_half)"
+      fi
+      unset _MRT_INFO
 
       if ((_nv_ok == 0)); then
         pass "maint: the neovim step still exits 0 when every arm runs"

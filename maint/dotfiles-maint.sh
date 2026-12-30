@@ -677,6 +677,9 @@ if have nvim; then
   # box that opted out. A parser that does not BUILD raises nothing either: the task returns
   # false. It must fail the step, because the highlight rules were updated and the old parser
   # may reject them, which breaks the `:` line.
+  # A parser whose install was cut off (nvim closed mid-build) has no parser-info/<lang>.revision,
+  # and update() ERRORS on the first such file, so one of them stopped every parser updating, every
+  # day. Those are reinstalled first.
   #
   # MASON needs the require() too, and that is a FIX, not ceremony. mason.nvim is a dependency
   # of nvim-lspconfig/conform/nvim-lint, all of which load on buffer events that never fire in a
@@ -687,7 +690,7 @@ if have nvim; then
     _to "$MAINT_NVIM_TIMEOUT" nvim --headless \
     -c 'lua _G.__maint_fail = {}; _G.__maint_try = function(n, f) local ok, e = pcall(f); if not ok then table.insert(_G.__maint_fail, n .. ": " .. tostring(e)) end end' \
     -c 'lua __maint_try("Lazy sync", function() vim.cmd("Lazy! sync") end)' \
-    -c 'lua __maint_try("TSUpdate", function() local ts = require("nvim-treesitter"); local p = require("nvim-treesitter.config").get_installed("parsers"); if #p > 0 and ts.update(p):wait((tonumber(vim.env.MAINT_TS_TIMEOUT) or 300) * 1000) == false then error("a parser did not build", 0) end end)' \
+    -c 'lua __maint_try("TSUpdate", function() local ts = require("nvim-treesitter"); local p = require("nvim-treesitter.config").get_installed("parsers"); local ms = (tonumber(vim.env.MAINT_TS_TIMEOUT) or 300) * 1000; if #p == 0 then return end; local info = require("nvim-treesitter.config").get_install_dir("parser-info"); local half = vim.tbl_filter(function(l) return not vim.uv.fs_stat(vim.fs.joinpath(info, l .. ".revision")) end, p); if #half > 0 and ts.install(half, { force = true }):wait(ms) == false then error("could not repair: " .. table.concat(half, ", "), 0) end; if ts.update(p):wait(ms) == false then error("a parser did not build", 0) end end)' \
     -c 'lua __maint_try("MasonUpdate", function() require("mason"); vim.cmd("MasonUpdate") end)' \
     -c 'lua local f = _G.__maint_fail; if f == nil or #f > 0 then io.stderr:write("maint: neovim: " .. (f and table.concat(f, " | ") or "the setup -c never ran") .. "\n"); vim.cmd("cq") end' \
     "+qa!"
