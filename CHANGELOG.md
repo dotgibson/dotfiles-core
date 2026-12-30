@@ -8,6 +8,8 @@
 - **The Linux drop-down terminal no longer fills the window behind it with dots**
   (`linux-desktop/i3/term`). The two shared one tmux session, so opening the drop-down shrank
   the big window to its size. The drop-down has its own session, `dropdown`, now.
+- **tmux 3.2 starts without an `invalid option: cursor-style` error** (`tmux/tmux.conf`). The
+  option arrived in tmux 3.3, and Enterprise Linux 9 ships 3.2a.
 
 ## [v7.25.0] - 2026-12-29
 
