@@ -117,7 +117,7 @@ check-fleet-versions: ## Report whether any recorded fleet package version is be
 update-tool-checksums: ## Recompute the pinned CI tool SHA-256s in tool-versions.env after a version bump
 	@./scripts/update-tool-checksums.sh
 
-update-tool-assets: ## Recompute the SHA-256s in lib/tool-assets.tsv after a version bump
+update-tool-assets: ## Recompute the SHA-256s in lib/tool-assets.tsv and lib/home-tools.tsv after a version bump
 	@./scripts/update-tool-assets.sh
 
 check-nvim: ## Report how many dotfiles-nvim releases nvim.lock is behind (no writes, no PR)

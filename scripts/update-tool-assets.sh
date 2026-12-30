@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # scripts/update-tool-assets.sh
 # ──────────────────────────────────────────────────────────────────────────────
-# Recompute the SHA-256 of every release asset in lib/tool-assets.tsv and write it back
-# into the table. Run this AFTER bumping a version there: blib_install_tool_assets
+# Recompute the SHA-256 of every release asset in lib/tool-assets.tsv and lib/home-tools.tsv
+# and write it back into the table. Run this AFTER bumping a version there: blib_install_tool_assets
 # refuses any download whose hash does not match, so a bump is only complete once its
 # checksums are refreshed.
 #
@@ -17,8 +17,7 @@
 set -uo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-table="$here/../lib/tool-assets.tsv"
-[[ -r "$table" ]] || { echo "error: $table not found" >&2; exit 1; }
+tables=("$here/../lib/tool-assets.tsv" "$here/../lib/home-tools.tsv")
 
 CHECK=0 LATEST=0
 for a in "$@"; do case "$a" in
@@ -41,15 +40,19 @@ latest_tag() {
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-out="$tmp/table" rc=0 changed=0 seen=" "
+rc=0 seen=" "
+for table in "${tables[@]}"; do
+[[ -r "$table" ]] || { echo "error: $table not found" >&2; exit 1; }
+out="$tmp/table" changed=0
+: >"$out"
 while IFS= read -r line; do
   case "$line" in '' | '#'*) printf '%s\n' "$line" >>"$out"; continue ;; esac
-  IFS=$'\t' read -r name ver arch libc bins sha url <<<"$line"
+  IFS=$'\t' read -r name ver arch libc bins sha url min <<<"$line"
   if ((LATEST)); then
     if [[ "$seen" != *" $name "* ]]; then
       seen="$seen$name "
       repo="$(printf '%s' "$url" | sed -n 's#https://github.com/\([^/]*/[^/]*\)/.*#\1#p')"
-      up="$(latest_tag "$repo")"; up="${up#v}"
+      up="$(latest_tag "$repo")"; up="${up#v}" up="${up#jq-}"
       [[ -n "$up" && "$up" != "$ver" ]] && printf '  %-10s pinned %-10s upstream %s\n' "$name" "$ver" "$up"
     fi
     continue
@@ -72,10 +75,11 @@ while IFS= read -r line; do
     if ((CHECK)); then echo "! $name $arch: DRIFT — pinned $sha, actual $got" >&2; rc=1
     else printf '  %-10s %-8s %s -> %s\n' "$name" "$arch" "${sha:-none}" "$got"; fi
   fi
-  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$name" "$ver" "$arch" "$libc" "$bins" "$got" "$url" >>"$out"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s%s\n' "$name" "$ver" "$arch" "$libc" "$bins" "$got" "$url" "${min:+$'\t'$min}" >>"$out"
 done <"$table"
+((LATEST == 0 && CHECK == 0 && changed)) && cp "$out" "$table" && echo "review: git diff -- lib/${table##*/}"
+done
 
 ((LATEST)) && exit 0
 if ((CHECK)); then ((rc == 0)) && echo "all tool-asset pins match"; exit "$rc"; fi
-((changed)) && cp "$out" "$table" && echo "review: git diff -- lib/tool-assets.tsv"
 exit "$rc"

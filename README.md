@@ -212,6 +212,20 @@ essentials:
    .\install.ps1
    ```
 
+   **No admin rights, or a system you should not change** (SteamOS, Bazzite, a work
+   machine)? Install everything inside your home folder instead:
+
+   ```sh
+   # any Linux distro repo: Arch for SteamOS, Fedora for Bazzite, else the closest match
+   ./bootstrap.sh --home-only
+   ```
+
+   It downloads zsh, Neovim, tmux and the command-line tools into `~/.local`, each checked
+   against a pinned SHA-256, and never asks for a password. It needs `curl`. Later runs
+   remember the choice. To upgrade the tools, `git pull` and run `./bootstrap.sh` again.
+   Two limits: Neovim's extra syntax parsers need a C compiler, and `chsh` cannot use a zsh
+   that lives in your home folder, so `~/.bashrc` starts it.
+
 4. Optional
 
    ```sh

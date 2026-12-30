@@ -1,0 +1,227 @@
+# scripts/test/39-home-only.sh — the home-folder install: bootstrap.sh --home-only
+# ──────────────────────────────────────────────────────────────────────────────
+# A SOURCED FRAGMENT of scripts/test-core.sh, not a standalone script: it runs in the
+# dispatcher's shell and uses its state: PASS/SKIP/FAIL, $SANDBOX, $HERE, the SCOPE_*
+# flags, and the pass/skip/fail/hdr/have helpers from scripts/lib/common.sh.
+#
+# WHAT IT PINS. The promise is "nothing outside $HOME, and no password prompt, ever", so a
+# fake sudo, doas and chsh stand first on PATH and log every call: the log must stay empty.
+# Around it, the behaviour a second run depends on: it is remembered, it upgrades what it
+# installed, and it leaves everybody else's copies alone. Offline: file:// fixture tables.
+
+# The single-quoted bodies are fixture text, expanded by the child.
+# shellcheck disable=SC2016
+
+hdr "home-tools table shape (lib/home-tools.tsv)"
+_ho_bad="$(awk -F'\t' '
+  FNR == 1 { file++ }
+  /^#/ || NF == 0 { next }
+  file == 1 && NF != 7 && NF != 8           { print FNR": expected 7 or 8 tab-separated fields, got "NF; next }
+  file == 1 && $3 !~ /^(x86_64|aarch64)$/   { print FNR": arch "$3 }
+  file == 1 && $4 !~ /^(any|gnu)$/          { print FNR": libc "$4 }
+  file == 1 && $6 !~ /^[0-9a-f]{64}$/       { print FNR": sha256 is not 64 hex" }
+  file == 1 && $7 !~ /^https:\/\/github\.com\// { print FNR": url is not a github.com release asset" }
+  file == 1 && NF == 8 && $8 !~ /^[0-9]+(\.[0-9]+)+$/ { print FNR": min "$8 }
+  { key = $1 "|" $3; if (key in seen) print FNR": second row for "$1" "$3; seen[key] = 1 }
+' "$HERE/lib/home-tools.tsv" "$HERE/lib/tool-assets.tsv")"
+if [[ -z "$_ho_bad" ]]; then
+  pass "every row is well formed, and no tool is pinned in both tables"
+else
+  fail "lib/home-tools.tsv rows are malformed: $_ho_bad"
+fi
+
+hdr "bootstrap.sh --home-only (fixture OS repo, file:// tools)"
+if [[ "$(uname -s)" != Linux ]]; then
+  _ho_out="$(HOME="$SANDBOX" DOTFILES="$SANDBOX" BOOTSTRAP_OS=fixture bash -c '
+    . "$1/lib/bootstrap-lib.sh"; blib_main --home-only' _ "$HERE" 2>&1)" && _ho_rc=0 || _ho_rc=$?
+  if [[ $_ho_rc -eq 2 && "$_ho_out" == *"Linux builds"* ]]; then
+    pass "--home-only is refused off Linux: its pinned tools are Linux builds"
+  else
+    fail "--home-only off Linux (rc=$_ho_rc): $_ho_out"
+  fi
+elif ! have git || ! have curl || ! have tar || ! have zsh; then
+  skip "bootstrap.sh --home-only: needs git, curl, tar and zsh"
+else
+  HO="$SANDBOX/homeonly"
+  mkdir -p "$HO/repo/core" "$HO/repo/os" "$HO/sys" "$HO/pkg"
+  # Copied, as in 37-bootstrap-driver.sh: blib_link_core chmods what it links.
+  for _ho_d in zsh nvim tmux vim git starship lazygit mise jujutsu atuin tealdeer sesh ssh bin lib; do
+    [[ -e "$HERE/$_ho_d" ]] && cp -R "$HERE/$_ho_d" "$HO/repo/core/$_ho_d"
+  done
+  printf '# fixture OS layer\n' >"$HO/repo/os/fixture.zsh"
+  printf 'PKG_UPGRADE=sudo fixture-upgrade\n' >"$HO/repo/os/fixture.capabilities"
+  cat >"$HO/repo/bootstrap.sh" <<'FIX'
+#!/usr/bin/env bash
+set -euo pipefail
+DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
+source "$DOTFILES/core/lib/ux.sh"
+source "$DOTFILES/core/lib/bootstrap-lib.sh"
+BOOTSTRAP_NAME=Fixture
+[[ "${FIX_ROLE:-0}" != 0 ]] && BOOTSTRAP_ROLE=defense || BOOTSTRAP_OS=fixture
+bootstrap_provision() { echo PROVISIONED; sudo true; }
+bootstrap_desktop() { echo DESKTOP; }
+# A repo that picks its declaration in a hook, and one that forgets to ask about links-only.
+bootstrap_wire_post_loader() {
+  blib_link "$DOTFILES/os/fixture.capabilities" "$CONFIG/zsh/os.capabilities"
+  _blib_priv tee /etc/fixture </dev/null || true
+}
+blib_main "$@"
+FIX
+  for _ho_d in sudo doas chsh; do
+    printf '#!/bin/sh\necho "%s $*" >>"%s/priv.log"\n' "$_ho_d" "$HO" >"$HO/sys/$_ho_d"
+    chmod +x "$HO/sys/$_ho_d"
+  done
+  _ho_arch="$(uname -m)"
+  [[ "$_ho_arch" == arm64 ]] && _ho_arch=aarch64
+
+  # _ho_asset <tool> <version> <body> — build an asset; prints "<sha>\t<url>".
+  _ho_asset() {
+    local d="$HO/pkg/$1-$2"
+    mkdir -p "$d/bin"
+    printf '#!/bin/sh\n%s\n' "$3" >"$d/bin/$1"
+    tar -czf "$d.tar.gz" -C "$HO/pkg" "$1-$2"
+    printf '%s\tfile://%s.tar.gz' "$( (sha256sum "$d.tar.gz" 2>/dev/null || shasum -a 256 "$d.tar.gz") | cut -d' ' -f1)" "$d"
+  }
+  # _ho_table <version> — the fixture table with every tool at <version>.
+  _ho_table() {
+    local n
+    printf '# none\n' >"$HO/empty.tsv"
+    {
+      for n in hoflat hosys; do
+        printf '%s\t%s\t%s\tany\t%s\t%s\n' "$n" "$1" "$_ho_arch" "$n" "$(_ho_asset "$n" "$1" "echo $n $1")"
+      done
+      printf 'hotree\t%s\t%s\tany\t@bin/hotree\t%s\n' "$1" "$_ho_arch" "$(_ho_asset hotree "$1" "echo hotree $1")"
+      printf 'hoold\t%s\t%s\tany\thoold\t%s\t1.5.0\n' "$1" "$_ho_arch" "$(_ho_asset hoold "$1" "echo hoold $1")"
+      printf 'hodead\t%s\t%s\tany\thodead\t%s\n' "$1" "$_ho_arch" \
+        "$(_ho_asset hodead "$1" 'echo "libc.so.6: version GLIBC_9.9 not found" >&2; exit 1')"
+    } >"$HO/tools.tsv"
+  }
+  # The system's own copies: hosys is fine as it is, hoold is older than the row's minimum.
+  printf '#!/bin/sh\necho hosys 0.1.0\n' >"$HO/sys/hosys"
+  printf '#!/bin/sh\necho hoold 1.4.9\n' >"$HO/sys/hoold"
+  chmod +x "$HO/sys/hosys" "$HO/sys/hoold"
+
+  _ho_fresh() { # <home> — tpm present, so no case clones anything
+    rm -rf "${HO:?}/$1" && mkdir -p "$HO/$1/.config/tmux/plugins/tpm"
+    printf '# mine\n' >"$HO/$1/.bashrc"
+  }
+  _ho_run() { # <home> <args…> — sets HO_OUT / HO_RC
+    local home="$HO/$1"; shift
+    HO_OUT="$(cd "$HO/repo" && env -u XDG_CONFIG_HOME -u XDG_STATE_HOME -u XDG_DATA_HOME -u BLIB_SU \
+      -u GOBIN -u GOPATH -u CARGO_HOME -u MISE_DATA_DIR HOME="$home" PATH="$HO/sys:$PATH" \
+      BLIB_HOME_TOOLS="$HO/tools.tsv" BLIB_TOOL_ASSETS="$HO/empty.tsv" FIX_ROLE="${FIX_ROLE:-0}" \
+      bash ./bootstrap.sh "$@" 2>&1 </dev/null)" && HO_RC=0 || HO_RC=$?
+  }
+  _ho_ver() { "$HO/h/.local/bin/$1" 2>/dev/null || echo none; }
+
+  _ho_table 1.6.0
+  _ho_fresh h
+  _ho_run h --home-only --dry-run
+  if [[ $HO_RC -eq 0 && "$HO_OUT" == *"would install hoflat 1.6.0"* && ! -e "$HO/h/.local" && "$(<"$HO/h/.bashrc")" == "# mine" ]]; then
+    pass "--dry-run names the tools it would install and writes nothing"
+  else
+    fail "--home-only --dry-run (rc=$HO_RC, .local: $(ls -A "$HO/h/.local" 2>&1)): $HO_OUT"
+  fi
+
+  _ho_run h --home-only
+  if [[ $HO_RC -eq 0 && "$HO_OUT" != *PROVISIONED* && ! -e "$HO/priv.log" && "$HO_OUT" == *"it needs admin rights: tee /etc/fixture"* ]]; then
+    pass "no provisioning, no sudo, doas or chsh, and a hook's own root step is refused out loud"
+  else
+    fail "--home-only reached for root (rc=$HO_RC, log: $(cat "$HO/priv.log" 2>/dev/null)): $HO_OUT"
+  fi
+  if [[ "$(_ho_ver hoflat)" == "hoflat 1.6.0" && "$(_ho_ver hotree)" == "hotree 1.6.0" && -d "$HO/h/.local/opt/hotree-1.6.0" ]]; then
+    pass "a plain tool lands in ~/.local/bin and a folder tool in ~/.local/opt with a link"
+  else
+    fail "tools not installed: hoflat='$(_ho_ver hoflat)' hotree='$(_ho_ver hotree)': $HO_OUT"
+  fi
+  if [[ ! -e "$HO/h/.local/bin/hosys" && "$(_ho_ver hoold)" == "hoold 1.6.0" ]]; then
+    pass "the system's copy is used where it is new enough, and passed over where it is too old"
+  else
+    fail "system copies: hosys='$(_ho_ver hosys)' hoold='$(_ho_ver hoold)'"
+  fi
+  if [[ ! -e "$HO/h/.local/bin/hodead" && "$HO_OUT" == *"hodead 1.6.0 does not start on this system"* ]]; then
+    pass "a build that needs a newer libc is reported and never put on PATH"
+  else
+    fail "hodead was installed or not reported: $HO_OUT"
+  fi
+  if grep -qx 'PROVISIONER=home' "$HO/h/.config/zsh/os.capabilities" && ! grep -q '^PKG_' "$HO/h/.config/zsh/os.capabilities"; then
+    pass "the OS repo's sudo verbs are replaced, even when a hook links them again"
+  else
+    fail "os.capabilities on a home-folder install: $(cat "$HO/h/.config/zsh/os.capabilities")"
+  fi
+
+  # ── remembered, and upgrading only its own ──────────────────────────────────
+  _ho_rc1="$(<"$HO/h/.bashrc")"
+  _ho_table 1.7.0
+  mkdir -p "$HO/h/.local/opt/hotree-0.1-mine"
+  _ho_run h --links-only
+  if [[ "$(_ho_ver hoflat)" == "hoflat 1.6.0" && "$HO_OUT" == *"home-folder install"* ]] &&
+    grep -qx 'PROVISIONER=home' "$HO/h/.config/zsh/os.capabilities"; then
+    pass "a later --links-only (the daily update) stays home-only and downloads nothing"
+  else
+    fail "--links-only after --home-only (rc=$HO_RC): $HO_OUT"
+  fi
+  _ho_run h
+  if [[ $HO_RC -eq 0 && "$HO_OUT" != *PROVISIONED* && ! -e "$HO/priv.log" && "$(_ho_ver hoflat)" == "hoflat 1.7.0" && "$(_ho_ver hotree)" == "hotree 1.7.0" ]]; then
+    pass "a plain re-run stays home-only and moves its own tools to the new pin"
+  else
+    fail "plain re-run (rc=$HO_RC, hoflat='$(_ho_ver hoflat)' hotree='$(_ho_ver hotree)'): $HO_OUT"
+  fi
+  if [[ ! -e "$HO/h/.local/opt/hotree-1.6.0" && -d "$HO/h/.local/opt/hotree-0.1-mine" ]]; then
+    pass "the folder it replaced is removed, and one it did not make is kept"
+  else
+    fail "the ~/.local/opt folder after the upgrade: $(ls "$HO/h/.local/opt")"
+  fi
+  if [[ "$(<"$HO/h/.bashrc")" == "$_ho_rc1" && "$_ho_rc1" == "# mine"* ]]; then
+    pass "the user's ~/.bashrc keeps its own lines and gets the zsh block once"
+  else
+    fail "the ~/.bashrc after three runs: $(<"$HO/h/.bashrc")"
+  fi
+
+  # ── the hand-over to zsh ────────────────────────────────────────────────────
+  # The block is pointed at a stand-in, so what is tested is who gets exec'd and when.
+  _ho_zsh="$(sed -n 's/.* -x "\([^"]*\)".*/\1/p' "$HO/h/.bashrc")"
+  mkdir -p "$HO/hand"
+  printf '#!/bin/sh\necho "STARTED $*"\n' >"$HO/hand/zsh"
+  chmod +x "$HO/hand/zsh"
+  sed "s|$_ho_zsh|$HO/hand/zsh|g" "$HO/h/.bashrc" >"$HO/hand/rc"
+  # A parent that is not called zsh, whatever runs the suite.
+  _ho_bash() { env "$@" bash -c 'bash --rcfile "$1" -ic "echo IN-BASH"; :' _ "$HO/hand/rc" 2>/dev/null </dev/null; }
+  _ho_a="$(_ho_bash X=1)"
+  _ho_b="$(_ho_bash DOTFILES_NO_ZSH=1)"
+  _ho_c="$(zsh -fc 'bash --rcfile "$1" -ic "echo IN-BASH"; :' _ "$HO/hand/rc" 2>/dev/null </dev/null)"
+  if [[ -n "$_ho_zsh" && "$_ho_a" == "STARTED " && "$_ho_b" == IN-BASH && "$_ho_c" == IN-BASH ]]; then
+    pass "an interactive bash starts zsh; DOTFILES_NO_ZSH=1 and a bash typed inside zsh stay bash"
+  else
+    fail "hand-over: plain='$_ho_a' opt-out='$_ho_b' inside zsh='$_ho_c' (zsh: $_ho_zsh)"
+  fi
+
+  # ── refusals ────────────────────────────────────────────────────────────────
+  _ho_fresh h2
+  FIX_ROLE=1 _ho_run h2 --home-only
+  _ho_r1=$HO_RC
+  _ho_run h2 --home-only --desktop
+  if [[ $_ho_r1 -eq 2 && $HO_RC -eq 2 && "$HO_OUT" != *DESKTOP* && ! -e "$HO/h2/.local" && ! -e "$HO/priv.log" ]]; then
+    pass "a role repo and --desktop are both refused, exit 2, before anything is written"
+  else
+    fail "refusals: role rc=$_ho_r1, --desktop rc=$HO_RC: $HO_OUT"
+  fi
+fi
+
+hdr "up on a home-folder install (zsh/60-update.zsh)"
+if ! have zsh; then
+  skip "up on a home-folder install: needs zsh"
+else
+  _ho_up="$SANDBOX/homeup"
+  mkdir -p "$_ho_up/bin"
+  printf '#!/bin/sh\necho "RAN $0 $*"\n' | tee "$_ho_up/bin/pacman" "$_ho_up/bin/sudo" >/dev/null
+  chmod +x "$_ho_up/bin/pacman" "$_ho_up/bin/sudo"
+  _ho_out="$(HOME="$_ho_up" CORE_CAPABILITIES_FILE="$HERE/lib/home.capabilities" XDG_CACHE_HOME="$_ho_up/c" PATH="$_ho_up/bin:$PATH" \
+    zsh -fic 'for m in 02-capabilities 05-ui 60-update; do . "$1/zsh/$m.zsh"; done; up -y' _ "$HERE" 2>&1)" && _ho_rc=0 || _ho_rc=$?
+  if [[ $_ho_rc -eq 0 && "$_ho_out" == *"home-folder install"* && "$_ho_out" != *RAN* ]]; then
+    pass "up says the system updates itself, and runs neither pacman nor sudo"
+  else
+    fail "up on a home-folder install (rc=$_ho_rc): $_ho_out"
+  fi
+fi

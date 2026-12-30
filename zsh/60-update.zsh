@@ -28,7 +28,8 @@
 # on a key the mutable repos do not declare, so those see nothing:
 #   PROVISIONER        atomic | transactional | declarative — `up` prints the "reboot to
 #                      apply" line under the first two; a box with no manager on PATH but a
-#                      PROVISIONER is a declared box, not an unsupported one (NixOS)
+#                      PROVISIONER is a declared box, not an unsupported one (NixOS).
+#                      `home` is Core's own (lib/home.capabilities): `up` runs nothing
 #   PKG_APPLY          the verb that makes a staged change live; PRINTED, never run
 #   PKG_APPLY_PENDING  the STAGED question (+ _EXIT); asked by the refresh, cached, and
 #                      rendered by the nudge as "update staged — reboot to apply"
@@ -661,6 +662,13 @@ up() {
   local -a y=()
   local mgr
   mgr="$(_pkgup_mgr)"
+  # A home-folder install (bootstrap.sh --home-only) owns no system packages. Asked first: a
+  # Steam Deck has pacman on PATH, and that is not ours to run.
+  if [[ "$(_pkgup_verb PROVISIONER)" == home ]]; then
+    print -r -- "this is a home-folder install, so the system updates itself (or its admin does)"
+    _core_hint "to update the tools here: git pull in your dotfiles, then ./bootstrap.sh"
+    return 0
+  fi
   if [[ "$mgr" == none ]]; then
     _core_errbox "up: no supported package manager found" \
       "why: none of brew/pacman/dnf/zypper/apt/apk/emerge is on PATH" \
