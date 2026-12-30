@@ -7,7 +7,8 @@
 # WHAT IT PINS. The promise is "nothing outside $HOME, and no password prompt, ever", so a
 # fake sudo, doas and chsh stand first on PATH and log every call: the log must stay empty.
 # Around it, the behaviour a second run depends on: it is remembered, it upgrades what it
-# installed, and it leaves everybody else's copies alone. Offline: file:// fixture tables.
+# installed, and it leaves everybody else's copies alone. And --home-remove puts the home folder
+# back as it was. Offline: file:// fixture tables.
 
 # The single-quoted bodies are fixture text, expanded by the child.
 # shellcheck disable=SC2016
@@ -195,6 +196,65 @@ FIX
     pass "an interactive bash starts zsh; DOTFILES_NO_ZSH=1 and a bash typed inside zsh stay bash"
   else
     fail "hand-over: plain='$_ho_a' opt-out='$_ho_b' inside zsh='$_ho_c' (zsh: $_ho_zsh)"
+  fi
+
+  # ── undo ────────────────────────────────────────────────────────────────────
+  # The whole home is compared, path by path and byte by byte, with what it was before.
+  _ho_snap() { (cd "$HO/$1" && find . -path ./.config/tmux/plugins -prune -o \( -type f -o -type l \) -print | LC_ALL=C sort |
+    while IFS= read -r f; do printf '%s %s\n' "$f" "$(readlink "$f" || cksum <"$f")"; done); }
+  _ho_fresh h3
+  mkdir -p "$HO/h3/.local/bin" "$HO/h3/.local/opt/hotree-0.1-mine" "$HO/h3/.config/git" "$HO/h3/.ssh" "$HO/h3/.config/systemd/user"
+  printf 'my zshrc\n' >"$HO/h3/.zshrc"
+  printf 'my gitconfig\n' >"$HO/h3/.gitconfig"
+  printf 'my key\n' >"$HO/h3/.ssh/id_test"
+  printf 'my tool\n' | tee "$HO/h3/.local/bin/mytool" >"$HO/h3/.local/opt/hotree-0.1-mine/file"
+  printf 'me\n' >"$HO/h3/.config/git/local.gitconfig"
+  ln -s /elsewhere/vimrc "$HO/h3/.exrc"
+  _ho_before="$(_ho_snap h3)"
+
+  _ho_run h3 --home-remove
+  if [[ $HO_RC -eq 2 && "$(_ho_snap h3)" == "$_ho_before" ]]; then
+    pass "--home-remove is refused, exit 2, where there is no home-folder install"
+  else
+    fail "--home-remove without an install (rc=$HO_RC): $HO_OUT"
+  fi
+  _ho_run h3 --home-only
+  printf 'ExecStart=%s/core/maint/dotfiles-maint.sh\n' "$HO/repo" >"$HO/h3/.config/systemd/user/dotfiles-maint.service"
+  : >"$HO/h3/.config/systemd/user/dotfiles-maint.timer"
+  : >"$HO/h3/.config/zsh/loader.zsh.zwc"
+  _ho_mid="$(_ho_snap h3)"
+  _ho_run h3 --home-remove --dry-run
+  if [[ $HO_RC -eq 0 && "$_ho_mid" != "$_ho_before" && "$(_ho_snap h3)" == "$_ho_mid" &&
+    "$HO_OUT" == *"would remove: $HO/h3/.local/bin/hoflat"* && "$HO_OUT" == *"would put back: $HO/h3/.gitconfig"* ]]; then
+    pass "--home-remove --dry-run lists what goes and what comes back, and changes nothing"
+  else
+    fail "--home-remove --dry-run (rc=$HO_RC): $HO_OUT"
+  fi
+  _ho_run h3 --home-remove
+  _ho_after="$(_ho_snap h3)"
+  if [[ $HO_RC -eq 0 && "$_ho_after" == "$_ho_before" && ! -e "$HO/priv.log" ]]; then
+    pass "--home-remove leaves the home folder exactly as it was before the install"
+  else
+    fail "--home-remove (rc=$HO_RC) left a difference:
+$(diff <(printf '%s\n' "$_ho_before") <(printf '%s\n' "$_ho_after"))
+$HO_OUT"
+  fi
+
+  # A file the user has changed since is theirs, and a run that failed can be run again.
+  _ho_fresh h4
+  _ho_run h4 --home-only
+  printf '# mine too\n' >>"$HO/h4/.config/mise/config.toml"
+  sed '/^# <<< dotfiles home-only/d' "$HO/h4/.bashrc" >"$HO/h4/rc" && mv "$HO/h4/rc" "$HO/h4/.bashrc"
+  _ho_run h4 --home-remove
+  _ho_r1=$HO_RC
+  _ho_m1="$(ls "$HO/h4/.local/state/dotfiles-core/home-only" 2>&1)"
+  printf '# mine\n' >"$HO/h4/.bashrc"
+  _ho_run h4 --home-remove
+  if [[ $_ho_r1 -eq 1 && "$_ho_m1" == *home-only && $HO_RC -eq 0 && ! -e "$HO/h4/.local/state/dotfiles-core" ]] &&
+    grep -q 'mine too' "$HO/h4/.config/mise/config.toml"; then
+    pass "a changed file is kept, and a run that could not finish says so and can be repeated"
+  else
+    fail "unfinished --home-remove: first rc=$_ho_r1 (marker: $_ho_m1), second rc=$HO_RC: $HO_OUT"
   fi
 
   # ── refusals ────────────────────────────────────────────────────────────────

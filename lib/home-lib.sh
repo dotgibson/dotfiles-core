@@ -10,7 +10,7 @@
 #   ~/.local/state/dotfiles-core/   home-only (the marker) and home-tools/ (what we installed)
 #   ~/.bashrc                       one marked block that starts zsh
 #
-# To undo it: delete that block, the marker, and those folders.
+# `./bootstrap.sh --home-remove` undoes it (blib_home_remove, below).
 #
 # SOURCED by blib_main (lib/bootstrap-lib.sh) on that flag, or on the marker a run with it
 # left behind. Never executed.
@@ -172,6 +172,18 @@ blib_install_home_tools() {
 
 _BLIB_HOME_RC_BEGIN='# >>> dotfiles home-only: start zsh >>>'
 _BLIB_HOME_RC_END='# <<< dotfiles home-only: start zsh <<<'
+_BLIB_HOME_PROFILE='[[ -f ~/.bashrc ]] && . ~/.bashrc'
+
+# _blib_home_rc_strip <rc> — take our block out of <rc>; false when it is not there whole.
+# Written through, not moved over, so a ~/.bashrc that is a link stays one.
+_blib_home_rc_strip() {
+  local rc="$1" text
+  [[ -r "$rc" ]] && grep -qxF "$_BLIB_HOME_RC_BEGIN" "$rc" && grep -qxF "$_BLIB_HOME_RC_END" "$rc" || return 1
+  text="$(awk -v b="$_BLIB_HOME_RC_BEGIN" -v e="$_BLIB_HOME_RC_END" \
+    '$0 == b { skip = 1 } !skip { print } $0 == e { skip = 0 }' "$rc")" || return 1
+  printf '%s' "${text:+$text
+}" >"$rc"
+}
 
 # blib_home_start_zsh — open zsh from bash. The login shell lives in /etc/passwd, and chsh
 # only accepts a shell listed in /etc/shells, so a zsh in $HOME can never be one. An
@@ -209,17 +221,183 @@ $_BLIB_HOME_RC_END"
     blib_say "(dry run) would add a block to ~/.bashrc that starts zsh"
     return 0
   fi
-  if [[ -r "$rc" ]] && grep -qxF "$_BLIB_HOME_RC_BEGIN" "$rc" && grep -qxF "$_BLIB_HOME_RC_END" "$rc"; then
-    # Written through, not moved over, so a ~/.bashrc that is a link stays one.
-    old="$(awk -v b="$_BLIB_HOME_RC_BEGIN" -v e="$_BLIB_HOME_RC_END" \
-      '$0 == b { skip = 1 } !skip { print } $0 == e { skip = 0 }' "$rc")"
-    printf '%s\n' "$old" >"$rc"
-  fi
+  _blib_home_rc_strip "$rc" || true
   printf '\n%s\n' "$block" >>"$rc"
   blib_ok "bash starts zsh from now on (undo: delete the marked block at the end of ~/.bashrc)"
   if [[ ! -e "$HOME/.bash_profile" && ! -e "$HOME/.bash_login" && ! -e "$HOME/.profile" ]]; then
-    printf '%s\n' '[[ -f ~/.bashrc ]] && . ~/.bashrc' >"$HOME/.bash_profile"
+    printf '%s\n' "$_BLIB_HOME_PROFILE" >"$HOME/.bash_profile"
     blib_ok "created ~/.bash_profile, so a login bash reads ~/.bashrc"
   fi
   return 0
+}
+
+# ── undo: bootstrap.sh --home-remove ──────────────────────────────────────────
+# Removes only what an install can be shown to have made: links into this checkout, tools with
+# a record of ours, files still identical to what was copied in. Everything else is named and
+# kept. Files the install moved aside come back.
+
+# _blib_home_rm <path> — remove one file or folder, or say what the real run would remove.
+_blib_home_rm() {
+  if _blib_dry; then
+    blib_say "would remove: $1"
+  elif rm -rf -- "$1"; then
+    blib_say "removed: $1"
+  else
+    blib_note_fail "could not remove $1"
+    return 1
+  fi
+}
+
+# _blib_home_restore <path> — put the newest backup of <path> back. The backup's name ends in
+# a sortable stamp (_blib_backup_suffix), so the last match is the newest.
+_blib_home_restore() {
+  local b newest=""
+  for b in "$1".pre-dotfiles.*; do
+    [[ ! -e "$b" && ! -L "$b" ]] || newest="$b"
+  done
+  [[ -n "$newest" ]] || return 0
+  if _blib_dry; then
+    blib_say "would put back: $1 (from ${newest##*/})"
+  elif [[ -e "$1" || -L "$1" ]]; then
+    blib_warn "$1 is still there, so your older copy stays at $newest"
+  elif mv -- "$newest" "$1"; then
+    blib_ok "put back: $1"
+  else
+    blib_note_fail "could not put $1 back; your copy is at $newest"
+  fi
+}
+
+# _blib_home_remove_schedule — the daily maintenance job, when it runs from this checkout.
+_blib_home_remove_schedule() {
+  local dir="$CONFIG/systemd/user" root="$1"
+  grep -qF -e "$DOTFILES/" -e "$root/" "$dir/dotfiles-maint.service" 2>/dev/null || return 0
+  if ! _blib_dry && command -v systemctl >/dev/null 2>&1; then
+    systemctl --user disable --now dotfiles-maint.timer >/dev/null 2>&1 || true
+  fi
+  _blib_home_rm "$dir/dotfiles-maint.service" || true
+  [[ ! -e "$dir/dotfiles-maint.timer" ]] || _blib_home_rm "$dir/dotfiles-maint.timer" || true
+  if ! _blib_dry && command -v systemctl >/dev/null 2>&1; then
+    systemctl --user daemon-reload >/dev/null 2>&1 || true
+  fi
+}
+
+# _blib_home_remove_links — every link into this checkout, in the places a bootstrap links to.
+_blib_home_remove_links() {
+  local root="$1" link target
+  while IFS= read -r -d '' link; do
+    target="$(readlink "$link")"
+    [[ "$target" == "$DOTFILES"/* || "$target" == "$root"/* ]] || continue
+    _blib_home_rm "$link" || continue
+    # The loader compiles each zsh file to a .zwc beside its link.
+    [[ ! -f "$link.zwc" ]] || _blib_home_rm "$link.zwc" || true
+    _blib_home_restore "$link"
+  done < <(
+    find "$HOME" -maxdepth 1 -name '.*' -type l -print0 2>/dev/null
+    find "$CONFIG/" "$HOME/.ssh/" "$HOME/.local/bin/" -maxdepth 3 -path "$DOTFILES" -prune -o -type l -print0 2>/dev/null
+  )
+}
+
+# _blib_home_remove_copies — the files an install writes or copies in instead of linking.
+_blib_home_remove_copies() {
+  local rc="$HOME/.zshrc" zrc="${ZDOTDIR:-$CONFIG/zsh}/.zshrc" src dst
+  if [[ -L "$zrc" && "$(readlink "$zrc")" == "$rc" ]]; then
+    _blib_home_rm "$zrc" && _blib_home_restore "$zrc"
+  fi
+  if [[ -f "$rc" ]] && grep -q 'dotfiles-managed v4' "$rc"; then
+    _blib_home_rm "$rc" && _blib_home_restore "$rc"
+  fi
+  while IFS='|' read -r src dst; do
+    [[ -f "$dst" && ! -L "$dst" ]] || continue
+    # In bash itself: a bare Arch has no cmp.
+    if [[ -r "$DOTFILES/core/$src" && "$(<"$DOTFILES/core/$src")" == "$(<"$dst")" ]]; then
+      _blib_home_rm "$dst" || true
+    else
+      blib_say "kept, it differs from the copy we ship: $dst"
+    fi
+  done <<EOF
+git/local.gitconfig.example|$CONFIG/git/local.gitconfig
+mise/config.toml|$CONFIG/mise/config.toml
+sesh/sesh.toml.example|$CONFIG/sesh/sesh.toml
+EOF
+}
+
+# _blib_home_remove_tools — the tools with a record, by the binaries their table row names.
+_blib_home_remove_tools() {
+  local rec name ver bins b opt bin="$HOME/.local/bin" ok
+  for rec in "$_BLIB_HOME_RECORDS"/*; do
+    [[ -f "$rec" ]] || continue
+    name="${rec##*/}" ver="" ok=1
+    IFS= read -r ver <"$rec" || true
+    bins="$(awk -F'\t' -v n="$name" '$1 == n { print $5; exit }' \
+      "${BLIB_HOME_TOOLS:-$_BLIB_HOME_TOOLS_DEFAULT}" "${BLIB_TOOL_ASSETS:-$_BLIB_TOOL_ASSETS_DEFAULT}")"
+    [[ -n "$bins" ]] || bins="$name" # a tool a later release stopped shipping
+    opt="$HOME/.local/opt/$name-$ver"
+    for b in $(tr , ' ' <<<"${bins#@}"); do
+      b="$bin/${b##*/}"
+      if [[ -L "$b" ]]; then
+        [[ "$(readlink "$b")" == "$opt"/* ]] || continue
+      else
+        [[ -f "$b" ]] || continue
+      fi
+      _blib_home_rm "$b" || ok=0
+    done
+    if [[ "$ver" =~ ^[0-9][0-9A-Za-z.]*$ && -d "$opt" ]]; then _blib_home_rm "$opt" || ok=0; fi
+    if ((ok)) && ! _blib_dry; then rm -f -- "$rec"; fi
+  done
+}
+
+# blib_home_remove — the whole of --home-remove. The marker goes last and only after a clean
+# run, so one that failed halfway can simply be run again.
+blib_home_remove() {
+  local root rc="$HOME/.bashrc" profile="$HOME/.bash_profile" state="${_BLIB_HOME_MARKER%/*}" d kept="" other
+  root="$(cd "$DOTFILES" && pwd -P)"
+  blib_say "removing the home-folder install"
+  _blib_home_remove_schedule "$root"
+  _blib_home_remove_links "$root"
+  _blib_home_remove_copies
+  _blib_home_remove_tools
+
+  if _blib_dry; then
+    if grep -qxF "$_BLIB_HOME_RC_BEGIN" "$rc" 2>/dev/null; then blib_say "would take the block that starts zsh out of $rc"; fi
+  elif _blib_home_rc_strip "$rc"; then
+    blib_say "took the block that starts zsh out of $rc"
+    [[ -s "$rc" || -L "$rc" ]] || rm -f -- "$rc"
+  elif grep -qxF "$_BLIB_HOME_RC_BEGIN" "$rc" 2>/dev/null; then
+    blib_note_fail "the block that starts zsh in $rc has lost its end line; delete it by hand"
+  fi
+  if [[ -f "$profile" && ! -L "$profile" && "$(<"$profile")" == "$_BLIB_HOME_PROFILE" ]]; then
+    _blib_home_rm "$profile" || true
+  fi
+
+  if ! _blib_dry; then
+    # Only folders left empty go: rmdir refuses any other.
+    for d in "$CONFIG"/{zsh,tmux,git,mise,sesh,jj,atuin,lazygit,tealdeer,systemd/user,systemd} \
+      "$HOME/.ssh/sockets" "$HOME/.ssh/config.d" "$HOME/.ssh" "$HOME/.local/opt" "$HOME/.local/bin"; do
+      rmdir -- "$d" 2>/dev/null || true
+    done
+  fi
+
+  other="$(readlink "$CONFIG/zsh/loader.zsh" 2>/dev/null || true)"
+  [[ "$other" != "$DOTFILES"/* && "$other" != "$root"/* ]] || other="" # ours, on a dry run
+  if [[ -n "$other" ]]; then
+    blib_warn "these settings are still linked from another checkout: ${other%/core/zsh/loader.zsh}"
+  fi
+  for d in "$CONFIG/tmux/plugins" "$HOME"/.local/share/{nvim,zsh,atuin,mise} "$HOME"/.local/state/{nvim,zsh}; do
+    [[ ! -e "$d" ]] || kept="$kept
+    $d"
+  done
+  [[ -z "$kept" ]] || blib_say "kept, because they can hold your own history and data (delete them if you want):$kept"
+
+  if _blib_dry; then
+    blib_say "would remove: $state"
+    blib_ok "dry run complete — nothing was changed; re-run without --dry-run to apply"
+    return 0
+  fi
+  if ! blib_failures_report; then
+    blib_warn "not finished: fix the above and run --home-remove again"
+    return 1
+  fi
+  rm -rf -- "$state"
+  [[ -n "$other" ]] || rm -rf -- "${state%/*}/dotfiles-maint"
+  blib_ok "removed. Open a new terminal. This folder is no longer used, so you can delete it: $DOTFILES"
 }

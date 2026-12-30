@@ -1989,7 +1989,7 @@ HOOK
 #                          the run's state and the driver should print no closing line.
 #
 # THE DRIVER'S OWN FLAGS (one definition, one --help): --links-only, --dry-run/-n,
-# --strict, --only=G,G / --only G,G, --skip=…, --force-core, --home-only (an OS repo only;
+# --strict, --only=G,G / --only G,G, --skip=…, --force-core, --home-only / --home-remove (an OS repo only;
 # lib/home-lib.sh), -h/--help, and --desktop where
 # the repo declares bootstrap_desktop. --dry-run previews the wiring,
 # runs the probe (report-only), and skips provisioning. --strict turns a non-empty failure
@@ -2085,6 +2085,8 @@ Shared flags (core/lib/bootstrap-lib.sh :: blib_main):
   --home-only         install everything inside your home folder and never use admin rights:
                       for SteamOS, Bazzite and machines you do not administer. Remembered
                       for later runs
+  --home-remove       undo a --home-only install and put back the files it moved aside
+                      (add --dry-run to see the list first)
   --force-core        relink Core from this checkout even when another checkout on
                       this box has a NEWER Core linked (default: keep the newer one)
   -h, --help          this text
@@ -2102,7 +2104,7 @@ _blib_main_desktop() {
 
 blib_main() {
   local _bm_a _bm_links=0 _bm_dry=0 _bm_only="" _bm_skip="" _bm_degraded=0 _bm_rc=0
-  local _bm_force_core=0 _bm_core=1 _bm_desktop=0 _bm_home=0 _bm_tools=0
+  local _bm_force_core=0 _bm_core=1 _bm_desktop=0 _bm_home=0 _bm_tools=0 _bm_remove=0
   local _bm_strict="${BOOTSTRAP_STRICT_DEFAULT:-0}" _bm_name="${BOOTSTRAP_NAME:-dotfiles}"
   : "${DOTFILES:?blib_main: DOTFILES (the repo root) must be set before the call}"
   : "${CONFIG:=${XDG_CONFIG_HOME:-$HOME/.config}}"
@@ -2124,6 +2126,7 @@ blib_main() {
       fi
       _bm_home=1
       ;;
+    --home-remove) _bm_remove=1 ;;
     --only=*) _bm_only="${_bm_a#*=}" ;;
     --skip=*) _bm_skip="${_bm_a#*=}" ;;
     --only | --skip)
@@ -2172,6 +2175,22 @@ blib_main() {
   # `--tolerate-failures` that flips it off, say), and the declaration wins over the default.
   ((_bm_strict)) || _bm_strict="${BOOTSTRAP_STRICT_DEFAULT:-0}"
   # ── the home-folder install (--home-only, lib/home-lib.sh) ────────────────────
+  # --home-remove undoes it, before any hook runs: nothing the repo does belongs in an undo.
+  if ((_bm_remove)); then
+    if ((_bm_home || _bm_links || _bm_desktop)) || [[ -n "$_bm_only$_bm_skip" ]]; then
+      blib_warn "--home-remove goes with --dry-run and nothing else"
+      return 2
+    fi
+    if [[ -z "${BOOTSTRAP_OS:-}" || ! -e "$_BLIB_HOME_MARKER" ]]; then
+      blib_warn "--home-remove undoes a --home-only install, and there is none here ($_BLIB_HOME_MARKER)"
+      return 2
+    fi
+    ((_bm_dry)) && BLIB_DRY=1
+    # shellcheck source=lib/home-lib.sh
+    source "${BASH_SOURCE[0]%/*}/home-lib.sh"
+    blib_home_remove
+    return
+  fi
   # Remembered in a marker file, so the daily update's `--links-only` relink, or a plain
   # re-run months later, does not turn into an install that asks for root. To every hook it
   # IS a links-only run: the one state each repo already keeps free of package work.
