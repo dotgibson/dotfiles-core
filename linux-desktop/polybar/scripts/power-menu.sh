@@ -11,20 +11,23 @@ close() {
   rm -f "$pidf"
 }
 
-# systemd's systemctl, or elogind's loginctl on an OpenRC box (Alpine, Gentoo)
+# systemd's systemctl, elogind's loginctl (Alpine, Gentoo, Void) or FreeBSD's shutdown. Not
+# everyone may use them: logind lets only the person at the machine itself shut it down, not one
+# signed in over RDP, and FreeBSD only root and the `operator` group, which the setup adds no one
+# to because it can also read every raw disk. So go on to a sudo rule that needs no password, and
+# then ask for the password in a terminal.
 power() {
-  if [[ "$OSTYPE" == freebsd* ]]; then bsd_power "$1"
-  elif command -v systemctl >/dev/null 2>&1; then systemctl "$1"; else loginctl "$1"; fi
-}
-
-# FreeBSD has no logind: only root and the `operator` group may shut the machine down, and that
-# group can also read every raw disk, so the setup does not add anyone to it. Without that
-# right, or a sudo rule that needs no password, ask for the password in a terminal.
-bsd_power() {
-  local how=-p
-  [[ "$1" == reboot ]] && how=-r
-  { shutdown "$how" now || sudo -n shutdown "$how" now; } >/dev/null 2>&1 ||
-    alacritty -T "$1" -e sudo shutdown "$how" now
+  local su=sudo
+  local -a cmd=(loginctl --no-ask-password "$1")
+  if [[ "$OSTYPE" == freebsd* ]]; then
+    cmd=(shutdown -p now)
+    [[ "$1" == reboot ]] && cmd=(shutdown -r now)
+  elif command -v systemctl >/dev/null 2>&1; then
+    cmd=(systemctl --no-ask-password "$1")
+  fi
+  command -v sudo >/dev/null 2>&1 || su=doas
+  { "${cmd[@]}" || "$su" -n "${cmd[@]}"; } >/dev/null 2>&1 ||
+    alacritty -T "$1" -e "$su" "${cmd[@]}"
 }
 
 case "${1:-toggle}" in

@@ -267,7 +267,7 @@ FIX
 
   # FreeBSD has no /proc, /sys or logind. bash takes OSTYPE from the environment, so stubs of
   # its commands drive the same scripts here. Output is trimmed from a real 15.2 machine's shape.
-  mkdir -p "$BD/fbsd-bin" "$BD/fbsd-rcd" "$BD/fbsd-run"
+  mkdir -p "$BD/fbsd-bin" "$BD/fbsd-rcd" "$BD/fbsd-run" "$BD/runit-bin"
   cat >"$BD/fbsd-bin/sysctl" <<'STUB'
 #!/bin/sh
 shift
@@ -330,6 +330,20 @@ STUB
     pass "desktop: FreeBSD's power menu shuts down directly, or asks for the password in a terminal"
   else
     fail "desktop: FreeBSD power-menu.sh ran: $(cat "$BD/fbsd.log")"
+  fi
+  # On Linux logind refuses the same to someone signed in over RDP.
+  # shellcheck disable=SC2016  # expanded by the stub
+  printf '#!/bin/sh\necho "systemctl $*" >>"$FBSD_LOG"\nexit "${SYSTEMCTL_RC:-0}"\n' >"$BD/runit-bin/systemctl"
+  chmod +x "$BD/runit-bin/systemctl"
+  : >"$BD/fbsd.log"
+  for BD_OUT in 0 1; do
+    PATH="$BD/runit-bin:$BD/fbsd-bin:$PATH" OSTYPE=linux-gnu XDG_RUNTIME_DIR="$BD/fbsd-run" FBSD_LOG="$BD/fbsd.log" \
+      SYSTEMCTL_RC="$BD_OUT" bash "$HERE/linux-desktop/polybar/scripts/power-menu.sh" poweroff
+  done
+  if [[ "$(tr '\n' '|' <"$BD/fbsd.log")" == "systemctl --no-ask-password poweroff|systemctl --no-ask-password poweroff|sudo -n systemctl --no-ask-password poweroff|alacritty -T poweroff -e sudo systemctl --no-ask-password poweroff|" ]]; then
+    pass "desktop: the power menu asks for the password when logind refuses, as it does over RDP"
+  else
+    fail "desktop: power-menu.sh with a refusing logind ran: $(cat "$BD/fbsd.log")"
   fi
   : >"$BD/fbsd.log"
   # shellcheck disable=SC2016  # expanded by the child bash

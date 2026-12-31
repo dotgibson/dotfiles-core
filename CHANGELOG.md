@@ -31,6 +31,9 @@
 
 ### Fixed
 
+- **Restart and shut down work over RDP** (`linux-desktop/polybar/scripts/power-menu.sh`). When
+  the system lets only someone at the machine itself shut it down, the bar's power menu did
+  nothing for a person signed in over RDP. It now asks for your password in a terminal.
 - **`maint-install` no longer says ✓ when nothing was scheduled** (`zsh/55-maint.zsh`). On a
   machine without `crontab` it printed `command not found: crontab`, then a ✓, and turned
   automatic updates on, but nothing ever ran. It now stops with an error, and does the same when
