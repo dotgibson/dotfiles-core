@@ -180,6 +180,20 @@ FIX
     fail "the ~/.bashrc after three runs: $(<"$HO/h/.bashrc")"
   fi
 
+  # zsh-bin ships its terminal descriptions under names zsh does not look for. An install that
+  # already has them wrong is put right by the daily --links-only too.
+  mkdir -p "$HO/h/.local/opt/zsh-1.0/share/terminfo/74.zsh-bin" "$HO/h/.local/opt/zsh-mine/share/terminfo/74.zsh-bin"
+  : >"$HO/h/.local/opt/zsh-1.0/share/terminfo/74.zsh-bin/tmux-256color"
+  printf '1.0\n' >"$HO/h/.local/state/dotfiles-core/home-tools/zsh"
+  _ho_run h --links-only
+  if [[ $HO_RC -eq 0 && -f "$HO/h/.local/opt/zsh-1.0/share/terminfo/74/tmux-256color" &&
+    ! -e "$HO/h/.local/opt/zsh-1.0/share/terminfo/74.zsh-bin" && -d "$HO/h/.local/opt/zsh-mine/share/terminfo/74.zsh-bin" ]]; then
+    pass "zsh's terminal descriptions are put where it looks, in our copy only"
+  else
+    fail "zsh terminfo (rc=$HO_RC): $(find "$HO/h/.local/opt" -name '74*')"
+  fi
+  rm -rf "$HO/h/.local/opt/zsh-1.0" "$HO/h/.local/opt/zsh-mine" "$HO/h/.local/state/dotfiles-core/home-tools/zsh"
+
   # ── the hand-over to zsh ────────────────────────────────────────────────────
   # The block is pointed at a stand-in, so what is tested is who gets exec'd and when.
   _ho_zsh="$(sed -n 's/.* -x "\([^"]*\)".*/\1/p' "$HO/h/.bashrc")"
@@ -240,6 +254,18 @@ $(diff <(printf '%s\n' "$_ho_before") <(printf '%s\n' "$_ho_after"))
 $HO_OUT"
   fi
 
+  # What other tools wrote is the user's: named, never removed.
+  _ho_fresh h5
+  _ho_run h5 --home-only
+  mkdir -p "$HO/h5/.atuin" "$HO/h5/.local/state/gh"
+  printf 'key\n' >"$HO/h5/.atuin/key"
+  _ho_run h5 --home-remove
+  if [[ $HO_RC -eq 0 && "$(<"$HO/h5/.atuin/key")" == key && "$HO_OUT" == *"kept"*"$HO/h5/.atuin"*"$HO/h5/.local/state/gh"* ]]; then
+    pass "--home-remove keeps atuin's history folder and names it"
+  else
+    fail "--home-remove with ~/.atuin (rc=$HO_RC): $HO_OUT"
+  fi
+
   # A file the user has changed since is theirs, and a run that failed can be run again.
   _ho_fresh h4
   _ho_run h4 --home-only
@@ -283,5 +309,55 @@ else
     pass "up says the system updates itself, and runs neither pacman nor sudo"
   else
     fail "up on a home-folder install (rc=$_ho_rc): $_ho_out"
+  fi
+fi
+
+hdr "core-doctor and the prompt on a home-folder install"
+if ! have zsh; then
+  skip "core-doctor and the prompt on a home-folder install: needs zsh"
+else
+  # TOOLS_OPTIN is typed; what it must equal is the doctor's rows minus the two pinned tables.
+  _ho_brings=" $(awk -F'\t' '!/^#/ && NF { sub(/^@/, "", $5); n = split($5, b, ","); for (i = 1; i <= n; i++) { sub(/.*\//, "", b[i]); print b[i] } }' \
+    "$HERE/lib/home-tools.tsv" "$HERE/lib/tool-assets.tsv" | sort -u | tr '\n' ' ')"
+  _ho_want=""
+  for _ho_t in $(zsh -fc '. "$1/zsh/05-ui.zsh"; . "$1/zsh/30-functions.zsh"
+    for ((i = 2; i <= ${#_CORE_DOCTOR_GROUPS}; i += 2)); do print -r -- "${_CORE_DOCTOR_GROUPS[i]}"; done' _ "$HERE" 2>/dev/null); do
+    [[ "$_ho_brings" == *" $_ho_t "* ]] || _ho_want+="${_ho_want:+ }$_ho_t"
+  done
+  _ho_got="$(sed -n 's/^TOOLS_OPTIN=//p' "$HERE/lib/home.capabilities")"
+  if [[ -n "$_ho_want" && "$_ho_got" == "$_ho_want" ]]; then
+    pass "home.capabilities' TOOLS_OPTIN is exactly what core-doctor lists and --home-only never brings"
+  else
+    fail "lib/home.capabilities: TOOLS_OPTIN='$_ho_got', but the tables say '$_ho_want'"
+  fi
+
+  _ho_up="$SANDBOX/homedoc"
+  mkdir -p "$_ho_up/bin" "$_ho_up/.config" "$_ho_up/.local/state/dotfiles-core"
+  printf '#!/bin/sh\n' >"$_ho_up/bin/brew" && chmod +x "$_ho_up/bin/brew"
+  _ho_out="$(HOME="$_ho_up" CORE_CAPABILITIES_FILE="$HERE/lib/home.capabilities" XDG_CACHE_HOME="$_ho_up/c" PATH="$_ho_up/bin:$PATH" \
+    zsh -fic 'for m in 02-capabilities 05-ui 30-functions 60-update; do . "$1/zsh/$m.zsh"; done; core-doctor' _ "$HERE" 2>&1)"
+  if [[ "$_ho_out" == *"package manager → none (home-folder install"* && "$_ho_out" != *"install missing"* && "$_ho_out" != *"✗ gron"* ]]; then
+    pass "core-doctor names no package manager, even with a brew on PATH, and calls gron opt-in"
+  else
+    fail "core-doctor on a home-folder install: $_ho_out"
+  fi
+
+  # The theme really is Core's, so a reworded [sudo] table fails here rather than on the box.
+  ln -s "$HERE/starship/starship.toml" "$_ho_up/.config/starship.toml"
+  _ho_star() { # [VAR=value…] — the config starship would read
+    env -u STARSHIP_CONFIG -u XDG_CONFIG_HOME -u XDG_STATE_HOME HOME="$_ho_up" XDG_CACHE_HOME="$_ho_up/c" "$@" \
+      zsh -fic '. "$1/zsh/00-tools.zsh" >/dev/null 2>&1; print -r -- "${STARSHIP_CONFIG:-default}"' _ "$HERE" 2>/dev/null
+  }
+  _ho_a="$(_ho_star X=1)"
+  : >"$_ho_up/.local/state/dotfiles-core/home-only"
+  _ho_b="$(_ho_star X=1)"
+  _ho_c="$(_ho_star STARSHIP_CONFIG=/mine.toml)"
+  _ho_diff="$(diff "$HERE/starship/starship.toml" "$_ho_up/c/zsh/starship-home.toml" 2>&1 | grep '^[<>]')"
+  if [[ "$_ho_a" == default && "$_ho_b" == "$_ho_up/c/zsh/starship-home.toml" && "$_ho_c" == /mine.toml &&
+    "$_ho_diff" == "< disabled = false "*$'\n'"> disabled = true "* ]] &&
+    sed -n '/^\[sudo\]/,/^$/p' "$_ho_up/c/zsh/starship-home.toml" | grep -q '^disabled = true'; then
+    pass "the prompt's sudo marker is off on a home-folder install only, and nothing else in the theme changes"
+  else
+    fail "starship config: normal='$_ho_a' home-only='$_ho_b' own='$_ho_c' diff: $_ho_diff"
   fi
 fi

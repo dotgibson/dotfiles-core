@@ -6,6 +6,28 @@
   release from now on, as a community-maintained repo, and has its own columns in
   `PORTING-MATRIX.md`.
 
+### Changed
+
+- **Git's file-system monitor is off by default** (`git/gitconfig`). It leaves one background
+  process running for every repo that is touched, including each tmux, zsh and Neovim plugin: 74
+  of them, about 389 MB, on a new Bazzite machine. For one big repo, turn it on there with
+  `git config core.fsmonitor true`. Processes already running stop at the next restart.
+
+### Fixed
+
+- **Typing is no longer garbled on a home-folder install** (`lib/home-lib.sh`). The zsh it
+  downloads could not find its terminal descriptions, so it could not move the cursor and `pwd`
+  showed as `pwdpw`. New installs are right, and an existing one is repaired by its next
+  daily update or `./bootstrap.sh` run.
+- **A home-folder install no longer tries `sudo` at every prompt.** The prompt's sudo marker did,
+  and for someone who may not use sudo each try was an error in the system log. The marker is
+  off there (`zsh/00-tools.zsh`).
+- **`core-doctor` on a home-folder install stops listing nine tools as missing** that such an
+  install never brings, and stops naming a package manager that is not yours to use, such as
+  Bazzite's `brew`.
+- **`--home-remove` names every folder it keeps**, including `~/.atuin`, where your shell history
+  and its key can be.
+
 ## [v7.26.0] - 2026-12-31
 
 ### Added
