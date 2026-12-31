@@ -1,5 +1,11 @@
 ## [Unreleased]
 
+### Added
+
+- **Void Linux joins the fleet** (`scripts/os-repos.txt`). `dotfiles-Void` gets every Core
+  release from now on, as a community-maintained repo, and has its own columns in
+  `PORTING-MATRIX.md`.
+
 ## [v7.26.0] - 2026-12-31
 
 ### Added
@@ -13,9 +19,6 @@
   and a re-run upgrades the tools. `up` says the system updates itself there. An OS repo gets
   the flag with this release.
 - **FreeBSD joins the fleet** (`scripts/os-repos.txt`). `dotfiles-FreeBSD` gets every Core
-  release from now on, as a community-maintained repo, and has its own columns in
-  `PORTING-MATRIX.md`.
-- **Void Linux joins the fleet** (`scripts/os-repos.txt`). `dotfiles-Void` gets every Core
   release from now on, as a community-maintained repo, and has its own columns in
   `PORTING-MATRIX.md`.
 - **The desktop works on FreeBSD** (`linux-desktop/`, `lib/desktop-lib.sh`). The bar reads CPU,
