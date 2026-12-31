@@ -1838,16 +1838,19 @@ blib_set_login_shell() {
     printf '%s\n' "$zsh_path" | _blib_priv tee -a /etc/shells >/dev/null 2>&1 ||
       blib_warn "could not add $zsh_path to /etc/shells — chsh may refuse it; add that line by hand"
   fi
+  # FreeBSD has no usermod; pw is its one.
+  local by_hand="usermod -s $zsh_path $user"
+  command -v pw >/dev/null 2>&1 && by_hand="pw usermod $user -s $zsh_path"
   if command -v chsh >/dev/null 2>&1; then
     if _blib_priv chsh -s "$zsh_path" "$user"; then
       blib_ok "default shell -> zsh (applies to NEW logins)"
     else
-      blib_warn "chsh failed — set it by hand: chsh -s $zsh_path $user (or usermod -s $zsh_path $user)"
+      blib_warn "chsh failed — set it by hand: $by_hand"
     fi
   else
     # blib_warn, not blib_say: the login shell was NOT changed, which is the same outcome
     # as the chsh-failed branch above — it must read like one, on stderr.
-    blib_warn "chsh not found (install the 'shadow' package) — set it manually with usermod -s $zsh_path $user"
+    blib_warn "chsh not found (Linux: install the 'shadow' package) — set it manually with $by_hand"
   fi
 }
 
@@ -2121,7 +2124,7 @@ blib_main() {
         return 2
       fi
       if [[ "$(uname -s)" != Linux ]]; then
-        blib_warn "--home-only installs Linux builds — on macOS, Homebrew is the way to do this"
+        blib_warn "--home-only installs Linux builds, and this is $(uname -s): run it without that flag"
         return 2
       fi
       _bm_home=1
