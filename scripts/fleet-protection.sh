@@ -68,7 +68,7 @@ set -uo pipefail
 # it is branch protection nobody is auditing.
 REPOS=(dotfiles-MacBook dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Defense
        dotfiles-Fedora dotfiles-FreeBSD dotfiles-Gentoo dotfiles-NixOS dotfiles-Offense
-       dotfiles-openSUSE dotfiles-core)
+       dotfiles-openSUSE dotfiles-Void dotfiles-core)
 ORG=dotgibson
 ACTIONS_APP_ID=15368   # GitHub Actions — the app that reports every check in this fleet
 

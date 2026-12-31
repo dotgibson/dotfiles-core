@@ -96,7 +96,7 @@ than the palette every other consumer is generated from.
 
 The public OS and role repos open with the same shields template and no visual, and the
 repo that *has* a hero is the one nobody installs directly. `hero-repos.txt` registers
-**eleven rows** — this repo plus ten of the eleven Core-vendoring OS and role repos (`dotfiles-FreeBSD` has no hero yet) — and
+**eleven rows** — this repo plus ten of the twelve Core-vendoring OS and role repos (`dotfiles-FreeBSD` and `dotfiles-Void` have no hero yet) — and
 `make gen-hero-tape-fleet` renders those ten into their own checkouts. Their
 signature command is deliberately the same three characters everywhere —
 

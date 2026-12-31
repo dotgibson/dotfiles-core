@@ -107,7 +107,7 @@ EOF
       done
       printf 'hand-authored below the last block\n'
     } >"$GPR/PORTING-MATRIX.md"
-    for r in MacBook Fedora Arch openSUSE Alpine Gentoo NixOS FreeBSD Debian; do
+    for r in MacBook Fedora Arch openSUSE Alpine Gentoo NixOS FreeBSD Void Debian; do
       mkdir -p "$GPF/dotfiles-$r/.git" "$GPF/dotfiles-$r/os" "$GPF/dotfiles-$r/install" "$GPF/dotfiles-$r/scripts"
     done
     _gp_caps "$GPF/dotfiles-MacBook/os/macos.capabilities" brew
@@ -119,6 +119,7 @@ EOF
     _gp_caps "$GPF/dotfiles-Alpine/os/alpine.capabilities" apk
     _gp_caps "$GPF/dotfiles-Gentoo/os/gentoo.capabilities" emerge
     _gp_caps "$GPF/dotfiles-FreeBSD/os/freebsd.capabilities" pkg
+    _gp_caps "$GPF/dotfiles-Void/os/void.capabilities" xbps
     _gp_caps "$GPF/dotfiles-Debian/os/debian.capabilities" apt
     _gp_caps "$GPF/dotfiles-Debian/os/debian.kali.capabilities" apt
     # The Leap/Tumbleweed pair disagrees on exactly one verb; one value carries a pipe.
@@ -170,7 +171,7 @@ PF
     # packages.txt per column, from the registry: header prose, a commented-out entry
     # and a continuation line first (the parser must skip all three), then one line per
     # derived cell. Gentoo names are atoms; Debian's one file serves Kali AND Debian.
-    for r in Arch openSUSE Alpine Gentoo FreeBSD Debian; do
+    for r in Arch openSUSE Alpine Gentoo FreeBSD Void Debian; do
       printf '# fixture list\n# ── section ──\n# rust-analyzer  # commented out on purpose\nfixture-only-pkg  # continuation follows\n                  # …continued\n\n' >"$GPF/dotfiles-$r/install/packages.txt"
     done
     # A skip:ubuntu line on a package NO row claims: the Debian/Ubuntu column is read
@@ -183,10 +184,10 @@ PF
         n = substr(cell, 2); sub(/[^A-Za-z0-9._+\/-].*/, "", n)
         return (n != "") ? n : cand
       }
-      NF == 9 {
+      NF == 10 {
         c = ($2 == "-") ? tool($1) : $2; sub(/ .*/, "", c); t = tool($1)
         floor = (t == "neovim") ? " min:0.12.0" : ""
-        a = dname($3, c); o = dname($4, c); al = dname($5, c); g = dname($6, c); k = dname($7, c); d = dname($8, c); fb = dname($9, c)
+        a = dname($3, c); o = dname($4, c); al = dname($5, c); g = dname($6, c); k = dname($7, c); d = dname($8, c); fb = dname($9, c); vo = dname($10, c)
         # Output targets PARENTHESISED: gawk reads `>> fleet "/x"` as one file name, but
         # BSD awk (the macOS leg) and mawk (the Ubuntu leg) stop at `fleet` — the
         # fixture lists came out empty there and every derived cell failed as unmatched.
@@ -195,6 +196,7 @@ PF
         if (al != "") print al "  # " t >> (fleet "/dotfiles-Alpine/install/packages.txt")
         if (g != "") print "fx-cat/" g "  # bin:" t floor >> (fleet "/dotfiles-Gentoo/install/packages.txt")
         if (fb != "") print fb "  # " t >> (fleet "/dotfiles-FreeBSD/install/packages.txt")
+        if (vo != "") print vo "  # " t >> (fleet "/dotfiles-Void/install/packages.txt")
         deb = fleet "/dotfiles-Debian/install/packages.txt"
         if (k != "" && k == d) print k "  # " t >> deb
         else {
@@ -304,7 +306,7 @@ EOF
   else
     fail "gen-porting-matrix: the neovim floor did not render"
   fi
-  if grep -E '^\| neovim³³ .*\| asset²⁸ +\| [^|]+\|$' "$GPR/PORTING-MATRIX.md" >/dev/null; then
+  if grep -E '^\| neovim³³ .*\| asset²⁸ +\| [^|]+\| [^|]+\|$' "$GPR/PORTING-MATRIX.md" >/dev/null; then
     pass "gen-porting-matrix: an only:kali line reaches the Kali column and not Debian/Ubuntu"
   else
     fail "gen-porting-matrix: the neovim row's Debian cell is not the registry's asserted asset²⁸"
@@ -329,8 +331,8 @@ EOF
   else
     fail "gen-porting-matrix: a pipe inside a declared value was not escaped — the table would break"
   fi
-  if grep -E '^\| Tool +\| Arch +\| openSUSE +\| Alpine +\| Gentoo \(atom\) +\| Kali \(apt\)²¹ᵃ +\| Debian/Ubuntu +\| FreeBSD +\|$' "$GPR/PORTING-MATRIX.md" >/dev/null &&
-    grep -E '^\| -+ \| -+ \| -+ \| -+ \| -+ \| -+ \| -+ \| -+ \|$' "$GPR/PORTING-MATRIX.md" >/dev/null; then
+  if grep -E '^\| Tool +\| Arch +\| openSUSE +\| Alpine +\| Gentoo \(atom\) +\| Kali \(apt\)²¹ᵃ +\| Debian/Ubuntu +\| FreeBSD +\| Void +\|$' "$GPR/PORTING-MATRIX.md" >/dev/null &&
+    grep -E '^\| -+ \| -+ \| -+ \| -+ \| -+ \| -+ \| -+ \| -+ \| -+ \|$' "$GPR/PORTING-MATRIX.md" >/dev/null; then
     pass "gen-porting-matrix: the table is emitted in prettier's aligned form"
   else
     fail "gen-porting-matrix: the header or delimiter row is not aligned"

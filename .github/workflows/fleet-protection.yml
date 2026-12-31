@@ -18,7 +18,7 @@ name: fleet-protection
 # --rulesets-only, deliberately: reading CLASSIC protection needs repo ADMIN, which
 # GITHUB_TOKEN does not have on sibling repos, and a blind probe there answers 401 — which
 # an unguarded check would read as "no classic protection here" and report as a cheerful
-# pass. Rather than grant this job admin over eleven repos, it skips that half outright and
+# pass. Rather than grant this job admin over twelve repos, it skips that half outright and
 # says so. Classic is retired fleet-wide; if it is ever reintroduced, the local run
 # (`make fleet-protection`, admin creds) is what will see it.
 

@@ -76,7 +76,7 @@ done < <(_audit_ls '*.sh' 'bin/clip' 'bin/clip-paste' "${DESKTOP_SCRIPTS[@]}")
 if ((SCOPE_SHELL)); then
   if have zsh; then
     # The sourced modules AND the autoloaded completion functions (zsh/completions/_*,
-    # no .zsh extension) — both are zsh that fans out to eleven repos; both must parse.
+    # no .zsh extension) — both are zsh that fans out to twelve repos; both must parse.
     while IFS= read -r f; do
       if syn_out="$(zsh -n "$f" 2>&1)"; then
         pass "zsh -n  $f"

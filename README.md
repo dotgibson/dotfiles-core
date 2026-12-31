@@ -159,7 +159,7 @@ essentials:
    git clone --branch vX.Y.Z https://github.com/dotgibson/dotfiles-MacBook ~/dotfiles-MacBook
    cd ~/dotfiles-MacBook
 
-   # Linux distros (Fedora, Arch, Debian, openSUSE, Alpine, Gentoo, NixOS) and FreeBSD
+   # Linux distros (Fedora, Arch, Debian, openSUSE, Alpine, Gentoo, NixOS, Void) and FreeBSD
    git clone --branch vX.Y.Z https://github.com/dotgibson/dotfiles-Fedora ~/dotfiles-Fedora
    cd ~/dotfiles-Fedora
 
@@ -191,7 +191,7 @@ essentials:
    ./bootstrap.sh --links-only --dry-run
    ```
 
-   All eleven bootstraps implement `--dry-run`.
+   All twelve bootstraps implement `--dry-run`.
 
 3. Provision + Wire
 

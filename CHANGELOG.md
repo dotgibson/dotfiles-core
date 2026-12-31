@@ -1,5 +1,11 @@
 ## [Unreleased]
 
+### Added
+
+- **Void Linux joins the fleet** (`scripts/os-repos.txt`). `dotfiles-Void` gets every Core
+  release from now on, as a community-maintained repo, and has its own columns in
+  `PORTING-MATRIX.md`.
+
 ## [v7.26.0] - 2026-12-31
 
 ### Added
