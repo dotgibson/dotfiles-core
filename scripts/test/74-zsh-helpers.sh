@@ -233,7 +233,7 @@ unset -f _rl_lock _rl_stamp
 # verb and reports -1 — so each case seeds the KEY=value lines its OS repo declares. That
 # is the stronger test anyway: it pins the values a real box runs, not a copy of them that
 # lived in Core.
-hdr "update.zsh per-manager parse (apk / dnf / zypper / pacman / brew / emerge)"
+hdr "update.zsh per-manager parse (apk / xbps / dnf / zypper / pacman / brew / emerge)"
 CAPD_PARSE="$SANDBOX/capparse"
 rm -rf "$CAPD_PARSE"
 mkdir -p "$CAPD_PARSE"
@@ -270,6 +270,14 @@ _parsecheck "update: _pkgup_count parses apk (3 upgradable)" \
 _parsecheck "update: _pkgup_list parses apk package names" \
   'PKG_COUNT_PENDING=apk list -u' \
   'out=$(_pkgup_list); [[ $out == *a-1.0* && $out == *c-3.0* ]]'
+# void: `xbps-install -Mnu` prints `name-version_rev action arch repo sizes`, one per line.
+_mgr_stub xbps-install 'case "$*" in "-Mnu") printf "a-1.0_1 update x86_64 https://r/current 1 1\nb-2.0_3 install x86_64 https://r/current 1 1\n" ;; esac'
+_parsecheck "update: _pkgup_count parses xbps-install (2 pending)" \
+  'PKG_COUNT_PENDING=xbps-install -Mnu' \
+  '[[ $(_pkgup_mgr) == xbps && $(_pkgup_count) == 2 ]]'
+_parsecheck "update: _pkgup_list parses xbps package names" \
+  'PKG_COUNT_PENDING=xbps-install -Mnu' \
+  'out=$(_pkgup_list); [[ $out == *a-1.0_1* && $out == *b-2.0_3* ]]'
 # fedora: PKG_PENDING_MATCH keeps the leading-alnum rows and drops dnf's blank lines.
 _mgr_stub dnf 'case "$*" in *check-update*) printf "\n\nbash.x86_64    5.1-2    baseos\nvim.x86_64    9.0-1    appstream\n" ;; esac'
 _parsecheck "update: _pkgup_count parses dnf check-update (2 upgradable)" \

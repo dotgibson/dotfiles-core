@@ -79,10 +79,10 @@ _pkgup_priv() {
 # also the label every user-facing string in `up` interpolates ("via ${mgr}").
 # What it no longer decides is WHAT TO RUN — that is _pkgup_verb, below.
 #
-# THE LADDER'S MISS IS NOT THE LAST WORD. A declarative host (NixOS) has none of the eight
+# THE LADDER'S MISS IS NOT THE LAST WORD. A declarative host (NixOS) has none of the nine
 # on PATH and still has a complete declaration — `nixos-rebuild switch --upgrade` is its
 # PKG_UPGRADE — so `none` there would make `up` refuse a box that can update (measured:
-# "none of brew/pacman/dnf/zypper/apt/apk/emerge/pkg is on PATH"). When the declaration names a
+# "none of brew/pacman/dnf/zypper/apt/apk/emerge/xbps/pkg is on PATH"). When the declaration names a
 # PROVISIONER, that token is the answer and the label: the declaration is what `up` runs
 # through anyway, and a PROVISIONER is a claim the OS layer made about itself, which is more
 # than a binary on PATH ever was. `none` is reserved for a box that neither has a manager
@@ -102,6 +102,8 @@ _pkgup_mgr() {
     echo apk
   elif command -v emerge >/dev/null 2>&1; then
     echo emerge
+  elif command -v xbps-install >/dev/null 2>&1; then
+    echo xbps
   # FreeBSD only: Termux and Solaris ship a different command under the same name.
   elif [[ "$OSTYPE" == freebsd* ]] && command -v pkg >/dev/null 2>&1; then
     echo pkg
@@ -676,7 +678,7 @@ up() {
   fi
   if [[ "$mgr" == none ]]; then
     _core_errbox "up: no supported package manager found" \
-      "why: none of brew/pacman/dnf/zypper/apt/apk/emerge/pkg is on PATH" \
+      "why: none of brew/pacman/dnf/zypper/apt/apk/emerge/xbps/pkg is on PATH" \
       "fix: install your distro's package manager, or update by hand"
     return 1
   fi
