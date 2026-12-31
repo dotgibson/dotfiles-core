@@ -34,6 +34,11 @@
 - **The daily run repairs a half-installed Neovim syntax parser** (`maint/dotfiles-maint.sh`).
   Closing Neovim while one was still building left it without its version file, and that one
   gap stopped every parser from updating, every day.
+- **The daily run no longer leaves compilers running after it ends** (`maint/dotfiles-maint.sh`).
+  It closed Neovim while missing syntax parsers were still building, so they were never
+  installed and every run started them again. One of them, `gitcommit`, makes gcc use memory
+  without limit, enough to fill the swap of a 4 GB machine. The run waits for the builds now,
+  stops any that take too long, and builds with a setting that avoids the runaway.
 
 ## [v7.25.0] - 2026-12-29
 
