@@ -352,12 +352,13 @@ else
   : >"$_ho_up/.local/state/dotfiles-core/home-only"
   _ho_b="$(_ho_star X=1)"
   _ho_c="$(_ho_star STARSHIP_CONFIG=/mine.toml)"
-  _ho_diff="$(diff "$HERE/starship/starship.toml" "$_ho_up/c/zsh/starship-home.toml" 2>&1 | grep '^[<>]')"
+  # What it must be: the theme with that one line changed. (No diff(1): Arch's base has none.)
+  _ho_want="$(awk '$0 == "[sudo]" { s = 1 } s && /^disabled = false/ { sub(/false/, "true"); s = 0 } { print }' "$HERE/starship/starship.toml")"
+  _ho_got="$(cat "$_ho_up/c/zsh/starship-home.toml" 2>/dev/null)"
   if [[ "$_ho_a" == default && "$_ho_b" == "$_ho_up/c/zsh/starship-home.toml" && "$_ho_c" == /mine.toml &&
-    "$_ho_diff" == "< disabled = false "*$'\n'"> disabled = true "* ]] &&
-    sed -n '/^\[sudo\]/,/^$/p' "$_ho_up/c/zsh/starship-home.toml" | grep -q '^disabled = true'; then
+    "$_ho_got" == "$_ho_want" && "$_ho_got" != "$(<"$HERE/starship/starship.toml")" ]]; then
     pass "the prompt's sudo marker is off on a home-folder install only, and nothing else in the theme changes"
   else
-    fail "starship config: normal='$_ho_a' home-only='$_ho_b' own='$_ho_c' diff: $_ho_diff"
+    fail "starship config: normal='$_ho_a' home-only='$_ho_b' own='$_ho_c', copy: ${#_ho_got} characters, wanted ${#_ho_want}"
   fi
 fi
