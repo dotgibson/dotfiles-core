@@ -650,6 +650,54 @@ else
   skip "git identity (git not installed)"
 fi
 
+hdr "gh is GitHub's declared git sign-in, so logging in never edits core/"
+# `gh auth login` writes a helper into ~/.gitconfig unless the one it finds is already gh.
+# ~/.gitconfig is a symlink into core/, so that write lands in a tracked file, and
+# maint/dotfiles-release.sh then refuses every release ("the checkout has edited files").
+if have git; then
+  _gh="$(mktemp -d "$SANDBOX/ghcred.XXXXXX")"
+  mkdir -p "$_gh/home/.config/git" "$_gh/bin"
+  cp "$HERE/git/gitconfig" "$_gh/home/.gitconfig"
+  # An OS layer's own helper, included after Core's, as os/<distro>.gitconfig is.
+  printf '#!/bin/sh\n[ "$1" = get ] && printf "username=os\\npassword=from-os\\n"\nexit 0\n' >"$_gh/bin/os-helper"
+  printf '[credential]\n\thelper = %s\n' "$_gh/bin/os-helper" >"$_gh/home/.config/git/os.gitconfig"
+  _gh_stub() { # _gh_stub <exit code>: 0 = signed in, 1 = not
+    printf '#!/bin/sh\n[ "$*" = "auth git-credential get" ] || exit 0\n[ %s = 0 ] || exit 1\nprintf "username=x\\npassword=from-gh\\n"\n' "$1" >"$_gh/bin/gh"
+    chmod +x "$_gh/bin/gh" "$_gh/bin/os-helper"
+  }
+  _gh_git() {
+    HOME="$_gh/home" XDG_CONFIG_HOME="$_gh/home/.config" GIT_TERMINAL_PROMPT=0 \
+      GIT_CONFIG_GLOBAL="$_gh/home/.gitconfig" PATH="$_gh/bin:$PATH" git -C "$_gh" "$@"
+  }
+  _gh_fill() { printf 'protocol=https\nhost=%s\n\n' "$1" | _gh_git credential fill 2>/dev/null | sed -n 's/^password=//p'; }
+
+  # 1) The two keys gh itself reads. It strips a leading `!` and wants the first word to be gh.
+  if [[ "$(_gh_git config --get credential.https://github.com.helper)" == '!gh auth git-credential' ]] &&
+    [[ "$(_gh_git config --get credential.https://gist.github.com.helper)" == '!gh auth git-credential' ]]; then
+    pass "gh sign-in: gh finds itself declared for github.com and gist.github.com, so it writes nothing"
+  else
+    fail "gh sign-in: no gh helper is declared, so 'gh auth login' edits core/git/gitconfig"
+  fi
+  # 2) Signed in, gh answers before the OS layer's helper.
+  _gh_stub 0
+  if [[ "$(_gh_fill github.com)" == from-gh ]]; then
+    pass "gh sign-in: git uses gh's login for github.com"
+  else
+    fail "gh sign-in: git did not use gh's login for github.com"
+  fi
+  # 3) Not signed in, and for any other host, the OS layer's helper still answers.
+  _gh_stub 1
+  if [[ "$(_gh_fill github.com)" == from-os && "$(_gh_fill example.org)" == from-os ]]; then
+    pass "gh sign-in: without a gh login, and for other hosts, the OS layer's helper still answers"
+  else
+    fail "gh sign-in: the OS layer's credential helper no longer answers"
+  fi
+  unset _gh
+  unset -f _gh_stub _gh_git _gh_fill
+else
+  skip "gh sign-in (git not installed)"
+fi
+
 hdr "blib_install_system_file (root-owned /etc write, non-destructive)"
 # The system-file counterpart to the blib_link accounting above, and the same property:
 # nothing that was already on the machine is destroyed unannounced. blib_link has had this
