@@ -17,6 +17,9 @@
 
 ### Fixed
 
+- **`up` works on Alpine again** (`zsh/60-update.zsh`). Alpine's setup makes `sudo` an alias for
+  `doas`. `up` took the alias for the real program, so every upgrade stopped with
+  `command not found: sudo`.
 - **`maint-install --auto` no longer ends in a red `pkttyagent` error** on a box without polkit,
   such as a plain Debian. The setup had worked; loginctl was looking for a password helper that
   root does not need.

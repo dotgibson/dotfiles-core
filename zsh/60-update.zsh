@@ -63,11 +63,13 @@ else
 fi
 # core:theme:end pkgup-accent-tiers
 
-# privilege helper: sudo, else doas (Alpine), else run bare
+# privilege helper: sudo, else doas (Alpine), else run bare. `whence -p`, not `command -v`:
+# Alpine's OS layer aliases sudo to doas, `command -v` answers for the alias, and this
+# function was parsed before that alias existed, so it can only run a real program.
 _pkgup_priv() {
-  if command -v sudo >/dev/null 2>&1; then
+  if whence -p sudo >/dev/null 2>&1; then
     sudo "$@"
-  elif command -v doas >/dev/null 2>&1; then
+  elif whence -p doas >/dev/null 2>&1; then
     doas "$@"
   else "$@"; fi
 }
