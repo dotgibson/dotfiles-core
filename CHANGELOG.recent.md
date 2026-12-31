@@ -25,6 +25,9 @@ repo-meta and stays upstream:
 - **FreeBSD joins the fleet** (`scripts/os-repos.txt`). `dotfiles-FreeBSD` gets every Core
   release from now on, as a community-maintained repo, and has its own columns in
   `PORTING-MATRIX.md`.
+- **Void Linux joins the fleet** (`scripts/os-repos.txt`). `dotfiles-Void` gets every Core
+  release from now on, as a community-maintained repo, and has its own columns in
+  `PORTING-MATRIX.md`.
 - **The desktop works on FreeBSD** (`linux-desktop/`, `lib/desktop-lib.sh`). The bar reads CPU,
   memory, battery and network without `/proc` or `/sys`, `--desktop` turns on xrdp and the
   session bus through `rc.conf`, and the bar and the prompt show FreeBSD's logo. The wallpaper

@@ -13,7 +13,7 @@ fleet vendors **from**, so their releases fan *inward*:
 
 | Flow | Versioned thing | Trigger | Fans out to | Section |
 | --- | --- | --- | --- | --- |
-| **Core** | `dotfiles-core` (`core.version`) | `make release` + push tag | the 11 OS repos' `core/` | [1](#1-cut-a-core-release) |
+| **Core** | `dotfiles-core` (`core.version`) | `make release` + push tag | the 12 OS repos' `core/` | [1](#1-cut-a-core-release) |
 | **OS-repo rollout** | each repo's own `vX.Y.Z` (Core stamped in `core.lock`) | merging the fan-out PRs — or any push touching that repo's installable surface; `bump` by dispatch | the live hosts (on bootstrap) | [2](#2-roll-a-core-release-out-to-the-os-repos) |
 | **dotfiles-Windows** | `dotfiles-Windows` (own `vX.Y.Z`) | mirror-sync `nvim/`+`starship/` (auto-patch) **or** a manual CHANGELOG promotion + tag (minor/major) | the Windows host (on bootstrap) | [3](#3-cut-a-dotfiles-windows-release) |
 | **htpx** | `htpx` (`CHANGELOG.md`) | push a CHANGELOG bump to `main` | `dotfiles-Offense` (`companion.lock`) | [4](#4-cut-an-htpx-release) |
@@ -322,7 +322,7 @@ major, and the next one will need exactly this list."* Work it top to bottom.
 
 Two costs this list deliberately does **not** carry, because they are conditional:
 a **host re-bootstrap** is required only if the major adds or moves a linked overlay
-(`v5.0.0` needed one; `v6.0.0` and `v7.0.0` did not), and the eleven fan-out PRs land as a
+(`v5.0.0` needed one; `v6.0.0` and `v7.0.0` did not), and the twelve fan-out PRs land as a
 consumer **minor** in each repo, reachable only by dispatch — §2 has both.
 
 ### What happens automatically after the tag
@@ -470,7 +470,7 @@ on the promotion. If you want the bump on the code commit itself, the push run w
 to receive it, and nothing wires that today — say so in the release notes rather than
 pretending the tag landed somewhere it did not.
 
-For a fleet-wide bump, that is eleven dispatches. There is no fan-out button for it, on
+For a fleet-wide bump, that is twelve dispatches. There is no fan-out button for it, on
 purpose: a deliberate release is a judgment per repo, and the repos do not always deserve
 the same one.
 
@@ -690,7 +690,7 @@ Cut it there, then adopt it here. **Nothing is automatic**, and that is the desi
    the whole release, and `auto-tag.yml` patch-bumps that repo (§3a). Windows therefore runs
    **ahead** of Core's pin most weeks, which `fleet-drift.sh` reports as a note rather than
    drift.
-4. Nothing needs to happen for the other eleven repos. They receive the editor inside `core/`
+4. Nothing needs to happen for the other twelve repos. They receive the editor inside `core/`
    on the next Core fan-out, like any other manifest content.
 
 **Noticing that the pin has stopped moving** is Core's half, and it is report-only:

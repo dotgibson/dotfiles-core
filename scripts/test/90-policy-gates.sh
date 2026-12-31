@@ -403,6 +403,10 @@ else
   _fc_setup '--         2. `cond` gates the whole spec on the `claude` binary. Core vendors into eight OS repos' # core:fanout-fixture
   _fc_count "the nvim plugin comment is a finding" 1
 
+  # The fleet outgrew the word list once: "eleven" was its last entry when a twelfth joined.
+  _fc_setup 'Core fans out to all twelve Core-vendoring repos' # core:fanout-fixture
+  _fc_count "a claim of twelve is read as a number too" 1
+
   # THE WRAPPED CLAIM. ci.yml put the verb on one comment line and the number on the NEXT,
   # so a line-based check read neither half as a claim and the defect survived a sweep that
   # was looking straight at it. Reported against the line carrying the NUMBER — the line an
