@@ -283,6 +283,49 @@ else
 fi
 unset _mr_bare _mr_unbounded _mr_allowed _mr_got
 
+# ── a TPM that a package manager owns is not a failed plugin ──────────────────
+# TPM lists itself as a plugin and calls one installed only when `git remote` works in its
+# folder. NixOS links it in from the read-only store, with no .git, so it tried to clone
+# itself over the link and the step was a ✗ every day. Any OTHER failure has to stay a ✗.
+hdr "maint runner: tmux plugins when TPM is not a git checkout"
+_tp="$(mktemp -d "$SANDBOX/tpm.XXXXXX")"
+mkdir -p "$_tp/.config/tmux/plugins/tpm/bin"
+sed -n '/^TPM="/,/^fi$/p' "$_MAINT_SH" >"$_tp/tpm.bash"
+printf '#!/bin/sh\ncat "$HOME/says"\nexit "$(cat "$HOME/rc")"\n' >"$_tp/.config/tmux/plugins/tpm/bin/install_plugins"
+printf '#!/bin/sh\nexit 0\n' >"$_tp/.config/tmux/plugins/tpm/bin/update_plugins"
+chmod +x "$_tp/.config/tmux/plugins/tpm/bin/"*
+_tp_run() { # _tp_run <rc> <installer output> — prints the install step's rc, then its output
+  printf '%s\n' "$1" >"$_tp/rc"
+  printf '%s\n' "$2" >"$_tp/says"
+  HOME="$_tp" MAINT_TPM_TIMEOUT=30 bash -c '
+    _to() { shift; "$@"; }
+    step() { [ "$1" = "tmux: install new plugins" ] || return 0; shift; o="$("$@" 2>&1)"; echo "rc=$?"; echo "$o"; }
+    . "$1"' _ "$_tp/tpm.bash"
+}
+_tp_self='Installing "tpm"
+  "tpm" download fail
+Already installed "tmux-yank"'
+if out="$(_tp_run 1 "$_tp_self")" && [[ "$out" == rc=0$'\n'*'Already installed "tmux-yank"'* ]]; then
+  pass "maint: TPM failing to clone only itself, with no .git of its own, is not a ✗"
+else
+  fail "maint: a TPM owned by a package manager fails the tmux step on every run (got: ${out//$'\n'/ | })"
+fi
+if out="$(_tp_run 1 "$_tp_self"$'\n  "tmux-yank" download fail')" && [[ "$out" == rc=1$'\n'* ]] &&
+  out="$(_tp_run 1 'FATAL: Tmux Plugin Manager not configured in tmux.conf')" && [[ "$out" == rc=1$'\n'* ]] &&
+  out="$(_tp_run 124 "$_tp_self")" && [[ "$out" == rc=124$'\n'* ]]; then
+  pass "maint: any other plugin failure, a TPM abort or a timeout is still a ✗"
+else
+  fail "maint: a real tmux plugin failure was hidden (got: ${out//$'\n'/ | })"
+fi
+mkdir "$_tp/.config/tmux/plugins/tpm/.git"
+if out="$(_tp_run 1 "$_tp_self")" && [[ "$out" == rc=1$'\n'* ]]; then
+  pass "maint: a TPM that IS a git checkout and cannot be read is still a ✗"
+else
+  fail "maint: a broken TPM checkout was hidden (got: ${out//$'\n'/ | })"
+fi
+unset _tp _tp_self out
+unset -f _tp_run
+
 # ── a record starts its own line, whatever the previous writer left (#919) ────
 # step() pipes each command's RAW output into $LOG, and `echo` in log() emits a trailing
 # newline but no leading one — so a step ending WITHOUT a newline swallowed the front of the

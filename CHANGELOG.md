@@ -29,6 +29,10 @@
   machine without `crontab` it printed `command not found: crontab`, then a ✓, and turned
   automatic updates on, but nothing ever ran. It now stops with an error, and does the same when
   crontab, systemd or launchd refuses the job.
+- **The daily run no longer reports a failed tmux plugin on NixOS** (`maint/dotfiles-maint.sh`).
+  Nix supplies tmux's plugin manager as a read-only copy, which it took for missing, so it
+  tried to download itself and the step ended in ✗ every day. A real plugin failure is still
+  reported.
 - **`up` works on Alpine again** (`zsh/60-update.zsh`). Alpine's setup makes `sudo` an alias for
   `doas`. `up` took the alias for the real program, so every upgrade stopped with
   `command not found: sudo`.
