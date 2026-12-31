@@ -458,6 +458,11 @@ _up_stub zypper doas
 _upcheck "up maps a declared sudo onto doas on a box that has only doas" \
   'PKG_UPGRADE=sudo zypper up' \
   'out=$(up 2>&1); [[ $out == *"RUN: doas zypper up"* ]]'
+# Alpine's OS layer adds `alias sudo=doas` after Core loads. `command -v` answers for an alias,
+# but a function parsed before the alias existed cannot run it: `up` died with exit 127 there.
+_upcheck "up uses doas when sudo is only an alias for it (Alpine's OS layer)" \
+  'PKG_UPGRADE=doas zypper up' \
+  'alias sudo=doas; out=$(up 2>&1); [[ $out == *"RUN: doas zypper up"* ]]'
 _up_stub brew
 _upcheck "up runs an unprefixed verb bare (Homebrew must never be privileged)" \
   'PKG_UPGRADE=brew upgrade' \
