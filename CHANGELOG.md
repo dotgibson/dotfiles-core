@@ -10,6 +10,9 @@
   old. The choice is remembered, so the daily update and later runs stay in the home folder,
   and a re-run upgrades the tools. `up` says the system updates itself there. An OS repo gets
   the flag with this release.
+- **FreeBSD joins the fleet** (`scripts/os-repos.txt`). `dotfiles-FreeBSD` gets every Core
+  release from now on, as a community-maintained repo, and has its own columns in
+  `PORTING-MATRIX.md`.
 - **Undo a home-folder install with one command** (`./bootstrap.sh --home-remove`). It removes
   the tools, links and daily job that `--home-only` set up, takes its block out of
   `~/.bashrc`, and puts back the files it had moved aside. Files you have changed, shell

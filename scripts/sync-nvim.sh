@@ -2,7 +2,7 @@
 # scripts/sync-nvim.sh — vendor dotgibson/dotfiles-nvim into nvim/ and refresh nvim.lock.
 # ──────────────────────────────────────────────────────────────────────────────
 # THE CONSUMER-SIDE HALF of a vendoring contract Core is, for the first time, on the
-# receiving end of. sync-core.sh pushes Core OUT into ten OS repos; this pulls the editor
+# receiving end of. sync-core.sh pushes Core OUT into eleven OS repos; this pulls the editor
 # IN from the one repo that owns it. dotfiles-Offense/scripts/sync-companion.sh is the same
 # shape for the same reason (it vendors offensive/companion from dotgibson/htpx), and this
 # script is deliberately its sibling rather than a mode of sync-core.sh.
