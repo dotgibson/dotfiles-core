@@ -29,6 +29,11 @@
   machine without `crontab` it printed `command not found: crontab`, then a ✓, and turned
   automatic updates on, but nothing ever ran. It now stops with an error, and does the same when
   crontab, systemd or launchd refuses the job.
+- **Signing in to GitHub no longer blocks automatic updates** (`git/gitconfig`). `gh auth login`
+  wrote its settings into `~/.gitconfig`, which is a link into the dotfiles checkout, and the
+  daily job skips every release while the checkout has an edited file. Git now uses `gh`'s
+  login for GitHub out of the box, so `gh` has nothing to write. A machine that already has the
+  edit needs `git restore core/git/gitconfig` once, before it can take this release.
 - **`up` works on Alpine again** (`zsh/60-update.zsh`). Alpine's setup makes `sudo` an alias for
   `doas`. `up` took the alias for the real program, so every upgrade stopped with
   `command not found: sudo`.
