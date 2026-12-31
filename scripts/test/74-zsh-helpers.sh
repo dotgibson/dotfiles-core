@@ -653,6 +653,24 @@ _stgcheck "staged: up on a declarative host runs nixos-rebuild, labelled by the 
 _stgcheck "staged: a declarative host writes the two-line cache (nothing stages there)" \
   "$_DECL_NIX" \
   '_pkgup_refresh; l=("${(@f)$(<$XDG_CACHE_HOME/zsh/pkg-updates)}"); [[ ${#l} -eq 2 ]]'
+# 5b. FreeBSD: a mutable host whose manager, `pkg`, is no rung of the Linux/macOS ladder and
+#    which declares no PROVISIONER, because nothing about it is staged or declarative. `up`
+#    refused there with "none of brew/pacman/… is on PATH" while a complete declaration sat
+#    beside it. Gated on OSTYPE: Termux and Solaris also ship a command called `pkg`.
+_DECL_FBSD='PKG_UPGRADE=freebsd-pkg upgrade
+PKG_COUNT_PENDING=freebsd-pkg pending
+PKG_COUNT_EXIT_TRUSTED=1'
+_up_stub pkg freebsd-pkg
+ln -s "$(command -v mkdir)" "$PMBIN/mkdir" 2>/dev/null
+_stgcheck "freebsd: _pkgup_mgr answers pkg" \
+  "$_DECL_FBSD" \
+  'OSTYPE=freebsd15.2; [[ $(_pkgup_mgr) == pkg ]]'
+_stgcheck "freebsd: a pkg on PATH anywhere else is not taken for FreeBSD's" \
+  "$_DECL_FBSD" \
+  'OSTYPE=linux-android; [[ $(_pkgup_mgr) == none ]]'
+_stgcheck "freebsd: up runs the declared upgrade instead of refusing" \
+  "$_DECL_FBSD" \
+  'OSTYPE=freebsd15.2; out=$(up -y 2>&1); [[ $out == *"RUN: freebsd-pkg upgrade"* && $out != *"is on PATH"* ]]'
 # 6. The probe's contract, which every consumer above leans on: 2 = undeclared, 1 = idle
 #    (exit ≠ the declared status), 0 = staged; the default status is 0.
 _stg_stub 77
