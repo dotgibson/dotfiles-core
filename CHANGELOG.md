@@ -36,6 +36,9 @@
   installed and every run started them again. One of them, `gitcommit`, makes gcc use memory
   without limit, enough to fill the swap of a 4 GB machine. The run waits for the builds now,
   stops any that take too long, and builds with a setting that avoids the runaway.
+- **The tmux bar shows your IP address on FreeBSD** (`tmux/scripts/tmux-netinfo.sh`). The
+  segment asked `ip` or macOS's `ipconfig`, so it stayed blank where only `ifconfig` exists.
+  Bootstrap's by-hand hint for the login shell names FreeBSD's `pw` there too.
 
 ## [v7.25.0] - 2026-12-29
 
