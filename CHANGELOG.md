@@ -39,6 +39,9 @@
 - **The tmux bar shows your IP address on FreeBSD** (`tmux/scripts/tmux-netinfo.sh`). The
   segment asked `ip` or macOS's `ipconfig`, so it stayed blank where only `ifconfig` exists.
   Bootstrap's by-hand hint for the login shell names FreeBSD's `pw` there too.
+- **The daily run no longer waits ten minutes on tmux plugins on FreeBSD**
+  (`maint/dotfiles-maint.sh`). FreeBSD's `timeout` also waits for anything the command leaves
+  running, and the plugin steps leave a tmux server.
 
 ## [v7.25.0] - 2026-12-29
 

@@ -164,10 +164,15 @@ log() {
 have() { command -v "$1" >/dev/null 2>&1; }
 
 # portable timeout (GNU `timeout` / macOS `gtimeout`; else run unbounded)
+# FreeBSD's own `timeout` waits for every process the command left running, not only the
+# command, so a tmux server started by a TPM step held it until the limit. `--foreground`
+# is its way to wait for the command alone.
 _to() {
   local secs="$1"
   shift
-  if have timeout; then
+  if [[ "$OSTYPE" == freebsd* ]] && have timeout; then
+    timeout --foreground "$secs" "$@"
+  elif have timeout; then
     timeout "$secs" "$@"
   elif have gtimeout; then
     gtimeout "$secs" "$@"

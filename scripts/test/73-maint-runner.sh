@@ -560,6 +560,26 @@ else
   skip "maint: neovim step outcome (nvim not available)"
 fi
 
+# FreeBSD's timeout waits for everything the command left running unless told --foreground;
+# every other userland must not get the flag (busybox has none, and GNU's changes who is
+# killed). Both runners carry their own _to, so both are driven.
+for _mf in "$_MAINT_SH" "${_MAINT_SH%/*}/dotfiles-release.sh"; do
+  sed -n '/^_to() {/,/^}/p' "$_mf" >"$_MRT/to-os.bash"
+  # shellcheck disable=SC2016  # the inner bash expands these
+  _mf_got="$(bash -c '
+    have() { command -v "$1" >/dev/null 2>&1; }
+    timeout() { printf "%s;" "$*"; }
+    . "$1"
+    OSTYPE=freebsd15.2; _to 5 cmd arg
+    OSTYPE=linux-gnu; _to 5 cmd arg' _ "$_MRT/to-os.bash" 2>&1)"
+  if [[ "$_mf_got" == "--foreground 5 cmd arg;5 cmd arg;" ]]; then
+    pass "maint: ${_mf##*/} waits for the command alone on FreeBSD (timeout --foreground)"
+  else
+    fail "maint: ${_mf##*/} _to called timeout as '$_mf_got'"
+  fi
+done
+unset _mf _mf_got
+
 # A package probe that TIMES OUT must leave the -1 "we don't know" sentinel, not 0.
 # The old chain was `count=$(_to … <mgr> | grep -c …)`: when timeout SIGTERMs a stalled
 # manager there is no output, grep prints 0, and grep's non-zero status — the pipeline's —
