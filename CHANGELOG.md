@@ -15,7 +15,7 @@
   `PORTING-MATRIX.md`.
 - **The desktop works on FreeBSD** (`linux-desktop/`, `lib/desktop-lib.sh`). The bar reads CPU,
   memory, battery and network without `/proc` or `/sys`, `--desktop` turns on xrdp and the
-  session bus through `rc.conf`, and the left of the bar shows FreeBSD's logo. Shutting down
+  session bus through `rc.conf`, and the bar and the prompt show FreeBSD's logo. Shutting down
   from the power menu asks for your password in a terminal, unless your account may already do
   it. An OS repo gets the desktop once it declares its packages.
 - **Undo a home-folder install with one command** (`./bootstrap.sh --home-remove`). It removes
