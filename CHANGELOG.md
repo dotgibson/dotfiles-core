@@ -19,6 +19,11 @@
   is FreeBSD's own, when `wallpapers-freebsd-kde` is installed. Shutting down from the power
   menu asks for your password in a terminal, unless your account may already do it. An OS repo
   gets the desktop once it declares its packages.
+- **The desktop works on Void Linux** (`linux-desktop/`, `lib/desktop-lib.sh`). `--desktop`
+  enables dbus, elogind and xrdp as runit services, and writes the two xrdp ones, because Void
+  has no xrdp package. The bar shows Void's logo. Void ships no wallpaper, so its
+  logo is drawn in the middle of the dark background; that needs `void-artwork` and
+  `librsvg-utils`. An OS repo gets the desktop once it declares its packages.
 - **Undo a home-folder install with one command** (`./bootstrap.sh --home-remove`). It removes
   the tools, links and daily job that `--home-only` set up, takes its block out of
   `~/.bashrc`, and puts back the files it had moved aside. Files you have changed, shell

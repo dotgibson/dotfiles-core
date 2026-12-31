@@ -344,6 +344,43 @@ STUB
   fi
   unset -f _bd_fbsd
 
+  # Void's runit: written for a source-built xrdp, linked into the default runlevel, started
+  # only while runit runs. A second run changes nothing.
+  mkdir -p "$BD/runit-bin" "$BD/runit/etc/runit/runsvdir/default"
+  # shellcheck disable=SC2016  # expanded by the stub
+  printf '#!/bin/sh\necho "sv $1 ${2##*/}" >>"$SV_LOG"\n[ "$1" = start ] || echo "${SV_SAYS:-run}: $2: (pid 1) 1s"\n' >"$BD/runit-bin/sv"
+  chmod +x "$BD/runit-bin/sv"
+  _bd_runit() {
+    : >"$BD/sv.log"
+    # shellcheck disable=SC2016  # expanded by the child bash
+    BD_OUT="$(PATH="$BD/runit-bin:$PATH" SV_LOG="$BD/sv.log" SV_SAYS="${1:-run}" _BLIB_RUNIT="$BD/runit" bash -c \
+      'source "$1/lib/ux.sh"; source "$1/lib/bootstrap-lib.sh"; source "$1/lib/desktop-lib.sh"; BLIB_SU=""; _blib_xrdp_runit; _blib_desktop_service xrdp absent; blib_failed_count' _ "$HERE" 2>&1)"
+  }
+  if [[ -d /run/systemd/system || -d /run/openrc ]]; then
+    skip "desktop: runit's services (this host has its own service manager)"
+  else
+    _bd_runit
+    if [[ "$BD_OUT" == 0 && ! -s "$BD/sv.log" && -x "$BD/runit/etc/sv/xrdp-sesman/run" && "$(readlink "$BD/runit/etc/runit/runsvdir/default/xrdp")" == /etc/sv/xrdp && ! -L "$BD/runit/etc/runit/runsvdir/default/absent" ]]; then
+      pass "desktop: runit services are written and enabled, and not started while runit is not running"
+    else
+      fail "desktop: runit services, runit not running ($BD_OUT): $(cat "$BD/sv.log")"
+    fi
+    mkdir -p "$BD/runit/run/runit/runsvdir/current"
+    _bd_runit
+    if [[ "$BD_OUT" == 0 && "$(tr '\n' '|' <"$BD/sv.log")" == "sv start xrdp|sv status xrdp|" ]]; then
+      pass "desktop: a running runit starts the service, and a second run keeps the link"
+    else
+      fail "desktop: runit services, runit running ($BD_OUT): $(cat "$BD/sv.log")"
+    fi
+    _bd_runit down
+    if [[ "$BD_OUT" == *"xrdp: could not enable the service"* ]]; then
+      pass "desktop: a runit service that does not stay up is reported"
+    else
+      fail "desktop: a runit service that is down was not reported: $BD_OUT"
+    fi
+  fi
+  unset -f _bd_runit
+
   # ── links-only: wiring, no probe, no provisioning, no escalator demanded ───
   FIX_PROVISION=1 _bd_run links --links-only
   if [[ $BD_RC -eq 0 && "$BD_LOG" == "guard wire_pre wire_post closing:0" ]]; then
