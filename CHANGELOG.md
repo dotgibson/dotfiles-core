@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [v7.26.0] - 2026-12-31
+
 ### Added
 
 - **Install everything inside your home folder, with no admin rights**
