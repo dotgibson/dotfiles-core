@@ -48,7 +48,9 @@ say() { printf '%s\n' "$*"; }
 _to() {
   local secs="$1"
   shift
-  if command -v timeout >/dev/null 2>&1; then
+  if [[ "$OSTYPE" == freebsd* ]] && command -v timeout >/dev/null 2>&1; then
+    timeout --foreground "$secs" "$@" # why: _to in dotfiles-maint.sh
+  elif command -v timeout >/dev/null 2>&1; then
     timeout "$secs" "$@"
   elif command -v gtimeout >/dev/null 2>&1; then
     gtimeout "$secs" "$@"

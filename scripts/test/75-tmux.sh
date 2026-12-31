@@ -79,6 +79,18 @@ out="$(PATH="$TMUXBIN:$PATH" bash "$NETINFO" 2>/dev/null)"
 if [[ "$out" == *"192.168.1.50"* ]]; then
   pass "tmux-netinfo falls back to the LAN pill"
 else fail "tmux-netinfo LAN pill missing (got: $out)"; fi
+# netinfo on FreeBSD: neither `ip` nor `ipconfig`, only route + ifconfig. PATH is the stubs
+# alone, or this host's own `ip` would answer.
+_tmux_stub ifconfig 'case "$1" in "$NI_UP") printf "%s: flags=8843<UP>\n\tinet %s netmask 0xffffff00\n" "$1" "$NI_ADDR" ;; *) exit 1 ;; esac'
+printf '#!/bin/sh\nprintf "   route to: default\\n  interface: vtnet0\\n"\n' >"$TMUXBIN/route"
+chmod +x "$TMUXBIN/route"
+ln -s "$(command -v awk)" "$TMUXBIN/awk"
+_ni_bash="$(command -v bash)"
+out="$(NI_UP=vtnet0 NI_ADDR=10.0.2.15 PATH="$TMUXBIN" "$_ni_bash" "$NETINFO" 2>/dev/null)"
+out2="$(NI_UP=wg0 NI_ADDR=10.9.0.3 PATH="$TMUXBIN" "$_ni_bash" "$NETINFO" 2>/dev/null)"
+if [[ "$out" == *"10.0.2.15"* && "$out2" == *"wg0 10.9.0.3"* ]]; then
+  pass "tmux-netinfo reads ifconfig where there is no ip or ipconfig (FreeBSD)"
+else fail "tmux-netinfo on FreeBSD (LAN: $out, tunnel: $out2)"; fi
 # netinfo: nothing reachable → NOTHING printed (the segment vanishes — the portability
 # contract that keeps it safe to ship to every repo). A non-empty output here is the bug.
 _tmux_stub ip ':'
