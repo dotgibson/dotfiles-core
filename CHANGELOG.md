@@ -34,6 +34,9 @@
 - **Restart and shut down work over RDP** (`linux-desktop/polybar/scripts/power-menu.sh`). When
   the system lets only someone at the machine itself shut it down, the bar's power menu did
   nothing for a person signed in over RDP. It now asks for your password in a terminal.
+- **The terminal draws its symbols over RDP, whatever the system's language**
+  (`lib/desktop-lib.sh`). With no language set, or one that is not installed, the prompt showed
+  question marks in place of its icons. The desktop now falls back to `C.UTF-8`.
 - **`maint-install` no longer says ✓ when nothing was scheduled** (`zsh/55-maint.zsh`). On a
   machine without `crontab` it printed `command not found: crontab`, then a ✓, and turned
   automatic updates on, but nothing ever ran. It now stops with an error, and does the same when

@@ -232,6 +232,12 @@ _blib_desktop_xrdp_session() {
 # An RDP session is not a login shell: read the system profile, find or start a session bus,
 # then run the user's ~/.xsession, or xrdp's own default when there is none.
 [ -r /etc/profile ] && . /etc/profile
+# No language, or one that is not installed, turns every symbol in the terminal into "?".
+if command -v locale >/dev/null 2>&1; then
+  [ "$(locale charmap 2>/dev/null)" = UTF-8 ] || export LANG=C.UTF-8
+else
+  export LANG="${LANG:-C.UTF-8}"
+fi
 if [ -z "$DBUS_SESSION_BUS_ADDRESS" ] && [ -S "${XDG_RUNTIME_DIR:-/nonexistent}/bus" ]; then
   export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
 fi

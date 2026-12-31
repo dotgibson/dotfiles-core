@@ -345,6 +345,18 @@ STUB
   else
     fail "desktop: power-menu.sh with a refusing logind ran: $(cat "$BD/fbsd.log")"
   fi
+  # The RDP session's language: one that is not installed falls back to a UTF-8 one.
+  mkdir -p "$BD/wm-home"
+  # shellcheck disable=SC2016 # $LANG is for the script being written
+  printf '#!/bin/sh\necho "LANG=$LANG"\n' >"$BD/wm-home/.xsession"
+  chmod +x "$BD/wm-home/.xsession"
+  sed -n "/<<'WM'/,/^WM\$/p" "$HERE/lib/desktop-lib.sh" | sed -e '1d;$d' -e '/\/etc\/profile/d' >"$BD/startwm"
+  BD_OUT="$(env -u LC_ALL -u LC_CTYPE HOME="$BD/wm-home" LANG=xx_XX.UTF-8 DBUS_SESSION_BUS_ADDRESS=none sh "$BD/startwm" 2>&1)"
+  if [[ "$BD_OUT" == LANG=C.UTF-8 || "$BD_OUT" == LANG=xx_XX.UTF-8 && -z "$(command -v locale)" ]]; then
+    pass "desktop: an RDP session with a missing language falls back to C.UTF-8"
+  else
+    fail "desktop: an RDP session with a missing language got: $BD_OUT"
+  fi
   : >"$BD/fbsd.log"
   # shellcheck disable=SC2016  # expanded by the child bash
   BD_OUT="$(PATH="$BD/fbsd-bin:$PATH" FBSD_LOG="$BD/fbsd.log" _BLIB_RCD="$BD/fbsd-rcd" bash -c \
