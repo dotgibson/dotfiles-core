@@ -650,7 +650,27 @@ fi
 # holding the tty arm's pipe open after the step itself has finished.
 TPM="$HOME/.config/tmux/plugins/tpm/bin"
 if [[ -x "$TPM/update_plugins" ]]; then
-  step "tmux: install new plugins" _to "$MAINT_TPM_TIMEOUT" "$TPM/install_plugins"
+  if [[ -e "${TPM%/bin}/.git" ]]; then
+    step "tmux: install new plugins" _to "$MAINT_TPM_TIMEOUT" "$TPM/install_plugins"
+  else
+    # TPM counts itself as a plugin, and calls one installed only when `git remote` works in
+    # its folder. Where a package manager supplies it (NixOS links it in from the store) there
+    # is no .git, so it tries to clone itself over that folder and exits 1 on every run. It is
+    # running, so it is plainly installed: forgive that one line, and nothing else. A file and
+    # not a pipe, because a tmux server the installer starts would hold a pipe open.
+    # shellcheck disable=SC2016  # expanded by the inner bash, on purpose
+    step "tmux: install new plugins" _to "$MAINT_TPM_TIMEOUT" bash -c '
+      out="$(mktemp)" || exec "$1"
+      trap "cat \"\$out\"; rm -f \"\$out\"" EXIT
+      "$1" >"$out" 2>&1
+      rc=$?
+      if [ "$rc" = 1 ] && grep -q "\"tpm\" download fail" "$out" &&
+        ! grep -v "\"tpm\" download fail" "$out" | grep -qE "download fail|not writable|FATAL"; then
+        echo "tpm comes from the package manager here, so there is nothing to download" >>"$out"
+        rc=0
+      fi
+      exit "$rc"' dotfiles-maint-tpm "$TPM/install_plugins"
+  fi
   step "tmux: update plugins" _to "$MAINT_TPM_TIMEOUT" "$TPM/update_plugins" all
 fi
 
