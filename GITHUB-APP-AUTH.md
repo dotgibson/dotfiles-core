@@ -247,7 +247,7 @@ PAT outright ("You must authenticate with an access token authorized to a GitHub
 only a job that has already minted the App token can ask. Two now do.
 
 That gap shipped once: `dotfiles-NixOS` joined the fleet in #1064, and the v7.9.0 fan-out
-cloned, audited and synced all ten repos before failing on the tenth push with
+cloned, audited and synced the whole list before failing on its tenth push with
 `Permission to dotgibson/dotfiles-NixOS.git denied to dotgibson-fleet-sync[bot]` (#1071).
 
 **Then it shipped again, on the other kind of install — so read the rule as being about

@@ -27,8 +27,8 @@
 # App is the ONLY auth here: the legacy FLEET_SYNC_TOKEN PAT was deleted when G2 finished
 # (#683), so there is nothing behind it. Two preflights fail loudly, before the first clone:
 # one if the mint did not happen, and one if the App's INSTALLATION does not cover every
-# repo in scripts/os-repos.txt — the scope mismatch that let the v7.9.0 fan-out sync all ten
-# repos and 403 pushing to the tenth (#1071). `check_only: true` runs just those and stops.
+# repo in scripts/os-repos.txt — the scope mismatch that let the v7.9.0 fan-out sync the
+# whole list and 403 on its last push (#1071). `check_only: true` runs just those and stops.
 #
 # NB: workflow_run + workflow_dispatch triggers only take effect once this file is on
 # the default branch (GitHub reads both from main, never from a feature branch). After

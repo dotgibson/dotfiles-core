@@ -1,6 +1,6 @@
 # Release Strategy
 
-How and when changes ship across the twelve-repo fleet. This is the **policy
+How and when changes ship across the thirteen-repo fleet. This is the **policy
 layer** that ties together the machinery already in the tree — `core.version`,
 `scripts/release.sh`, `scripts/sync-core.sh`, the `core.lock` provenance stamp,
 `scripts/fleet-drift.sh`, and the weekly bots — into one cadence, one tagging
@@ -167,8 +167,8 @@ Why a weekly ceiling, and not a calendar or no limit at all:
   contained by releasing often, and a week of `main` is still a release with a handful of
   entries that can be reasoned about and rolled back in minutes.
 - **The cost that is left is human, and it is per release.** Each release opens one sync
-  PR per repo in `scripts/os-repos.txt` (ten today). Before the upkeep tiers, every one of
-  them was a hand merge — 130 sync PRs in the 90 days to 2026-12-15. Six of the ten now
+  PR per repo in `scripts/os-repos.txt` (eleven today). Before the upkeep tiers, every one of
+  them was a hand merge — 130 sync PRs in the 90 days to 2026-12-15. Seven of the eleven now
   merge themselves (below), which leaves **four hand merges per release**; the ceiling
   caps that at four a week, where the September bursts ran to dozens.
 - **Nothing urgent pays for the ceiling.** The four out-of-band triggers are exactly the
@@ -186,7 +186,7 @@ and each release reaches them differently:
 | Tier | Repos | Sync PR | Behind the canary? |
 | --- | --- | --- | --- |
 | **Full upkeep** | `dotfiles-MacBook`, `dotfiles-Debian`, `dotfiles-Offense`, `dotfiles-Defense` | merged by hand, canary first (§3) | yes |
-| **Community-maintained** | `dotfiles-Arch`, `-Fedora`, `-NixOS`, `-Alpine`, `-Gentoo`, `-openSUSE` (`# community` in `scripts/os-repos.txt`) | auto-merges (squash) once that repo's required checks pass | **no** |
+| **Community-maintained** | `dotfiles-Arch`, `-Fedora`, `-NixOS`, `-Alpine`, `-Gentoo`, `-openSUSE`, `-FreeBSD` (`# community` in `scripts/os-repos.txt`) | auto-merges (squash) once that repo's required checks pass | **no** |
 
 `dotfiles-Windows` is in neither row: it vendors no `core/`, so no sync PR reaches it, and
 a Core change it should mirror is ported by hand in PowerShell — and its own caller bump
@@ -195,10 +195,10 @@ is the one no gate catches (`RELEASE-RUNBOOK.md`, the major-release cost list).
 Three consequences for cadence:
 
 - **The community tier is the fastest path for an out-of-band fix.** A security patch
-  lands on six repos with nobody touching them, as soon as their checks are green; the
+  lands on seven repos with nobody touching them, as soon as their checks are green; the
   hand-merged four are the ones to chase.
 - **The community tier is not behind the canary.** Auto-merge fires when the fan-out
-  opens the PR, not after `dotfiles-MacBook` has baked, so for those six the gates are
+  opens the PR, not after `dotfiles-MacBook` has baked, so for those seven the gates are
   the release PR's CI and the fan-out's own fleet-cloned audit — nothing else. That is
   why every release, out-of-band ones included, must be green before it is tagged — and
   why running the fleet-fed checks before the tag, with the siblings cloned
@@ -206,7 +206,7 @@ Three consequences for cadence:
   the release PR's own CI skips them, and the fan-out does not.
 - **Rolling a community repo back means releasing forward.** Re-pulling an older tag by
   hand (§3, step 5) still works, but the next fan-out will auto-merge over it; the
-  durable fix is a patch release, which those six take by themselves.
+  durable fix is a patch release, which those seven take by themselves.
 
 ### SemVer, mapped to dotfiles
 

@@ -35,16 +35,16 @@
 # nothing and is short of nothing. Both numbers are given, because conflating them is how
 # `blib_user_bindirs_on_path` got written up as 8/9 when seven repos call it.
 #
-# THE DENOMINATOR IS THE FLEET, so it moved to 10 when dotfiles-NixOS arrived (#1064) —
-# and the numerators moved with it, because NixOS is in every row below and a blib_main
-# caller is credited with the whole contract. Six exemptions, all named in the case
-# further down: Defense x4, MacBook x2. Measured:
-#   blib_resolve_su 9/10 (+1 exempt = 10/10 compliant) ·
-#   blib_sudo_keepalive_start 8/10 (+2 exempt = 10/10 compliant) ·
-#   blib_user_bindirs_on_path 8/10 (+1 exempt = 9/10 compliant — MacBook is short, not exempt) ·
-#   blib_note_fail 9/10 (+1 exempt = 10/10 compliant) · blib_failures_report 10/10 ·
-#   blib_wire_summary 9/10 (MacBook short) · blib_install_core_guard 10/10 · BLIB_DRY 10/10 ·
-#   blib_main 9/10 (+1 exempt = 10/10 compliant)
+# THE DENOMINATOR IS THE FLEET, so it moved to 10 when dotfiles-NixOS arrived (#1064) and to
+# 11 with dotfiles-FreeBSD — and the numerators moved with it, because both are in every row
+# below and a blib_main caller is credited with the whole contract. Six exemptions, all named
+# in the case further down: Defense x4, MacBook x2. Measured:
+#   blib_resolve_su 10/11 (+1 exempt = 11/11 compliant) ·
+#   blib_sudo_keepalive_start 9/11 (+2 exempt = 11/11 compliant) ·
+#   blib_user_bindirs_on_path 9/11 (+1 exempt = 10/11 compliant — MacBook is short, not exempt) ·
+#   blib_note_fail 10/11 (+1 exempt = 11/11 compliant) · blib_failures_report 11/11 ·
+#   blib_wire_summary 10/11 (MacBook short) · blib_install_core_guard 11/11 · BLIB_DRY 11/11 ·
+#   blib_main 10/11 (+1 exempt = 11/11 compliant)
 #   (Defense piloted the driver, dotgibson/dotfiles-Defense#292; Fedora and Debian followed
 #   the same day — dotgibson/dotfiles-Fedora#181, dotgibson/dotfiles-Debian#78 — and openSUSE
 #   the next, dotgibson/dotfiles-openSUSE#186, declaring its exit-2-on-any-miss contract
@@ -118,15 +118,15 @@ else
   # than in bootstrap-lib.sh so the rationale lives with the check that reports it;
   # VENDORING.md carries the human contract.
   _ha_ledger='
-blib_resolve_su          dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Fedora dotfiles-Gentoo dotfiles-MacBook dotfiles-NixOS dotfiles-Offense dotfiles-openSUSE
-blib_sudo_keepalive_start dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Fedora dotfiles-Gentoo dotfiles-NixOS dotfiles-Offense dotfiles-openSUSE
-blib_user_bindirs_on_path dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Fedora dotfiles-Gentoo dotfiles-NixOS dotfiles-Offense dotfiles-openSUSE
-blib_note_fail           dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Fedora dotfiles-Gentoo dotfiles-MacBook dotfiles-NixOS dotfiles-Offense dotfiles-openSUSE
-blib_failures_report     dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Defense dotfiles-Fedora dotfiles-Gentoo dotfiles-MacBook dotfiles-NixOS dotfiles-Offense dotfiles-openSUSE
-blib_wire_summary        dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Defense dotfiles-Fedora dotfiles-Gentoo dotfiles-NixOS dotfiles-Offense dotfiles-openSUSE
-blib_install_core_guard  dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Defense dotfiles-Fedora dotfiles-Gentoo dotfiles-MacBook dotfiles-NixOS dotfiles-Offense dotfiles-openSUSE
-BLIB_DRY                 dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Defense dotfiles-Fedora dotfiles-Gentoo dotfiles-MacBook dotfiles-NixOS dotfiles-Offense dotfiles-openSUSE
-blib_main                dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Defense dotfiles-Fedora dotfiles-Gentoo dotfiles-NixOS dotfiles-Offense dotfiles-openSUSE
+blib_resolve_su          dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Fedora dotfiles-FreeBSD dotfiles-Gentoo dotfiles-MacBook dotfiles-NixOS dotfiles-Offense dotfiles-openSUSE
+blib_sudo_keepalive_start dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Fedora dotfiles-FreeBSD dotfiles-Gentoo dotfiles-NixOS dotfiles-Offense dotfiles-openSUSE
+blib_user_bindirs_on_path dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Fedora dotfiles-FreeBSD dotfiles-Gentoo dotfiles-NixOS dotfiles-Offense dotfiles-openSUSE
+blib_note_fail           dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Fedora dotfiles-FreeBSD dotfiles-Gentoo dotfiles-MacBook dotfiles-NixOS dotfiles-Offense dotfiles-openSUSE
+blib_failures_report     dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Defense dotfiles-Fedora dotfiles-FreeBSD dotfiles-Gentoo dotfiles-MacBook dotfiles-NixOS dotfiles-Offense dotfiles-openSUSE
+blib_wire_summary        dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Defense dotfiles-Fedora dotfiles-FreeBSD dotfiles-Gentoo dotfiles-NixOS dotfiles-Offense dotfiles-openSUSE
+blib_install_core_guard  dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Defense dotfiles-Fedora dotfiles-FreeBSD dotfiles-Gentoo dotfiles-MacBook dotfiles-NixOS dotfiles-Offense dotfiles-openSUSE
+BLIB_DRY                 dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Defense dotfiles-Fedora dotfiles-FreeBSD dotfiles-Gentoo dotfiles-MacBook dotfiles-NixOS dotfiles-Offense dotfiles-openSUSE
+blib_main                dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Defense dotfiles-Fedora dotfiles-FreeBSD dotfiles-Gentoo dotfiles-NixOS dotfiles-Offense dotfiles-openSUSE
 '
   _ha_checked=0
   _ha_missing=0

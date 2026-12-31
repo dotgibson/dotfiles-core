@@ -440,18 +440,25 @@ else
   _fc_count "the eleven-repo system count is not a fan-out claim" 0
 
   # A number that is not a count of repos at all.
-  _fc_setup 'Core fans out to all ten OS repos, and 8 of them ship a Makefile.'
+  _fc_setup 'Core fans out to all ten OS repos, and 8 of them ship a Makefile.' # core:fanout-fixture
   _fc_count "a correct claim followed by an unrelated number stays clean" 0
 
   # THE POSITIVE CONTROL. A gate whose clean cases all pass because it matches nothing is
   # the failure mode these fixtures exist to rule out.
-  _fc_setup 'A change here fans out to all ten OS repos, so the bar is high.'
+  _fc_setup 'A change here fans out to all ten OS repos, so the bar is high.' # core:fanout-fixture
   _fc_count "a correct claim is clean" 0
   if [[ -n "$(_core_fanout_count_hits "$_fc_" 9)" ]]; then
     pass "fan-out count: the same correct-at-10 claim IS a finding when the fleet lists 9 (the check reads the list, not a constant)"
   else
-    fail "fan-out count: a ten-repo claim went clean against a fleet of 9 — the number is hardcoded, so the gate cannot follow os-repos.txt"
+    fail "fan-out count: a claim of ten went clean against a fleet of 9 — the number is hardcoded, so the gate cannot follow os-repos.txt"
   fi
+
+  # nvim/ IS EXCLUDED: it is vendored from dotfiles-nvim, so a count in it cannot be fixed here.
+  _fc_setup 'nothing here'
+  mkdir -p "$_fc_/nvim"
+  printf '%s\n' '-- Core vendors into eight OS repos' >"$_fc_/nvim/spec.lua" # core:fanout-fixture
+  git -C "$_fc_" add -A >/dev/null 2>&1
+  _fc_count "a claim in the vendored editor is dotfiles-nvim's to fix, not a finding here" 0
 
   # CHANGELOG IS EXCLUDED: it records what was true when written, and rewriting old entries
   # to match today's fleet would be a lie about what shipped.
