@@ -220,7 +220,7 @@ jobs:
       #
       # A BLIND CHECK WARNS, IT DOES NOT BLOCK (rc 3). Everywhere else in the fleet "cannot
       # read is never a pass" — but .github/workflows/fleet-app-scope.yml is where that has to
-      # be loud, because a preflight that reds on its own blindness denies all ten repos their
+      # be loud, because a preflight that reds on its own blindness denies all eleven repos their
       # PR, which is worse than the one-repo failure the loop below is built to tolerate (see
       # its "NEVER let one repo's failure deny the others" note). An unreachable TARGET (rc 1)
       # is different: that push cannot succeed, so it is fatal here.
