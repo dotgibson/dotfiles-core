@@ -13,7 +13,18 @@ close() {
 
 # systemd's systemctl, or elogind's loginctl on an OpenRC box (Alpine, Gentoo)
 power() {
-  if command -v systemctl >/dev/null 2>&1; then systemctl "$1"; else loginctl "$1"; fi
+  if [[ "$OSTYPE" == freebsd* ]]; then bsd_power "$1"
+  elif command -v systemctl >/dev/null 2>&1; then systemctl "$1"; else loginctl "$1"; fi
+}
+
+# FreeBSD has no logind: only root and the `operator` group may shut the machine down, and that
+# group can also read every raw disk, so the setup does not add anyone to it. Without that
+# right, or a sudo rule that needs no password, ask for the password in a terminal.
+bsd_power() {
+  local how=-p
+  [[ "$1" == reboot ]] && how=-r
+  { shutdown "$how" now || sudo -n shutdown "$how" now; } >/dev/null 2>&1 ||
+    alacritty -T "$1" -e sudo shutdown "$how" now
 }
 
 case "${1:-toggle}" in
