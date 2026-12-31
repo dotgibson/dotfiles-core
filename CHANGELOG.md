@@ -20,6 +20,10 @@
 
 ### Fixed
 
+- **`maint-install` no longer says ✓ when nothing was scheduled** (`zsh/55-maint.zsh`). On a
+  machine without `crontab` it printed `command not found: crontab`, then a ✓, and turned
+  automatic updates on, but nothing ever ran. It now stops with an error, and does the same when
+  crontab, systemd or launchd refuses the job.
 - **`up` works on Alpine again** (`zsh/60-update.zsh`). Alpine's setup makes `sudo` an alias for
   `doas`. `up` took the alias for the real program, so every upgrade stopped with
   `command not found: sudo`.

@@ -144,6 +144,29 @@ ucheck "maint: systemd timer+service render with a valid OnCalendar" \
 ucheck "maint: cron line renders as a valid 5-field schedule with the runner quoted" \
   "source '$UI'; source '$MNT'; _maint_scheduler() { echo cron }; maint-install 09:30 >/dev/null 2>&1; [[ -f \"\$CRON_CAPTURE\" ]] || exit 1; grep -qE '^30 09 \* \* \* .*dotfiles-maint\.sh'\\'' # dotfiles-maint\$' \"\$CRON_CAPTURE\"" \
   PATH="$SCHEDBIN:$PATH" CRON_CAPTURE="$SANDBOX/cron.captured"
+# A SCHEDULE THAT WAS NOT SAVED MUST NOT READ AS SAVED. On a systemd Gentoo box declared as
+# cron, maint-install printed `command not found: crontab`, then ✓, then turned automatic
+# updates on, and nothing ever ran. Each arm: non-zero, no ✓, and _maint_auto_on not reached.
+MFBIN="$SANDBOX/mfbin"
+mkdir -p "$MFBIN"
+for s in systemctl launchctl crontab; do
+  printf '#!/bin/sh\ncase "$*" in *enable*|load*|-) cat >/dev/null 2>&1 </dev/null; exit 1 ;; esac\n' >"$MFBIN/$s"
+  chmod +x "$MFBIN/$s"
+done
+_MFT='_maint_auto_on() { print AUTO-ON }; out="$(maint-install --auto 09:30 2>&1)"; rc=$?; ((rc != 0)) && [[ "$out" == *"nothing is scheduled"* && "$out" != *AUTO-ON* && "$out" != *"installed for"* ]]'
+mkdir -p "$SANDBOX/nobin" # an empty PATH: the one way to have no crontab on every CI host
+ucheck "maint-install: no crontab command is a failure, not a ✓" \
+  "source '$UI'; source '$MNT'; _maint_scheduler() { echo cron }; $_MFT" \
+  PATH="$SANDBOX/nobin"
+ucheck "maint-install: a crontab that refuses the entry is a failure, not a ✓" \
+  "source '$UI'; source '$MNT'; _maint_scheduler() { echo cron }; $_MFT" \
+  PATH="$MFBIN:$PATH"
+ucheck "maint-install: a timer systemd will not enable is a failure, not a ✓" \
+  "source '$UI'; source '$MNT'; ${_MSD}; $_MFT" \
+  PATH="$MFBIN:$PATH" XDG_CONFIG_HOME="$SANDBOX/mf-systemd"
+ucheck "maint-install: a job launchd will not load is a failure, not a ✓" \
+  "source '$UI'; source '$MNT'; ${_MLD}; $_MFT" \
+  PATH="$MFBIN:$PATH" HOME="$SANDBOX/mf-launchd"
 # launchd: the plist must be WELL-FORMED XML (plistlib parses it) with the rendered
 # Hour/Minute — the one artifact that's silent text the other gates never inspect. Needs
 # python3 (stdlib plistlib); skip gracefully otherwise, like the linters above.
