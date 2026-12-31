@@ -50,6 +50,10 @@
 - **The daily run says so when a Neovim syntax parser does not build** (`maint/dotfiles-maint.sh`).
   It logged a ✓ and left new highlight rules on an old parser, which can make Neovim's `:` line
   print an error on every key.
+- **The daily run no longer reports a failed tmux plugin on NixOS** (`maint/dotfiles-maint.sh`).
+  Nix supplies tmux's plugin manager as a read-only copy, which it took for missing, so it
+  tried to download itself and the step ended in ✗ every day. A real plugin failure is still
+  reported.
 - **The daily run repairs a half-installed Neovim syntax parser** (`maint/dotfiles-maint.sh`).
   Closing Neovim while one was still building left it without its version file, and that one
   gap stopped every parser from updating, every day.
