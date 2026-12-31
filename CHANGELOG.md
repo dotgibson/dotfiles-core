@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [v7.26.1] - 2026-12-31
+
 ### Added
 
 - **Void Linux joins the fleet** (`scripts/os-repos.txt`). `dotfiles-Void` gets every Core
@@ -12,6 +14,12 @@
   process running for every repo that is touched, including each tmux, zsh and Neovim plugin: 74
   of them, about 389 MB, on a new Bazzite machine. For one big repo, turn it on there with
   `git config core.fsmonitor true`. Processes already running stop at the next restart.
+
+- **The editor moves to dotfiles-nvim v1.1.2** (`nvim.lock`, was v1.1.1). On a new machine it
+  installs its language servers, formatters and linters by itself again, and leaves out the ones
+  that cannot install there. Opening a file whose linter is not installed no longer stops on an
+  error
+  ([dotfiles-nvim v1.1.2](https://github.com/dotgibson/dotfiles-nvim/releases/tag/v1.1.2)).
 
 ### Fixed
 
