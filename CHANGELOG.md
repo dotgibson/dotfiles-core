@@ -19,6 +19,11 @@
   is FreeBSD's own, when `wallpapers-freebsd-kde` is installed. Shutting down from the power
   menu asks for your password in a terminal, unless your account may already do it. An OS repo
   gets the desktop once it declares its packages.
+- **The desktop works on Void Linux** (`linux-desktop/`, `lib/desktop-lib.sh`). `--desktop`
+  enables dbus, elogind and xrdp as runit services, and writes the two xrdp ones, because Void
+  has no xrdp package. The bar shows Void's logo. Void ships no wallpaper, so its
+  logo is drawn in the middle of the dark background; that needs `void-artwork` and
+  `librsvg-utils`. An OS repo gets the desktop once it declares its packages.
 - **Undo a home-folder install with one command** (`./bootstrap.sh --home-remove`). It removes
   the tools, links and daily job that `--home-only` set up, takes its block out of
   `~/.bashrc`, and puts back the files it had moved aside. Files you have changed, shell
@@ -26,6 +31,12 @@
 
 ### Fixed
 
+- **Restart and shut down work over RDP** (`linux-desktop/polybar/scripts/power-menu.sh`). When
+  the system lets only someone at the machine itself shut it down, the bar's power menu did
+  nothing for a person signed in over RDP. It now asks for your password in a terminal.
+- **The terminal draws its symbols over RDP, whatever the system's language**
+  (`lib/desktop-lib.sh`). With no language set, or one that is not installed, the prompt showed
+  question marks in place of its icons. The desktop now falls back to `C.UTF-8`.
 - **`maint-install` no longer says ✓ when nothing was scheduled** (`zsh/55-maint.zsh`). On a
   machine without `crontab` it printed `command not found: crontab`, then a ✓, and turned
   automatic updates on, but nothing ever ran. It now stops with an error, and does the same when

@@ -267,7 +267,7 @@ FIX
 
   # FreeBSD has no /proc, /sys or logind. bash takes OSTYPE from the environment, so stubs of
   # its commands drive the same scripts here. Output is trimmed from a real 15.2 machine's shape.
-  mkdir -p "$BD/fbsd-bin" "$BD/fbsd-rcd" "$BD/fbsd-run"
+  mkdir -p "$BD/fbsd-bin" "$BD/fbsd-rcd" "$BD/fbsd-run" "$BD/runit-bin"
   cat >"$BD/fbsd-bin/sysctl" <<'STUB'
 #!/bin/sh
 shift
@@ -331,6 +331,32 @@ STUB
   else
     fail "desktop: FreeBSD power-menu.sh ran: $(cat "$BD/fbsd.log")"
   fi
+  # On Linux logind refuses the same to someone signed in over RDP.
+  # shellcheck disable=SC2016  # expanded by the stub
+  printf '#!/bin/sh\necho "systemctl $*" >>"$FBSD_LOG"\nexit "${SYSTEMCTL_RC:-0}"\n' >"$BD/runit-bin/systemctl"
+  chmod +x "$BD/runit-bin/systemctl"
+  : >"$BD/fbsd.log"
+  for BD_OUT in 0 1; do
+    PATH="$BD/runit-bin:$BD/fbsd-bin:$PATH" OSTYPE=linux-gnu XDG_RUNTIME_DIR="$BD/fbsd-run" FBSD_LOG="$BD/fbsd.log" \
+      SYSTEMCTL_RC="$BD_OUT" bash "$HERE/linux-desktop/polybar/scripts/power-menu.sh" poweroff
+  done
+  if [[ "$(tr '\n' '|' <"$BD/fbsd.log")" == "systemctl --no-ask-password poweroff|systemctl --no-ask-password poweroff|sudo -n systemctl --no-ask-password poweroff|alacritty -T poweroff -e sudo systemctl --no-ask-password poweroff|" ]]; then
+    pass "desktop: the power menu asks for the password when logind refuses, as it does over RDP"
+  else
+    fail "desktop: power-menu.sh with a refusing logind ran: $(cat "$BD/fbsd.log")"
+  fi
+  # The RDP session's language: one that is not installed falls back to a UTF-8 one.
+  mkdir -p "$BD/wm-home"
+  # shellcheck disable=SC2016 # $LANG is for the script being written
+  printf '#!/bin/sh\necho "LANG=$LANG"\n' >"$BD/wm-home/.xsession"
+  chmod +x "$BD/wm-home/.xsession"
+  sed -n "/<<'WM'/,/^WM\$/p" "$HERE/lib/desktop-lib.sh" | sed -e '1d;$d' -e '/\/etc\/profile/d' >"$BD/startwm"
+  BD_OUT="$(env -u LC_ALL -u LC_CTYPE HOME="$BD/wm-home" LANG=xx_XX.UTF-8 DBUS_SESSION_BUS_ADDRESS=none sh "$BD/startwm" 2>&1)"
+  if [[ "$BD_OUT" == LANG=C.UTF-8 || "$BD_OUT" == LANG=xx_XX.UTF-8 && -z "$(command -v locale)" ]]; then
+    pass "desktop: an RDP session with a missing language falls back to C.UTF-8"
+  else
+    fail "desktop: an RDP session with a missing language got: $BD_OUT"
+  fi
   : >"$BD/fbsd.log"
   # shellcheck disable=SC2016  # expanded by the child bash
   BD_OUT="$(PATH="$BD/fbsd-bin:$PATH" FBSD_LOG="$BD/fbsd.log" _BLIB_RCD="$BD/fbsd-rcd" bash -c \
@@ -343,6 +369,43 @@ STUB
     fail "desktop: FreeBSD services ($BD_OUT): $(cat "$BD/fbsd.log")"
   fi
   unset -f _bd_fbsd
+
+  # Void's runit: written for a source-built xrdp, linked into the default runlevel, started
+  # only while runit runs. A second run changes nothing.
+  mkdir -p "$BD/runit-bin" "$BD/runit/etc/runit/runsvdir/default"
+  # shellcheck disable=SC2016  # expanded by the stub
+  printf '#!/bin/sh\necho "sv $1 ${2##*/}" >>"$SV_LOG"\n[ "$1" = start ] || echo "${SV_SAYS:-run}: $2: (pid 1) 1s"\n' >"$BD/runit-bin/sv"
+  chmod +x "$BD/runit-bin/sv"
+  _bd_runit() {
+    : >"$BD/sv.log"
+    # shellcheck disable=SC2016  # expanded by the child bash
+    BD_OUT="$(PATH="$BD/runit-bin:$PATH" SV_LOG="$BD/sv.log" SV_SAYS="${1:-run}" _BLIB_RUNIT="$BD/runit" bash -c \
+      'source "$1/lib/ux.sh"; source "$1/lib/bootstrap-lib.sh"; source "$1/lib/desktop-lib.sh"; BLIB_SU=""; _blib_xrdp_runit; _blib_desktop_service xrdp absent; blib_failed_count' _ "$HERE" 2>&1)"
+  }
+  if [[ -d /run/systemd/system || -d /run/openrc ]]; then
+    skip "desktop: runit's services (this host has its own service manager)"
+  else
+    _bd_runit
+    if [[ "$BD_OUT" == 0 && ! -s "$BD/sv.log" && -x "$BD/runit/etc/sv/xrdp-sesman/run" && "$(readlink "$BD/runit/etc/runit/runsvdir/default/xrdp")" == /etc/sv/xrdp && ! -L "$BD/runit/etc/runit/runsvdir/default/absent" ]]; then
+      pass "desktop: runit services are written and enabled, and not started while runit is not running"
+    else
+      fail "desktop: runit services, runit not running ($BD_OUT): $(cat "$BD/sv.log")"
+    fi
+    mkdir -p "$BD/runit/run/runit/runsvdir/current"
+    _bd_runit
+    if [[ "$BD_OUT" == 0 && "$(tr '\n' '|' <"$BD/sv.log")" == "sv start xrdp|sv status xrdp|" ]]; then
+      pass "desktop: a running runit starts the service, and a second run keeps the link"
+    else
+      fail "desktop: runit services, runit running ($BD_OUT): $(cat "$BD/sv.log")"
+    fi
+    _bd_runit down
+    if [[ "$BD_OUT" == *"xrdp: could not enable the service"* ]]; then
+      pass "desktop: a runit service that does not stay up is reported"
+    else
+      fail "desktop: a runit service that is down was not reported: $BD_OUT"
+    fi
+  fi
+  unset -f _bd_runit
 
   # ── links-only: wiring, no probe, no provisioning, no escalator demanded ───
   FIX_PROVISION=1 _bd_run links --links-only

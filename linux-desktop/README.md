@@ -60,7 +60,7 @@ Files under `~/.config/dotfiles/`, one value each; press `alt-shift-r` after a c
 | --- | --- | --- |
 | `desktop-dpi` | `120` = 125%, `144` = 150%, `192` = 200% | `DOTFILES_DESKTOP_DPI` |
 | `desktop-resolution` | `1920x1080`, or `auto` for the display's preferred mode | `DOTFILES_DESKTOP_RES` |
-| `desktop-wallpaper` | a path to a picture; default is the distro's own, or one drawn from the palette | — |
+| `desktop-wallpaper` | a path to a picture; default is the distro's own (on Void, its logo on the dark background), or one drawn from the palette | — |
 | `desktop-logo` | `dotgibson` for the dotgibson mark at the left of the bar; default is the distro's logo | — |
 | `desktop-terminal` | `ghostty` or `alacritty`; default is by GL, as in the table above | — |
 
