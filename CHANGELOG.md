@@ -24,6 +24,15 @@
   `~/.bashrc`, and puts back the files it had moved aside. Files you have changed, shell
   history and plugin data are kept and named. `--dry-run` lists everything first.
 
+### Changed
+
+- **The editor moves to dotfiles-nvim v1.1.1** (`nvim.lock`, was v1.1.0). Opening Neovim can
+  no longer fill a small machine's memory while it builds the `gitcommit` parser. A box that
+  cannot build parsers skips them instead of showing an error for each one, the `:` line stops
+  erroring on openSUSE, Mason stops retrying tools it cannot install, and snippets with regex
+  transforms work on FreeBSD
+  ([dotfiles-nvim v1.1.1](https://github.com/dotgibson/dotfiles-nvim/releases/tag/v1.1.1)).
+
 ### Fixed
 
 - **`maint-install` no longer says ✓ when nothing was scheduled** (`zsh/55-maint.zsh`). On a
