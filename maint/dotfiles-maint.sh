@@ -681,6 +681,17 @@ if have nvim; then
   # and update() ERRORS on the first such file, so one of them stopped every parser updating, every
   # day. Those are reinstalled first.
   #
+  # BUILDS NOBODY WAITS FOR. Loading nvim-treesitter runs the editor config, which starts an
+  # install for every parser that is MISSING and does not wait. +qa! then closed nvim over them:
+  # the compilers ran on with no parent, their parsers were never installed, and the next run
+  # started them all again. So the "parser builds" arm waits until nvim has no download or
+  # compile left as a child (1 s of quiet, because one install is several processes in a row).
+  # Out of time, it stops them, compiler included, and fails the step.
+  #
+  # CFLAGS: `tree-sitter build` adds -Wall unless CFLAGS is set, and with -Wall gcc 13 and 15 use
+  # memory without limit on the gitcommit parser (past 3 GB and climbing, against 0.6 GB without).
+  # -O2 is what tree-sitter passes anyway. Set inside this session, so no other step inherits it.
+  #
   # MASON needs the require() too, and that is a FIX, not ceremony. mason.nvim is a dependency
   # of nvim-lspconfig/conform/nvim-lint, all of which load on buffer events that never fire in a
   # headless session — so :MasonUpdate did not exist here and `+silent! MasonUpdate` swallowed
@@ -688,9 +699,10 @@ if have nvim; then
   # require("mason") pulls it in through lazy's require shim first, so the command exists.
   step "neovim: Lazy sync / TSUpdate / MasonUpdate" \
     _to "$MAINT_NVIM_TIMEOUT" nvim --headless \
-    -c 'lua _G.__maint_fail = {}; _G.__maint_try = function(n, f) local ok, e = pcall(f); if not ok then table.insert(_G.__maint_fail, n .. ": " .. tostring(e)) end end' \
+    -c 'lua if (vim.env.CFLAGS or "") == "" then vim.env.CFLAGS = "-O2" end; _G.__maint_fail = {}; _G.__maint_try = function(n, f) local ok, e = pcall(f); if not ok then table.insert(_G.__maint_fail, n .. ": " .. tostring(e)) end end' \
     -c 'lua __maint_try("Lazy sync", function() vim.cmd("Lazy! sync") end)' \
     -c 'lua __maint_try("TSUpdate", function() local ts = require("nvim-treesitter"); local p = require("nvim-treesitter.config").get_installed("parsers"); local ms = (tonumber(vim.env.MAINT_TS_TIMEOUT) or 300) * 1000; if #p == 0 then return end; local info = require("nvim-treesitter.config").get_install_dir("parser-info"); local half = vim.tbl_filter(function(l) return not vim.uv.fs_stat(vim.fs.joinpath(info, l .. ".revision")) end, p); if #half > 0 and ts.install(half, { force = true }):wait(ms) == false then error("could not repair: " .. table.concat(half, ", "), 0) end; if ts.update(p):wait(ms) == false then error("a parser did not build", 0) end end)' \
+    -c 'lua __maint_try("parser builds", function() local s = tonumber(vim.env.MAINT_TS_TIMEOUT) or 300; local kids = vim.api.nvim_get_proc_children; local function builds() return vim.tbl_filter(function(c) local p = vim.api.nvim_get_proc(c); return type(p) == "table" and vim.tbl_contains({ "curl", "tar", "tree-sitter" }, p.name) end, kids(vim.fn.getpid())) end; local quiet; if vim.wait(s * 1000, function() if #builds() > 0 then quiet = nil; return false end; quiet = quiet or vim.uv.hrtime(); return vim.uv.hrtime() - quiet >= 1e9 end, 200) then return end; local function stop(pid) for _, c in ipairs(kids(pid)) do stop(c) end; vim.uv.kill(pid, "sigterm") end; vim.tbl_map(stop, builds()); error("still building after " .. s .. "s, stopped", 0) end)' \
     -c 'lua __maint_try("MasonUpdate", function() require("mason"); vim.cmd("MasonUpdate") end)' \
     -c 'lua local f = _G.__maint_fail; if f == nil or #f > 0 then io.stderr:write("maint: neovim: " .. (f and table.concat(f, " | ") or "the setup -c never ran") .. "\n"); vim.cmd("cq") end' \
     "+qa!"

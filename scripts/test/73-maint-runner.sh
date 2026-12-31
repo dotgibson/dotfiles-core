@@ -512,6 +512,36 @@ if have nvim; then
       fi
       unset _MRT_INFO
 
+      # A build NOBODY waits for (the editor config starts one per missing parser) must be over
+      # before nvim quits, or its compiler outlives the run. The stub starts one the same way and
+      # names it tree-sitter, since what a real child is called differs by OS.
+      _ts_left='lua vim.api.nvim_get_proc = function() return { name = "tree-sitter" } end; package.preload["nvim-treesitter"] = function() vim.system({ "sh", "-c", vim.env._MRT_BUILD }); return {} end; package.preload["nvim-treesitter.config"] = function() return { get_installed = function() return {} end } end; package.preload["mason"] = function() return {} end'
+      env -u CFLAGS _MRT_BUILD='sleep 1; printf %s "$CFLAGS" >"$_MRT_OUT"' _MRT_OUT="$_MRT/built" \
+        nvim --clean --headless \
+        --cmd "$_ts_left" --cmd "$_lazy_stub" --cmd "$_mason_stub" \
+        "${_nvarms[@]}" >/dev/null 2>&1
+      _nv_left=$?
+      if ((_nv_left == 0)) && [[ "$(cat "$_MRT/built" 2>/dev/null)" == "-O2" ]]; then
+        pass "maint: neovim waits for a parser build it was not told about, and builds without -Wall"
+      else
+        fail "maint: neovim quit over a running parser build, or built without CFLAGS (rc=$_nv_left)"
+      fi
+
+      # Out of time: the build is stopped, and so is what IT started (tree-sitter's compiler).
+      MAINT_TS_TIMEOUT=1 _MRT_BUILD='sleep 60 & echo $! >"$_MRT_OUT"; wait' _MRT_OUT="$_MRT/cc.pid" \
+        nvim --clean --headless \
+        --cmd "$_ts_left" --cmd "$_lazy_stub" --cmd "$_mason_stub" \
+        "${_nvarms[@]}" >"$_MRT/nvim-slow.out" 2>&1
+      _nv_slow=$?
+      _cc_pid="$(cat "$_MRT/cc.pid" 2>/dev/null)"
+      if ((_nv_slow != 0)) && grep -q 'parser builds: still building after 1s, stopped' "$_MRT/nvim-slow.out" &&
+        [[ -n "$_cc_pid" ]] && ! kill -0 "$_cc_pid" 2>/dev/null; then
+        pass "maint: a parser build that runs out of time is stopped, with its compiler"
+      else
+        fail "maint: a slow parser build is left running or not reported (rc=$_nv_slow)"
+        [[ -n "$_cc_pid" ]] && kill "$_cc_pid" 2>/dev/null
+      fi
+
       if ((_nv_ok == 0)); then
         pass "maint: the neovim step still exits 0 when every arm runs"
       else
