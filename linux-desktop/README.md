@@ -3,7 +3,7 @@
 The Linux twin of the Mac's AeroSpace + JankyBorders + sketchybar + Ghostty and the
 Windows host's GlazeWM + Zebar + Windows Terminal: tiled windows with a coloured border
 ring, the three-island bar up top, a translucent Tokyo Night terminal. The same files on
-every distro; only the package names differ, and those live in each OS repo.
+every distro, and on FreeBSD; only the package names differ, and those live in each OS repo.
 
 Off by default. On an OS repo that supports it:
 

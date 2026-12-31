@@ -12,7 +12,9 @@ if [[ "${1:-}" == --dropdown ]]; then
   i3-msg -q '[class="^(dropdown|com\.dotgibson\.dropdown)$"] scratchpad show' 2>/dev/null && exit
   # none yet: start one, unless the last press is still starting it (exec below keeps the pid)
   pidfile="${XDG_RUNTIME_DIR:-$HOME/.cache}/dropdown${DISPLAY:-}.pid"
-  read -r pid 2>/dev/null <"$pidfile" && grep -qE 'bash|term|ghostty|alacritty' "/proc/$pid/comm" 2>/dev/null && exit
+  read -r pid 2>/dev/null <"$pidfile" &&
+    { cat "/proc/$pid/comm" 2>/dev/null || ps -o comm= -p "$pid" 2>/dev/null; } | # FreeBSD has no /proc
+    grep -qE 'bash|term|ghostty|alacritty' && exit
   echo $$ >"$pidfile"
 fi
 here="$(dirname "$(readlink -f "$0")")"

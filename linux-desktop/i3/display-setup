@@ -101,6 +101,7 @@ for id in $os_ids; do
   arch) logo=$'\357\214\203' ;;
   opensuse* | suse) logo=$'\357\214\224' ;;
   alpine) logo=$'\357\214\200' ;;
+  freebsd) logo=$'\357\214\214' ;;
   gentoo) logo=$'\357\214\215' ;;
   nixos) logo=$'\357\214\223' ;;
   *) continue ;;

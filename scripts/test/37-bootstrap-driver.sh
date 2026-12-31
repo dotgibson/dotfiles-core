@@ -265,6 +265,85 @@ FIX
   fi
   unset _bd_caps _bd_stub
 
+  # FreeBSD has no /proc, /sys or logind. bash takes OSTYPE from the environment, so stubs of
+  # its commands drive the same scripts here. Output is trimmed from a real 15.2 machine's shape.
+  mkdir -p "$BD/fbsd-bin" "$BD/fbsd-rcd" "$BD/fbsd-run"
+  cat >"$BD/fbsd-bin/sysctl" <<'STUB'
+#!/bin/sh
+shift
+for k; do
+  case "$k" in
+    kern.cp_time) echo "${CP_TIME:-100 0 100 0 800}" ;;
+    vm.stats.vm.v_page_count) echo 1000 ;;
+    hw.pagesize) echo 4096 ;;
+    vm.stats.vm.v_free_count) echo 100 ;;
+    vm.stats.vm.v_inactive_count) echo 80 ;;
+    vm.stats.vm.v_laundry_count) echo 20 ;;
+    kstat.zfs.misc.arcstats.size) [ -z "${ARC:-}" ] || echo "$ARC" ;;
+    hw.acpi.battery.life) [ -z "${BAT:-}" ] || echo "${BAT% *}" ;;
+    hw.acpi.battery.state) [ -z "${BAT:-}" ] || echo "${BAT#* }" ;;
+  esac
+done
+STUB
+  # shellcheck disable=SC2016  # expanded by the stubs
+  {
+    printf '#!/bin/sh\nprintf "   route to: default\\n  interface: em0\\n"\n' >"$BD/fbsd-bin/route"
+    printf '#!/bin/sh\necho "Name Mtu Network Address Ipkts Ierrs Idrop Ibytes Opkts Oerrs Obytes Coll"\necho "$2 1500 <Link#1> ${MAC-58:9c:fc:00:00:01} 9 0 0 ${RX:-1000} 8 0 ${TX:-2000} 0"\n' >"$BD/fbsd-bin/netstat"
+    printf '#!/bin/sh\necho "sysrc $*" >>"$FBSD_LOG"\n' >"$BD/fbsd-bin/sysrc"
+    printf '#!/bin/sh\necho "service $*" >>"$FBSD_LOG"\n[ "$2" = start ] && : >"$FBSD_LOG.$1"\n[ -e "$FBSD_LOG.$1" ]\n' >"$BD/fbsd-bin/service"
+    printf '#!/bin/sh\necho "shutdown $*" >>"$FBSD_LOG"\nexit "${SHUTDOWN_RC:-0}"\n' >"$BD/fbsd-bin/shutdown"
+    printf '#!/bin/sh\necho "sudo $*" >>"$FBSD_LOG"\nexit 1\n' >"$BD/fbsd-bin/sudo"
+    printf '#!/bin/sh\necho "alacritty $*" >>"$FBSD_LOG"\n' >"$BD/fbsd-bin/alacritty"
+    printf '#!/bin/sh\nexit 0\n' >"$BD/fbsd-rcd/xrdp-sesman"
+  }
+  chmod +x "$BD/fbsd-bin/"* "$BD/fbsd-rcd/xrdp-sesman"
+  _bd_fbsd() { # <script> [args…] — one bar script as FreeBSD would run it
+    local s="$1"
+    shift
+    PATH="$BD/fbsd-bin:$PATH" OSTYPE=freebsd15.2 XDG_RUNTIME_DIR="$BD/fbsd-run" FBSD_LOG="$BD/fbsd.log" \
+      bash "$HERE/linux-desktop/polybar/scripts/$s" "$@" 2>&1
+  }
+  _bd_fbsd load.sh cpu >/dev/null
+  # +50 busy of +100 since the call before
+  BD_OUT="$(CP_TIME="125 5 110 10 850" _bd_fbsd load.sh cpu)|$(_bd_fbsd load.sh memory)|$(ARC=1638400 _bd_fbsd load.sh memory)"
+  BD_OUT="$BD_OUT|$(_bd_fbsd load.sh battery)|$(BAT="-1 7" _bd_fbsd load.sh battery)|$(BAT="55 1" _bd_fbsd load.sh battery)|$(BAT="90 2" _bd_fbsd load.sh battery)"
+  if [[ "$BD_OUT" == *" 50"*"|"*" 80"*"|"*" 40"*"|||"*" 55"*"|"*" 90"* ]]; then
+    pass "desktop: the bar's cpu, memory and battery readouts work on FreeBSD"
+  else
+    fail "desktop: FreeBSD load.sh: $BD_OUT"
+  fi
+  _bd_fbsd net.sh >/dev/null
+  sleep 1
+  BD_OUT="$(RX=99999000 TX=2000 _bd_fbsd net.sh)|$(MAC='' RX=99999000 TX=2000 _bd_fbsd net.sh)"
+  # shellcheck disable=SC2016  # expanded by the child bash
+  if ! bash -c '[ -n "${EPOCHREALTIME:-}" ]'; then
+    skip "desktop: FreeBSD's network readout (it needs bash 5, and this one is older)"
+  elif [[ "$BD_OUT" == *↓[0-9]*M\ ↑0B\|*↓0B\ ↑0B ]]; then
+    pass "desktop: the bar's network readout works on FreeBSD, with or without a hardware address"
+  else
+    fail "desktop: FreeBSD net.sh: $BD_OUT"
+  fi
+  : >"$BD/fbsd.log"
+  _bd_fbsd power-menu.sh poweroff
+  SHUTDOWN_RC=1 _bd_fbsd power-menu.sh reboot
+  if [[ "$(tr '\n' '|' <"$BD/fbsd.log")" == "shutdown -p now|shutdown -r now|sudo -n shutdown -r now|alacritty -T reboot -e sudo shutdown -r now|" ]]; then
+    pass "desktop: FreeBSD's power menu shuts down directly, or asks for the password in a terminal"
+  else
+    fail "desktop: FreeBSD power-menu.sh ran: $(cat "$BD/fbsd.log")"
+  fi
+  : >"$BD/fbsd.log"
+  # shellcheck disable=SC2016  # expanded by the child bash
+  BD_OUT="$(PATH="$BD/fbsd-bin:$PATH" FBSD_LOG="$BD/fbsd.log" _BLIB_RCD="$BD/fbsd-rcd" bash -c \
+    'source "$1/lib/ux.sh"; source "$1/lib/bootstrap-lib.sh"; source "$1/lib/desktop-lib.sh"; BLIB_SU=""; _blib_desktop_service xrdp-sesman absent; blib_failed_count' _ "$HERE" 2>&1)"
+  if [[ -d /run/systemd/system || -d /run/openrc ]]; then
+    skip "desktop: FreeBSD's services (this host has its own service manager)"
+  elif [[ "$BD_OUT" == 0 && "$(tr '\n' '|' <"$BD/fbsd.log")" == "sysrc xrdp_sesman_enable=YES|service xrdp-sesman status|service xrdp-sesman start|service xrdp-sesman status|" ]]; then
+    pass "desktop: FreeBSD services are enabled in rc.conf and started; an absent one is skipped"
+  else
+    fail "desktop: FreeBSD services ($BD_OUT): $(cat "$BD/fbsd.log")"
+  fi
+  unset -f _bd_fbsd
+
   # ── links-only: wiring, no probe, no provisioning, no escalator demanded ───
   FIX_PROVISION=1 _bd_run links --links-only
   if [[ $BD_RC -eq 0 && "$BD_LOG" == "guard wire_pre wire_post closing:0" ]]; then
