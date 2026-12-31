@@ -41,6 +41,9 @@
 - **`up` works on FreeBSD** (`zsh/60-update.zsh`). It only looked for the Linux and macOS package
   managers, so it stopped with "no supported package manager found", and the daily "updates
   available" line never appeared.
+- **`up` works on Void Linux** (`zsh/60-update.zsh`). It did not know Void's package manager,
+  xbps, so it stopped with "no supported package manager found". The prompt also shows Void's
+  logo.
 - **`maint-install --auto` no longer ends in a red `pkttyagent` error** on a box without polkit,
   such as a plain Debian. The setup had worked; loginctl was looking for a password helper that
   root does not need.
