@@ -920,7 +920,7 @@ blib_wire_summary() {
 # No readable core.lock (Core itself, an unsynced checkout): nothing to compare against,
 # so no stamp. Returns 0 either way — a stamp is a record, never a reason to fail a run.
 blib_write_relink_stamp() {
-  local dotfiles="$1" mode="$2" lock line k v sha="" tag="" ver="" libver="" dir stamp tmp body old pend
+  local dotfiles="$1" mode="$2" lock line k v sha="" tag="" ver="" libver="" dir stamp tmp body old pend rc=0
   lock="$dotfiles/core.lock"
   [[ -r "$lock" ]] || return 0
   # Physical path: the zsh reader derives the checkout from a :A-resolved symlink, so a
@@ -933,11 +933,14 @@ blib_write_relink_stamp() {
   # An automatic update that needed this full run left a note asking for it; this was it.
   pend="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles-maint/bootstrap-pending"
   if [[ "$mode" == full && -s "$pend" ]]; then
-    # `|| true`: grep exits 1 when this was the note's only line, the usual case, and under the
-    # caller's `set -e` that killed the run here, before the note was cleared or the stamp written.
-    body="$(grep -vxF "$dotfiles/bootstrap.sh" "$pend" || true)"
-    printf '%s' "${body:+$body
+    # grep exits 1 when this was the note's only line, the usual case: caught here, or the
+    # caller's `set -e` ends the run before the note is cleared or the stamp written. 2 is a
+    # read error, where the note may name other checkouts and is left alone.
+    body="$(grep -vxF "$dotfiles/bootstrap.sh" "$pend" 2>/dev/null)" || rc=$?
+    if ((rc < 2)); then
+      printf '%s' "${body:+$body
 }" >"$pend"
+    fi
   fi
   while IFS= read -r line || [[ -n "$line" ]]; do
     case "$line" in \#* | "") continue ;; esac

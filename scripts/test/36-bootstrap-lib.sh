@@ -981,7 +981,7 @@ _rs_note="$_rs/state/dotfiles-maint/bootstrap-pending"
 mkdir -p "${_rs_note%/*}"
 _rs_repo="$(cd "$_rs/repo" && pwd -P)"
 _rs_full() {
-  XDG_STATE_HOME="$_rs/state" HOME="$_rs" bash -c '
+  BLIB_DRY=0 XDG_STATE_HOME="$_rs/state" HOME="$_rs" bash -c '
     set -eEuo pipefail
     . "$1/lib/bootstrap-lib.sh"
     blib_write_relink_stamp "$2" "$3"
