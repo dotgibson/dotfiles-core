@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [v7.27.0] - 2027-01-01
+
 ### Added
 
 - **Android (Termux), OpenBSD and NetBSD join the fleet** (`scripts/os-repos.txt`).
@@ -16,6 +18,9 @@
   GitHub starts winding them down on 2027-08-02 and stops them on 2027-11-29.
 - **The Alpine test runs on Alpine 3.25** (`.github/workflows/ci.yml`). Support for 3.21 ended on
   2026-11-01.
+- **The editor moves to dotfiles-nvim v1.1.3** (`nvim.lock`, was v1.1.2). The first start on a new
+  machine no longer stops at `-- More --`, and Mason skips the tools that cannot run on Android
+  ([dotfiles-nvim v1.1.3](https://github.com/dotgibson/dotfiles-nvim/releases/tag/v1.1.3)).
 
 ### Fixed
 
