@@ -465,14 +465,15 @@ _here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 #
 # It is exported by a zsh startup file, and no scheduler reads those: systemd, cron and launchd
 # all start this with it unset. So where it is unset, ask the shell that sets it. A shell that
-# does not answer counts as not offline, which is what unset always meant.
+# does not answer counts as not offline, which is what unset always meant. A login shell, so
+# that .zprofile and .zlogin count too.
 _ask_offline() {
   local _own=() _ans
   if [[ -n "${DOTFILES_OFFLINE+x}" ]] || ! have zsh; then return 0; fi
   have setsid && _own=(setsid)
   # shellcheck disable=SC2016  # for that shell to expand, not this one
   _ans="$(DOTFILES_NO_AUTOTMUX=1 _to 60 ${_own[@]+"${_own[@]}"} \
-    zsh -i -c 'print -r -- "offline=${DOTFILES_OFFLINE:-0}"' </dev/null 2>/dev/null)"
+    zsh -l -i -c 'print -r -- "offline=${DOTFILES_OFFLINE:-0}"' </dev/null 2>/dev/null)"
   case "$_ans" in *offline=1*) export DOTFILES_OFFLINE=1 ;; esac
 }
 if [[ "${MAINT_RESTARTED:-0}" != 1 ]]; then

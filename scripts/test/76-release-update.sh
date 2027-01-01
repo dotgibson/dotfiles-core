@@ -138,6 +138,29 @@ else
   fail "undo: reached past the last run: $out"
 fi
 
+# A bad release that cannot be put back, because its own relink left an edited file. The refs
+# are the way out, so neither this run nor a later one may drop them when box updates.
+printf '#!/bin/sh\ncase "$0" in */role/*) echo edit >>"%s/role/version"; exit 1 ;; esac\n' "$_RU" >"$_RU/work/bootstrap.sh"
+_ru_release v0.12.0
+_rug "$_RU/work" push -q "$_RU/role-origin" main v0.12.0 2>/dev/null
+_ru_stuck="$(git -C "$_RU/role" rev-parse HEAD)"
+out="$(_ru_run update)"
+_ru_ok "undo: one checkout updates while the other cannot be put back" v0.12.0 "role: could NOT go back" "$out"
+_ru_release v0.13.0
+out="$out$(_ru_run update)"
+if [[ "$(_ru_at)" == v0.13.0 && "$(git -C "$_RU/role" rev-parse -q --verify refs/dotfiles/before-update)" == "$_ru_stuck" ]]; then
+  pass "undo: a checkout that could not go back keeps the ref its message names"
+else
+  fail "undo: a checkout that could not go back lost its ref: $out"
+fi
+git -C "$_RU/role" checkout -q -- version
+out="$(_ru_run undo)"
+if [[ "$(git -C "$_RU/role" rev-parse HEAD)" == "$_ru_stuck" ]] && ! git -C "$_RU/role" config --local --get dotfiles.stuckAt >/dev/null; then
+  pass "undo: and undo works there once the edit is gone"
+else
+  fail "undo: did not recover the stuck checkout: $out"
+fi
+
 # A scheduler reads no zsh startup file, so the runner asks the shell for DOTFILES_OFFLINE.
 if have zsh && sed -n '/^_ask_offline() {/,/^}/p' "$HERE/maint/dotfiles-maint.sh" >"$_RU/ask.bash" && [[ -s "$_RU/ask.bash" ]]; then
   mkdir -p "$_RU/zd"
@@ -154,6 +177,15 @@ if have zsh && sed -n '/^_ask_offline() {/,/^}/p' "$HERE/maint/dotfiles-maint.sh
     fail "offline: a scheduled run missed it (got $(_ru_ask), and $(_ru_ask DOTFILES_OFFLINE=0) where 0 was set)"
   fi
   : >"$_RU/zd/.zshrc"
+  for _ru_f in .zprofile .zlogin; do
+    printf 'export DOTFILES_OFFLINE=1\n' >"$_RU/zd/$_ru_f"
+    if [[ "$(_ru_ask)" == 1 ]]; then
+      pass "offline: a scheduled run finds it in $_ru_f"
+    else
+      fail "offline: a scheduled run missed it in $_ru_f"
+    fi
+    rm -f "$_RU/zd/$_ru_f"
+  done
   if [[ "$(_ru_ask)" == unset ]]; then
     pass "offline: a box that does not set it is not offline"
   else
