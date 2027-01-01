@@ -479,8 +479,11 @@ _ask_offline() {
 }
 if [[ "${MAINT_RESTARTED:-0}" != 1 ]]; then
   log "═══════════ dotfiles-maint start ($(uname -s) $(hostname 2>/dev/null)) ═══════════"
-  _ask_offline
-  [[ "${DOTFILES_OFFLINE:-0}" != 1 ]] || log "DOTFILES_OFFLINE is set: no dotfiles release and no Mason upgrades"
+fi
+# After a restart too: the runner that restarted this one may be older than the question.
+_ask_offline
+[[ "${DOTFILES_OFFLINE:-0}" != 1 ]] || log "DOTFILES_OFFLINE is set: no dotfiles release and no Mason upgrades"
+if [[ "${MAINT_RESTARTED:-0}" != 1 ]]; then
   if [[ "$MAINT_RELEASE" == 1 && "${DOTFILES_OFFLINE:-0}" != 1 ]]; then
     # No _to here: the script bounds each of its own steps, and killing it between the move
     # and the relink would leave the box half updated.
