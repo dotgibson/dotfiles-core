@@ -527,7 +527,7 @@ if have nvim; then
       _nv_bad=$?
 
       # Negative: a parser does not build. nvim-treesitter raises nothing; its task returns false.
-      _ts_bad='lua package.preload["nvim-treesitter"] = function() return { update = function() return { wait = function() return false end } end } end; package.preload["nvim-treesitter.config"] = function() return { get_installed = function() return { "vimdoc" } end, get_install_dir = function() return vim.env._MRT_INFO end } end; package.preload["mason"] = function() return {} end'
+      _ts_bad='lua package.preload["nvim-treesitter"] = function() return { update = function() return { wait = function() return false end } end } end; package.preload["nvim-treesitter.parsers"] = function() return { vimdoc = { install_info = {} } } end; package.preload["nvim-treesitter.config"] = function() return { get_installed = function() return { "vimdoc" } end, norm_languages = function(l) return l end, get_install_dir = function() return vim.env._MRT_INFO end } end; package.preload["mason"] = function() return {} end'
       mkdir -p "$_MRT/parser-info"
       : >"$_MRT/parser-info/vimdoc.revision"
       export _MRT_INFO="$_MRT/parser-info"
@@ -542,14 +542,16 @@ if have nvim; then
       fi
 
       # A half-installed parser (no .revision file) makes the real update() throw, so it must be
-      # reinstalled BEFORE the update — and only it, never the healthy ones.
-      _ts_half='lua local log = function(s) local f = io.open(vim.env._MRT_INFO .. "/calls", "a"); f:write(s .. "\n"); f:close() end; local task = { wait = function() return true end }; package.preload["nvim-treesitter"] = function() return { install = function(l, o) log("install " .. table.concat(l, ",") .. " " .. tostring(o.force)); return task end, update = function(l) log("update " .. table.concat(l, ",")); return task end } end; package.preload["nvim-treesitter.config"] = function() return { get_installed = function() return { "vimdoc", "sql" } end, get_install_dir = function() return vim.env._MRT_INFO end } end; package.preload["mason"] = function() return {} end'
+      # reinstalled BEFORE the update — and only it, never the healthy ones. So must one it NEEDS
+      # (c here), but not a language that is only rules (ecma), which never has that file.
+      # sql is one the config adds itself, through User TSUpdate.
+      _ts_half='lua local log = function(s) local f = io.open(vim.env._MRT_INFO .. "/calls", "a"); f:write(s .. "\n"); f:close() end; local task = { wait = function() return true end }; package.preload["nvim-treesitter"] = function() return { install = function(l, o) log("install " .. table.concat(l, ",") .. " " .. tostring(o.force)); return task end, update = function(l) log("update " .. table.concat(l, ",")); return task end } end; package.preload["nvim-treesitter.parsers"] = function() local p = { install_info = {} }; return { vimdoc = p, c = p, ecma = {} } end; vim.api.nvim_create_autocmd("User", { pattern = "TSUpdate", callback = function() require("nvim-treesitter.parsers").sql = { install_info = {} } end }); package.preload["nvim-treesitter.config"] = function() return { get_installed = function() return { "vimdoc", "sql" } end, norm_languages = function() return { "vimdoc", "sql", "c", "ecma" } end, get_install_dir = function() return vim.env._MRT_INFO end } end; package.preload["mason"] = function() return {} end'
       nvim --clean --headless \
         --cmd "$_ts_half" --cmd "$_lazy_stub" --cmd "$_mason_stub" \
         "${_nvarms[@]}" >/dev/null 2>&1
       _nv_half=$?
-      if ((_nv_half == 0)) && [[ "$(cat "$_MRT/parser-info/calls" 2>/dev/null)" == $'install sql true\nupdate vimdoc,sql' ]]; then
-        pass "maint: a half-installed parser is reinstalled before the update"
+      if ((_nv_half == 0)) && [[ "$(cat "$_MRT/parser-info/calls" 2>/dev/null)" == $'install sql,c true\nupdate vimdoc,sql' ]]; then
+        pass "maint: a half-installed parser, or one it needs, is reinstalled before the update"
       else
         fail "maint: a half-installed parser is not repaired first (rc=$_nv_half)"
       fi
