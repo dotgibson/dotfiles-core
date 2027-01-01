@@ -67,6 +67,9 @@ _w=0
 _spool="\${XDG_DATA_HOME}/stub-spool"
 case "$mode" in
   yes) _w=1 ;;
+  mixed) [[ "\${ATUIN_DAEMON__ENABLED:-false}" == true && -e "\${ATUIN_DAEMON__SOCKET_PATH:-}" ]] || _w=1 ;;
+  warns)
+    if [[ "\${ATUIN_DAEMON__ENABLED:-false}" == true ]]; then echo "history not saved" >&2; else _w=1; fi ;;
   off-only|badid|corrupt) [[ "\${ATUIN_DAEMON__ENABLED:-false}" == true ]] || _w=1 ;;
   stops)
     # Two daemon-off writes are allowed: the seed (which creates the DB) and the opening
@@ -271,19 +274,23 @@ assert d["premise"] == "discard", d["premise"]
 
     # 6b. THE STAND-DOWN BOUNDARY (#1342). At or above CORE_ATUIN_DISCARD_FIXED_AT the guard
     #     is already off, so `moved` there is settled and must not be re-filed every week, and
-    #     `holds` there is the alarm. Below it, and with no boundary line, nothing changes.
+    #     `holds` there is the alarm. So is a `moved` that still lost a row: one arm of several
+    #     saving, or a loss that now warns. Below it, and with no boundary line, nothing changes.
     _mkstub atuin-keeps-20 yes 18.20.0
     _mkstub atuin-loses-20 off-only 18.20.0
+    _mkstub atuin-mixed-20 mixed 18.20.0
+    _mkstub atuin-warns-20 warns 18.20.0
     for _case in keeps:18.20.0:moved:false loses:18.20.0:holds:true \
+      mixed:18.20.0:moved:true warns:18.20.0:moved:true \
       keeps:18.21.0:moved:true loses:18.21.0:holds:false keeps::moved:true loses::holds:false; do
       IFS=: read -r _sbstub _sbat _sbwant _sbfind <<<"$_case"
       printf '# CORE_ATUIN_GUARD_VERIFIED_AGAINST=18.19.0\n' >"$_vrepo/zsh/00-tools.zsh"
       [[ -z "$_sbat" ]] || printf '# CORE_ATUIN_DISCARD_FIXED_AT=%s\n' "$_sbat" >>"$_vrepo/zsh/00-tools.zsh"
       _vout="$(CORE_COLOR=never "$_vrepo/scripts/research/verify-atuin-guard.sh" --atuin "$_vstub/atuin-${_sbstub}-20" --json 2>&1)"
       if [[ "$(_v_verdict "$_vout")" == "$_sbwant" && "$_vout" == *"\"finding\":${_sbfind},"* ]]; then
-        pass "atuin verify: ${_sbwant} on 18.20.0 with the stand-down at ${_sbat:-<unset>} → finding=${_sbfind}"
+        pass "atuin verify: ${_sbstub} (${_sbwant}) on 18.20.0 with the stand-down at ${_sbat:-<unset>} → finding=${_sbfind}"
       else
-        fail "atuin verify: ${_sbwant} with the stand-down at ${_sbat:-<unset>} must give finding=${_sbfind} (got: $_vout)"
+        fail "atuin verify: ${_sbstub} (${_sbwant}) with the stand-down at ${_sbat:-<unset>} must give finding=${_sbfind} (got: $_vout)"
       fi
     done
 

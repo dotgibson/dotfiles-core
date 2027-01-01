@@ -622,12 +622,23 @@ read_standdown() {
   return 0
 }
 
-# is_finding — does this verdict ask a human for anything? Above the stand-down version the
-# two answers swap: `moved` is what the guard already assumes, and `holds` means atuin is
-# losing history again on the very versions the guard no longer watches.
+# all_saved — did every arm keep its entry, cleanly, with nothing replayed afterwards? `moved`
+# alone does not say so: it also covers one arm of four saving, or a loss that now warns.
+# stderr is not asked about, because a saved row with a warning is still a saved row.
+all_saved() {
+  local n
+  ((${#ARM_NAME[@]})) && [[ "${DRAIN_DELTA:-}" == 1 ]] || return 1
+  for ((n = 0; n < ${#ARM_NAME[@]}; n++)); do
+    [[ "${ARM_RC[n]}/${ARM_DELTA[n]}/${ARM_IDOK[n]}" == 0/1/1 ]] || return 1
+  done
+}
+
+# is_finding — does this verdict ask a human for anything? At or above the stand-down version
+# the guard assumes every entry is saved, so only that is settled: `holds` there, or a `moved`
+# that lost anything, means atuin is losing history on the versions the guard no longer watches.
 is_finding() {
   case "${VERDICT}/${STANDDOWN}" in
-  moved/at-or-above) return 1 ;;
+  moved/at-or-above) ! all_saved ;;
   holds/at-or-above) return 0 ;;
   holds/*) return 1 ;;
   *) return 0 ;;
@@ -2083,12 +2094,14 @@ emit_report() {
       fi
     done
     printf '\n'
-    case "${PREMISE}/${VERDICT}/${STANDDOWN}" in
+    local state="$STANDDOWN"
+    [[ "$state" == at-or-above ]] && is_finding && state=broken
+    case "${PREMISE}/${VERDICT}/${state}" in
     discard/moved/at-or-above)
       printf 'Nothing new, and no action needed. The guard already stands down on this version: `zsh/00-tools.zsh` compares atuin with `CORE_ATUIN_DISCARD_FIXED_AT`, and this release is at or above it.\n\n'
       ;;
-    discard/holds/at-or-above)
-      printf '**This atuin loses history again when its daemon is down, and the shell guard does not protect it.** The guard stands down at or above `CORE_ATUIN_DISCARD_FIXED_AT` in `zsh/00-tools.zsh`, because those releases were measured saving the row locally. This one does not. Re-measure by hand; if it repeats, the stand-down needs an upper bound, in both the comment line and the `_CORE_ATUIN_DISCARD_FIXED_AT` check.\n\n'
+    discard/moved/broken | discard/holds/broken)
+      printf '**This atuin does not cleanly save every entry when its daemon is down, and the shell guard does not protect it.** The guard stands down at or above `CORE_ATUIN_DISCARD_FIXED_AT` in `zsh/00-tools.zsh`, because those releases were measured saving the row locally. This one did not in at least one arm above. Re-measure by hand; if it repeats, the stand-down needs an upper bound, in both the comment line and the `_CORE_ATUIN_DISCARD_FIXED_AT` check.\n\n'
       ;;
     discard/moved/*)
       printf 'The premise `_core_atuin_daemon_guard` rests on has changed, so the rationale block in `zsh/00-tools.zsh` is now overclaiming. Decide deliberately whether the guard should be **retired**, **version-gated**, or **reshaped** — and weigh it as an eight-repo change: retiring it removes a `precmd` hook from every interactive shell in the fleet. Re-measure by hand before deciding; do not act on this report alone.\n\n'
