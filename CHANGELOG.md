@@ -20,6 +20,15 @@
   (`maint/dotfiles-maint.sh`). Some syntax parsers need another one (C++ needs C). On a new
   machine the second could still be building, and the whole parser update stopped with an error.
   It is now finished first, like any other half-installed parser.
+- **The scheduled daily run respects `DOTFILES_OFFLINE`** (`maint/dotfiles-maint.sh`). It is set
+  in a zsh startup file, which no scheduler reads, so only `maint-run` ever saw it. The runner
+  now asks the shell, and an offline box also skips the Mason upgrades.
+- **`maint-run --undo` takes back only the last update** (`maint/dotfiles-release.sh`). With two
+  checkouts on a box, it could also revert one that was last updated weeks before.
+- **`maint-install 07:00 --auto` is refused** instead of setting the time and dropping `--auto`,
+  and `--auto` says so where the package manager runs through `doas` (`zsh/55-maint.zsh`).
+- **A Mason tool that times out ends that step** (`maint/mason-upgrade.lua`), so the next tool no
+  longer builds beside it.
 - **`./bootstrap.sh` finishes after an automatic update that asked for it**
   (`lib/bootstrap-lib.sh`). When the daily update's note named only that one repo, the run
   stopped at its last step with exit 1 and no message, so the note stayed and every new shell
