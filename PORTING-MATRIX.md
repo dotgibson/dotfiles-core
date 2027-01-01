@@ -1584,7 +1584,7 @@ The two mechanics behind that table are the part worth reading. Alpine backporte
 behaviour a `# min:` floor is supposed to reward.
 
 Fedora reaches that floor by the opposite mechanic, and it is the one crossing with a date
-on it. F45 branched from Rawhide on 2026-08-11 and went GA on **2026-10-20**. F43/F44 sit at
+on it. F45 branched from Rawhide on 2026-08-11 and went GA on **2026-11-03**. F43/F44 sit at
 1.8.1-3 with nothing in updates-testing, so they never cross at all: on this lane you clear
 the floor by **upgrading release**, where Alpine's stables cleared it **in place**. Same
 floor, opposite mechanics, and neither is visible in `jq --version` — which is why this
