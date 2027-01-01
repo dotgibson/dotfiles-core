@@ -938,8 +938,8 @@ blib_write_relink_stamp() {
     # read error, where the note may name other checkouts and is left alone.
     body="$(grep -vxF "$dotfiles/bootstrap.sh" "$pend" 2>/dev/null)" || rc=$?
     if ((rc < 2)); then
-      printf '%s' "${body:+$body
-}" >"$pend"
+      { printf '%s' "${body:+$body
+}" >"$pend"; } 2>/dev/null || blib_warn "could not update $pend — it will keep asking for this run"
     fi
   fi
   while IFS= read -r line || [[ -n "$line" ]]; do

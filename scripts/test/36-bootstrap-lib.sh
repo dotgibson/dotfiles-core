@@ -1003,6 +1003,20 @@ if [[ "$_rs_out" == *reached-the-end* && "$(cat "$_rs_note")" == /elsewhere/boot
 else
   fail "relink stamp: another checkout's pending note was lost: $(cat "$_rs_note") $_rs_out"
 fi
+# A note that cannot be rewritten costs a warning, not the run. Root writes through 0444.
+printf '%s\n' "$_rs_repo/bootstrap.sh" >"$_rs_note"
+chmod 444 "$_rs_note"
+rm -f "$_rs_f"
+if [[ -w "$_rs_note" ]]; then
+  skip "relink stamp: an unwritable pending note (this user writes through 0444)"
+else
+  _rs_out="$(_rs_full full)"
+  if [[ "$_rs_out" == *"could not update"*reached-the-end* ]] && grep -qx 'mode=full' "$_rs_f"; then
+    pass "relink stamp: a pending note that cannot be rewritten warns and the run still stamps"
+  else
+    fail "relink stamp: an unwritable pending note stopped the run: $_rs_out"
+  fi
+fi
 rm -rf "$_rs"
 unset _rs _rs_f _rs_at _rs_note _rs_repo _rs_out
 unset -f _rs_run _rs_full
