@@ -9,6 +9,10 @@
 
 ### Fixed
 
+- **The daily update no longer fails on a parser Neovim is still building**
+  (`maint/dotfiles-maint.sh`). Some syntax parsers need another one (C++ needs C). On a new
+  machine the second could still be building, and the whole parser update stopped with an error.
+  It is now finished first, like any other half-installed parser.
 - **`./bootstrap.sh` finishes after an automatic update that asked for it**
   (`lib/bootstrap-lib.sh`). When the daily update's note named only that one repo, the run
   stopped at its last step with exit 1 and no message, so the note stayed and every new shell
