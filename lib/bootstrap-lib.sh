@@ -933,7 +933,9 @@ blib_write_relink_stamp() {
   # An automatic update that needed this full run left a note asking for it; this was it.
   pend="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles-maint/bootstrap-pending"
   if [[ "$mode" == full && -s "$pend" ]]; then
-    body="$(grep -vxF "$dotfiles/bootstrap.sh" "$pend")"
+    # `|| true`: grep exits 1 when this was the note's only line, the usual case, and under the
+    # caller's `set -e` that killed the run here, before the note was cleared or the stamp written.
+    body="$(grep -vxF "$dotfiles/bootstrap.sh" "$pend" || true)"
     printf '%s' "${body:+$body
 }" >"$pend"
   fi

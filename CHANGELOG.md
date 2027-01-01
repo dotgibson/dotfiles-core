@@ -1,5 +1,12 @@
 ## [Unreleased]
 
+### Fixed
+
+- **`./bootstrap.sh` finishes after an automatic update that asked for it**
+  (`lib/bootstrap-lib.sh`). When the daily update's note named only that one repo, the run
+  stopped at its last step with exit 1 and no message, so the note stayed and every new shell
+  kept asking for the same command.
+
 ## [v7.26.1] - 2026-12-31
 
 ### Added

@@ -975,9 +975,37 @@ if grep -qx "core_sha=$(printf '%040d' 0)" "$_rs_f" && [[ -n "$_rs_at" ]] && [[ 
 else
   fail "relink stamp: stamp not rewritten on a new sha: $(cat "$_rs_f" 2>&1)"
 fi
+# The note an automatic release leaves (maint/dotfiles-release.sh). Under `set -e`, as every
+# bootstrap runs: the note naming only this repo is the usual case and the one that aborted.
+_rs_note="$_rs/state/dotfiles-maint/bootstrap-pending"
+mkdir -p "${_rs_note%/*}"
+_rs_repo="$(cd "$_rs/repo" && pwd -P)"
+_rs_full() {
+  XDG_STATE_HOME="$_rs/state" HOME="$_rs" bash -c '
+    set -eEuo pipefail
+    . "$1/lib/bootstrap-lib.sh"
+    blib_write_relink_stamp "$2" "$3"
+    echo reached-the-end
+  ' _ "$HERE" "$_rs/repo" "$1" 2>&1
+}
+rm -f "$_rs_f"
+printf '%s\n' "$_rs_repo/bootstrap.sh" >"$_rs_note"
+_rs_out="$(_rs_full full)"
+if [[ "$_rs_out" == *reached-the-end* && ! -s "$_rs_note" ]] && grep -qx 'mode=full' "$_rs_f"; then
+  pass "relink stamp: a full run clears its own pending note, stamps and carries on under set -e"
+else
+  fail "relink stamp: a pending note naming only this repo stopped the run: $_rs_out"
+fi
+printf '%s\n' "$_rs_repo/bootstrap.sh" /elsewhere/bootstrap.sh >"$_rs_note"
+_rs_out="$(_rs_full full)"
+if [[ "$_rs_out" == *reached-the-end* && "$(cat "$_rs_note")" == /elsewhere/bootstrap.sh ]]; then
+  pass "relink stamp: another checkout's pending note is kept"
+else
+  fail "relink stamp: another checkout's pending note was lost: $(cat "$_rs_note") $_rs_out"
+fi
 rm -rf "$_rs"
-unset _rs _rs_f _rs_at
-unset -f _rs_run
+unset _rs _rs_f _rs_at _rs_note _rs_repo _rs_out
+unset -f _rs_run _rs_full
 
 
 # ── blib_link_role_layer (lib/bootstrap-lib.sh) ──────────────────────────────
