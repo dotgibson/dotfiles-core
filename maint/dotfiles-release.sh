@@ -164,6 +164,7 @@ update_one() {
 
   git -C "$repo" update-ref "$PREV" "$old" || return 1
   if ! git -C "$repo" merge -q --ff-only "$new"; then
+    git -C "$repo" update-ref -d "$PREV"
     say "$name: NOT updated: git could not move to $tag"
     return 1
   fi
@@ -171,6 +172,7 @@ update_one() {
   if relink "$repo" && shell_ok; then
     say "$name: updated to $tag (undo with: maint-run --undo)"
     : >"$CHANGED"
+    moved="$moved$repo"$'\n'
     note_pending "$repo" "$old" "$new"
     return 0
   fi
@@ -239,7 +241,17 @@ if [[ -z "$list" ]]; then
   exit 1
 fi
 rc=0
+moved="" # the checkouts this run updated, one per line
 while IFS= read -r r; do
   if [[ "$1" == undo ]]; then undo_one "$r" || rc=1; else update_one "$r" || rc=1; fi
 done <<<"$list"
+# Undo means the LAST update. Where this run moved one checkout and not another, the other's
+# refs are from an older run, and keeping them would let one undo take back both.
+if [[ -n "$moved" ]]; then
+  while IFS= read -r r; do
+    case $'\n'"$moved" in *$'\n'"$r"$'\n'*) continue ;; esac
+    git -C "$r" update-ref -d "$PREV"
+    git -C "$r" update-ref -d "$NEXT"
+  done <<<"$list"
+fi
 exit "$rc"

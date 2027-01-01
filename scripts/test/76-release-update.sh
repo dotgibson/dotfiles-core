@@ -115,6 +115,57 @@ git -C "$_RU/box" checkout -q main
 out="$(_ru_run update)"
 _ru_ok "release: a later one is tried after a bad one" v0.10.0 "updated to v0.10.0" "$out"
 
+# A second checkout that did not move this time keeps no undo from an older run.
+git clone -q "$_RU/origin" "$_RU/role" && git -C "$_RU/role" reset -q --hard v0.10.0
+ln -s "$_RU/role/core/zsh/loader.zsh" "$_RU/home/.config/zsh/85-role.zsh"
+git -C "$_RU/role" update-ref refs/dotfiles/before-update v0.2.0
+git -C "$_RU/role" update-ref refs/dotfiles/after-update v0.10.0
+out="$(_ru_run update)"
+if git -C "$_RU/role" rev-parse -q --verify refs/dotfiles/before-update >/dev/null; then
+  pass "undo: a run that updates nothing leaves the last update undoable"
+else
+  fail "undo: a run that updated nothing dropped the undo"
+fi
+_rug "$_RU/role" remote set-url origin "$_RU/role-origin"
+git clone -q --bare "$_RU/origin" "$_RU/role-origin"
+_ru_release v0.11.0
+out="$(_ru_run update)"
+_ru_ok "undo: one checkout updates while the other has nothing newer" v0.11.0 "role: already on the newest release" "$out"
+out="$(_ru_run undo)"
+if [[ "$(_ru_at)" == v0.10.0 && "$(git -C "$_RU/role" describe --tags)" == v0.10.0 && "$out" == *"role: no automatic update to undo"* ]]; then
+  pass "undo: takes back only the last run's updates, not an older one"
+else
+  fail "undo: reached past the last run: $out"
+fi
+
+# A scheduler reads no zsh startup file, so the runner asks the shell for DOTFILES_OFFLINE.
+if have zsh && sed -n '/^_ask_offline() {/,/^}/p' "$HERE/maint/dotfiles-maint.sh" >"$_RU/ask.bash" && [[ -s "$_RU/ask.bash" ]]; then
+  mkdir -p "$_RU/zd"
+  printf 'echo noise\nexport DOTFILES_OFFLINE=1\n' >"$_RU/zd/.zshrc"
+  _ru_ask() { # [VAR=value] — what the runner ends up with
+    env -u DOTFILES_OFFLINE ZDOTDIR="$_RU/zd" HOME="$_RU/home" "$@" bash -c '
+      have() { command -v "$1" >/dev/null 2>&1; }
+      _to() { shift; "$@"; }
+      . "$0"; _ask_offline; printf "%s" "${DOTFILES_OFFLINE:-unset}"' "$_RU/ask.bash"
+  }
+  if [[ "$(_ru_ask)" == 1 && "$(_ru_ask DOTFILES_OFFLINE=0)" == 0 ]]; then
+    pass "offline: a scheduled run finds the setting a zsh startup file exports"
+  else
+    fail "offline: a scheduled run missed it (got $(_ru_ask), and $(_ru_ask DOTFILES_OFFLINE=0) where 0 was set)"
+  fi
+  : >"$_RU/zd/.zshrc"
+  if [[ "$(_ru_ask)" == unset ]]; then
+    pass "offline: a box that does not set it is not offline"
+  else
+    fail "offline: a box that does not set it came out as $(_ru_ask)"
+  fi
+  unset -f _ru_ask
+elif have zsh; then
+  fail "offline: could not extract _ask_offline from the runner"
+else
+  skip "offline setting in a scheduled run (zsh not installed)"
+fi
+
 # ── the switch and the sudo rule ─────────────────────────────────────────────
 hdr "maint-install --auto (the switch and its sudo rule)"
 _RUZ="source '$HERE/zsh/05-ui.zsh'; source '$HERE/zsh/55-maint.zsh'"
@@ -135,6 +186,12 @@ for _ru_bad in 'sudo env' 'sudo env up*' 'sudo no-such-manager-xyz upgrade'; do
     "$_RUZ; _core_cap() { case \$1 in MAINT_UNATTENDED_UPGRADE) print 1;; PKG_UPGRADE) print -r -- '$_ru_bad';; esac }; ! _maint_sudo_rule && [[ -n \$REPLY ]]" \
     XDG_CONFIG_HOME="$SANDBOX/auto-cfg"
 done
+ucheck "auto: refuses where the package manager runs through doas" \
+  "$_RUZ; _core_cap() { case \$1 in MAINT_UNATTENDED_UPGRADE) print 1;; PKG_UPGRADE) print 'doas env upgrade';; esac }; ! _maint_sudo_rule && [[ \$REPLY == *doas* ]]" \
+  XDG_CONFIG_HOME="$SANDBOX/auto-cfg"
+ucheck "auto: --auto after the time is refused, not dropped" \
+  "$_RUZ; _maint_scheduler() { echo none }; out=\$(maint-install 07:00 --auto 2>&1); rc=\$?; (( rc == 1 )) && [[ \$out == *'maint-install ['* ]]" \
+  XDG_CONFIG_HOME="$SANDBOX/auto-cfg3"
 ucheck "auto: on writes the switch, maint-status says so, --no-auto removes it" \
   "$_RUZ; _core_cap() { : }; _maint_scheduler() { echo none }; _maint_auto_on >/dev/null 2>&1 || exit 1
    [[ -f \$XDG_CONFIG_HOME/dotfiles/auto-update && \$(maint-status) == *'automatic updates: on'* ]] || exit 1
