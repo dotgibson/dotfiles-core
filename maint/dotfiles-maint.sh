@@ -466,15 +466,16 @@ _here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # It is exported by a zsh startup file, and no scheduler reads those: systemd, cron and launchd
 # all start this with it unset. So where it is unset, ask the shell that sets it. A shell that
 # does not answer counts as not offline, which is what unset always meant. A login shell, so
-# that .zprofile and .zlogin count too.
+# that .zprofile and .zlogin count too, and answering on fd 3, so nothing those files print is
+# taken for the answer.
 _ask_offline() {
   local _own=() _ans
   if [[ -n "${DOTFILES_OFFLINE+x}" ]] || ! have zsh; then return 0; fi
   have setsid && _own=(setsid)
   # shellcheck disable=SC2016  # for that shell to expand, not this one
   _ans="$(DOTFILES_NO_AUTOTMUX=1 _to 60 ${_own[@]+"${_own[@]}"} \
-    zsh -l -i -c 'print -r -- "offline=${DOTFILES_OFFLINE:-0}"' </dev/null 2>/dev/null)"
-  case "$_ans" in *offline=1*) export DOTFILES_OFFLINE=1 ;; esac
+    zsh -l -i -c 'print -r -u3 -- "${DOTFILES_OFFLINE:-0}"' 3>&1 </dev/null >/dev/null 2>&1)"
+  [[ "$_ans" != 1 ]] || export DOTFILES_OFFLINE=1
 }
 if [[ "${MAINT_RESTARTED:-0}" != 1 ]]; then
   log "═══════════ dotfiles-maint start ($(uname -s) $(hostname 2>/dev/null)) ═══════════"

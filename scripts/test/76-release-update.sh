@@ -176,6 +176,12 @@ if have zsh && sed -n '/^_ask_offline() {/,/^}/p' "$HERE/maint/dotfiles-maint.sh
   else
     fail "offline: a scheduled run missed it (got $(_ru_ask), and $(_ru_ask DOTFILES_OFFLINE=0) where 0 was set)"
   fi
+  printf 'echo previous offline=1\necho 1\nexport DOTFILES_OFFLINE=0\n' >"$_RU/zd/.zshrc"
+  if [[ "$(_ru_ask)" == unset ]]; then
+    pass "offline: what a startup file prints is not taken for the setting"
+  else
+    fail "offline: a startup file's output was read as the setting"
+  fi
   : >"$_RU/zd/.zshrc"
   for _ru_f in .zprofile .zlogin; do
     printf 'export DOTFILES_OFFLINE=1\n' >"$_RU/zd/$_ru_f"
