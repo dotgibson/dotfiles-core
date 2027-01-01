@@ -325,6 +325,8 @@ jobs:
       contents: read # checkout only. No issues: write, no App key, no CLAUDE token.
     outputs:
       verdict: ${{ steps.m.outputs.verdict }}
+      finding: ${{ steps.m.outputs.finding }}
+      standdown: ${{ steps.m.outputs.standdown }}
       report_b64: ${{ steps.m.outputs.report_b64 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -404,8 +406,12 @@ jobs:
           # at column 0 would end the block instead of continuing the command.
           v="$(python3 -c 'import json; d=json.load(open("verdict.json")); v=d["verdict"]; assert v in ("holds","moved","unmeasurable"), v; print(v)')" ||
             { echo "::error::verdict.json is missing, truncated, or carries no known verdict"; exit 1; }
+          f="$(python3 -c 'import json; f=json.load(open("verdict.json"))["finding"]; assert isinstance(f, bool), f; print(str(f).lower())')" ||
+            { echo "::error::verdict.json does not say whether this is a finding"; exit 1; }
+          s="$(python3 -c 'import json; s=json.load(open("verdict.json"))["standdown"]; assert s in ("none","below","at-or-above"), s; print(s)')" ||
+            { echo "::error::verdict.json does not say where the guard stands down"; exit 1; }
           [ -s report.md ] || { echo "::error::report.md was not written"; exit 1; }
-          echo "verdict=$v" >>"$GITHUB_OUTPUT"
+          { echo "verdict=$v"; echo "finding=$f"; echo "standdown=$s"; } >>"$GITHUB_OUTPUT"
           # One line, no newlines: safe as a job output, and opaque to anything downstream.
           echo "report_b64=$(base64 -w0 <report.md)" >>"$GITHUB_OUTPUT"
           {
@@ -419,10 +425,15 @@ jobs:
   # ── 3. report. Holds issues: write. Never sees the binary. ───────────────────────────
   report:
     needs: [resolve, measure]
-    # `holds` files nothing, deliberately: a bot that opens an issue on every run to say
+    # The verifier decides what is a FINDING, because the verdict alone cannot: at or above
+    # CORE_ATUIN_DISCARD_FIXED_AT the guard already stands down, so a run that saved
+    # every entry is settled there (#1342 was that answer re-filed every week) and a run that
+    # lost any is the alarm, whichever verdict it carries.
+    #
+    # An expected answer files nothing, deliberately: a bot that opens an issue on every run to say
     # nothing changed gets muted, and a muted channel is worse than no channel. The job
     # summary carries the good news.
-    if: always() && needs.measure.result == 'success' && needs.measure.outputs.verdict != 'holds'
+    if: always() && needs.measure.result == 'success' && needs.measure.outputs.finding == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -431,6 +442,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       VERDICT: ${{ needs.measure.outputs.verdict }}
+      STANDDOWN: ${{ needs.measure.outputs.standdown }}
       REPORT_B64: ${{ needs.measure.outputs.report_b64 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -444,13 +456,15 @@ jobs:
           # never crossed the job boundary, the data did.
           printf '%s' "$REPORT_B64" | base64 -d >"$RUNNER_TEMP/atuin-guard.md"
           # STABLE, date-free titles — file-routine-issue.sh dedups on an EXACT open-issue
-          # title match. Two titles, not one: `moved` and `unmeasurable` need different
-          # actions (re-decide the guard vs repair the detector), so they get separate
-          # threads instead of interleaving in one.
-          if [ "$VERDICT" = "moved" ]; then
-            title="atuin-guard-verify: the silent-discard premise has MOVED"
-          else
+          # title match. One title per remedy: each needs a different action (re-decide the
+          # guard, protect a release it stands down on, repair the detector), so they get
+          # separate threads instead of interleaving in one.
+          if [ "$VERDICT" = "unmeasurable" ]; then
             title="atuin-guard-verify: the premise could not be measured"
+          elif [ "$STANDDOWN" = "at-or-above" ]; then
+            title="atuin-guard-verify: atuin loses history again where the guard stands down"
+          else
+            title="atuin-guard-verify: the silent-discard premise has MOVED"
           fi
           bash .github/workflows/file-routine-issue.sh "$title" "$RUNNER_TEMP/atuin-guard.md"
 

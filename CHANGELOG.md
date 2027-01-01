@@ -7,12 +7,29 @@
   `base64` (`bin/clip`), and both address lookups read `ifconfig`, with or without the `/24`
   NetBSD adds to it. `serve` on FreeBSD prints its addresses now too.
 
+### Changed
+
+- **macOS 15 test machines are banned before GitHub retires them** (`scripts/modern-baseline.yml`).
+  GitHub starts winding them down on 2027-08-02 and stops them on 2027-11-29.
+- **The Alpine test runs on Alpine 3.25** (`.github/workflows/ci.yml`). Support for 3.21 ended on
+  2026-11-01.
+
 ### Fixed
 
 - **`./bootstrap.sh` finishes after an automatic update that asked for it**
   (`lib/bootstrap-lib.sh`). When the daily update's note named only that one repo, the run
   stopped at its last step with exit 1 and no message, so the note stayed and every new shell
   kept asking for the same command.
+- **The example for installing extra tools with mise works again** (`examples/mise.tools.toml`).
+  Five rows used mise's `ubi:` backend, which mise has removed. They use mise's own short names now.
+- **A home-folder install replaces a Starship older than 1.28.1** (`lib/home-tools.tsv`), which
+  fixes GHSA-m9f3-8c77-j6v5. It used to keep 1.28.0.
+- **The weekly atuin check stops re-filing an answer Core already acts on**
+  (`scripts/research/verify-atuin-guard.sh`). Since 18.28.0 atuin keeps history when its daemon
+  is down, and the shell guard already stands down there. The check now speaks up if a newer
+  atuin starts losing history again.
+- **`PORTING-MATRIX.md` says how Debian and Kali really get eight tools**: `yazi`, `viddy`,
+  `ouch`, `jnv`, `ast-grep`, `hyperfine`, `watchexec` and `jj` arrive as pinned binaries.
 
 ## [v7.26.1] - 2026-12-31
 

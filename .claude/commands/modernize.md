@@ -78,17 +78,13 @@ shortlist like any other.
     key with a new `check-modern.sh` rule shaped like rules 5, 6 and 8. Third, how
     Dependabot and freshness bumps rewrite the lock. Fourth, the fleet rollout through the
     `*-call.yml` workflows.
-- **Retire `macos-15` / `macos-15-intel` / `windows-2022`** (#1222). None has a published
-  retirement date yet.
+- **Retire `windows-2022`** (#1222). It has no published retirement date yet. Its two
+  companions, `macos-15` and `macos-15-intel`, were dated by runner-images#15456 and are banned.
   - *Trigger:* GitHub publishes a dated deprecation that names the label.
   - *Sources:* an `actions/runner-images` "will begin deprecation" issue that names it, or a
-    GitHub Changelog post. endoflife.date is only a cross-check. Watch out: search
-    summaries attribute runner-images#13518's dates to `macos-15`, but that notice is for
-    `macos-14`, which is already banned.
+    GitHub Changelog post. endoflife.date is only a cross-check.
   - *When it fires:* add the label to `banned_runners`, with the dated rationale as a
-    full-line comment (an inline `#` breaks the parser). List `macos-15-intel` separately,
-    because rule 2's suffix group matches only `-arm` / `-large` / `-xlarge`. Re-grep the
-    fleet's workflows first. The two families may land separately.
+    full-line comment (an inline `#` breaks the parser). Re-grep the fleet's workflows first.
 
 ## How to report
 

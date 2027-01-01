@@ -590,7 +590,7 @@ blib_migrate_v4() {
 # every OS: the zsh modules, tmux base + reset + popup scripts, starship, nvim (+ the
 # core/vim/vimrc fallback), lazygit, mise, jujutsu, atuin, tealdeer, git config (+ a once-seeded
 # local identity), the cross-OS bin/clip* helpers, the ssh client config, a once-seeded
-# sesh config, and a one-time tpm clone. Keep this in step with the group list at the
+# sesh config, and a one-time tpm clone. Keep this in step with BLIB_MODULES, near the
 # top of this file — that is the canonical enumeration. OS-specific overlays
 # (os/<os>.*, ssh/os.conf) are NOT here — call blib_link_os_layer for those.
 blib_link_core() {
