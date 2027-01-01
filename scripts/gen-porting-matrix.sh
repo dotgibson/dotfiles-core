@@ -303,17 +303,17 @@ starship	-	=	=¹⁸	=	=	=	asset²⁸	=	=	=	=	=
 atuin²⁰	-	=	=¹⁸	=	=	asset²⁸	asset²⁸	=	=	=	=	—⁴⁵
 mise³⁰	-	=	script³⁰	script³⁰	script³⁰	asset²⁸	asset²⁸	—⁴¹	=	—⁴³	—⁴⁴	—⁴⁵
 direnv³²	-	=	=	=	\`app-shells/direnv\`¹²	=	=	=	=	=	=	=
-yazi	-	=	=¹⁸	=	\`app-misc/yazi\`¹²	cargo²¹	—²⁹	=	=	=	—⁴⁴	=
+yazi	-	=	=¹⁸	=	\`app-misc/yazi\`¹²	asset²⁹	asset²⁹	=	=	=	—⁴⁴	=
 tree-sitter-cli⁵	tree-sitter-cli tree-sitter	=	=	=	=	=	asset²⁸	=	asset⁴²	=	=	=
 jq³⁴	-	=	=	=	=	=	=	=	=	=	=	=
 yq⁶	yq go-yq yq-go	=	=	=	=	=	go³	=	=	=	—⁴⁴	=
 duf	-	=	=	testing¹⁴	=	=	=	=	=	=	=	—⁴⁵
 dust	dust du-dust	=	=	=	=	=⁴	asset²⁸	=	=	=	—⁴⁴	=
 procs	-	=	=	=	=	=	asset²⁸	=	=	=	—⁴⁴	—⁴⁵
-viddy¹⁶	-	asset¹⁶	\`viddy\`¹⁸	=	cargo³	cargo²¹	—²⁹	=	asset⁴²	=	—⁴⁴	—⁴⁵
+viddy¹⁶	-	asset¹⁶	\`viddy\`¹⁸	=	cargo³	asset²⁹	asset²⁹	=	asset⁴²	=	—⁴⁴	—⁴⁵
 sd²²	-	=	=	=	\`sys-apps/sd\`¹²	=	=	=	=	=	—⁴⁴	=
 gron	-	=	=	=	go³	=	=	=	=	=	=	=
-jnv¹⁷	-	=	cargo	cargo³	cargo	cargo	—²⁹	=	asset⁴²	—⁴³	—⁴⁴	=
+jnv¹⁷	-	=	cargo	cargo³	cargo	asset²⁹	asset²⁹	=	asset⁴²	—⁴³	—⁴⁴	=
 jc⁴⁰	-	=	=⁴⁰	=	=⁴⁰	=	=	=py-jc	=	—⁴³	—⁴⁴	—⁴⁵
 lnav²¹ ²⁴	-	=	=	=	=²⁴	=²⁴	\`lnav\`	=	=	=	=	=
 glow	-	=	=	testing¹⁴	\`app-misc/glow\`¹²	=¹⁵	charm apt	=	=	=	—⁴⁴	=
@@ -323,16 +323,16 @@ doggo	-	=	\`doggo\`¹⁸	=	=	go³	go³	=	=	=	—⁴⁴	—⁴⁵
 gping¹⁹	-	=	=¹⁹	=	GURU¹⁹	=¹⁹	\`gping\`	=	=	=	—⁴⁴	=
 carapace	-	asset²⁷	rpm²⁷	=	\`app-shells/carapace\`¹²	deb²⁷	deb²⁷	=	=	=	—⁴⁴	—⁴⁵
 op (1Password)¹³	op 1password-cli	asset¹³	vendor rpm	vendor apk	GURU¹²	vendor apt	vendor apt	=1password-client2	asset⁴²	—⁴³	—⁴⁴	—⁴⁵
-hyperfine²¹	-	=	=	=	=	\`hyperfine\`	\`hyperfine\`	=	=	=	=	=
-watchexec²¹ ²⁵	-	=	=	=	cargo²⁵	cargo²⁵	—²⁹	—⁴¹	=	=	—⁴⁴	—⁴⁵
+hyperfine²¹	-	=	=	=	=	asset²⁹	asset²⁹	=	=	=	=	=
+watchexec²¹ ²⁵	-	=	=	=	cargo²⁵	asset²⁹	asset²⁹	—⁴¹	=	=	—⁴⁴	—⁴⁵
 shellcheck²¹	shellcheck ShellCheck shellcheck-bin	=	=	=	=	=	\`shellcheck\`	=hs-ShellCheck	asset⁴²	=	=	=
 shfmt⁷ ²¹	-	=	=	=	go²¹	=⁷	\`shfmt\`	=	=	=	=	=
-ouch²¹	-	=	=¹⁸	testing¹⁴	GURU¹² ²¹	cargo²¹	—²⁹	=	=	=	—⁴⁴	—⁴⁵
-jujutsu (jj)⁸	jujutsu jj	=	=	=	\`dev-vcs/jj\`²¹	cargo²¹	—²⁹	=	=	=	=	=
+ouch²¹	-	=	=¹⁸	testing¹⁴	GURU¹² ²¹	asset²⁹	asset²⁹	=	=	=	—⁴⁴	—⁴⁵
+jujutsu (jj)⁸	jujutsu jj	=	=	=	\`dev-vcs/jj\`²¹	asset²⁹	asset²⁹	=	=	=	=	=
 sesh⁹	-	go⁹	go⁹	go⁹	go⁹	go⁹	go³	—⁴¹	asset⁴²	—⁴³	—⁴⁴	=
 difftastic¹⁰	-	=	=	=	=	asset²⁸	asset²⁸	=	=	=	=	=
 git-absorb²¹ ²⁶	-	=	=	=	=	=	\`git-absorb\`	=	=	=	—⁴⁴	—⁴⁵
-ast-grep¹¹	-	=	=¹⁸	=	cargo²¹	cargo²¹	—²⁹	=	=	—⁴³	—⁴⁴	=
+ast-grep¹¹	-	=	=¹⁸	=	cargo²¹	asset²⁹	asset²⁹	=	=	—⁴³	—⁴⁴	=
 uv³⁰	uv python3-uv	=	=	=	=	asset²⁸	asset²⁸	=	=	=	=	=py313-uv
 w3m	-	=	=	=	=	=	=	=	=	=	=w3m--	="
 

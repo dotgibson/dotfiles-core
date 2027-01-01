@@ -434,7 +434,7 @@ jobs:
           # pushes that could never move it — which is the entire point of the axis.
           scope="shell"
           [ "$ATUIN_CHANGED" = true ] && scope="shell,atuin"
-          docker run --rm -e CORE_SCOPE="$scope" -v "$PWD:/core" -w /core alpine:3.21@sha256:48b0309ca019d89d40f670aa1bc06e426dc0931948452e8491e3d65087abc07d sh -euc '
+          docker run --rm -e CORE_SCOPE="$scope" -v "$PWD:/core" -w /core alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e sh -euc '
             apk add --no-cache bash zsh git shellcheck python3 py3-yaml
             # The repo is owned by the host runner uid but the container runs as root;
             # without this, git 2.35+ refuses it as "dubious ownership" and the audit
