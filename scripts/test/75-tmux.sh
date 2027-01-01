@@ -91,6 +91,10 @@ out2="$(NI_UP=wg0 NI_ADDR=10.9.0.3 PATH="$TMUXBIN" "$_ni_bash" "$NETINFO" 2>/dev
 if [[ "$out" == *"10.0.2.15"* && "$out2" == *"wg0 10.9.0.3"* ]]; then
   pass "tmux-netinfo reads ifconfig where there is no ip or ipconfig (FreeBSD)"
 else fail "tmux-netinfo on FreeBSD (LAN: $out, tunnel: $out2)"; fi
+out="$(NI_UP=vtnet0 NI_ADDR=10.0.2.15/24 PATH="$TMUXBIN" "$_ni_bash" "$NETINFO" 2>/dev/null)"
+if [[ "$out" == *"10.0.2.15"* && "$out" != */24* ]]; then
+  pass "tmux-netinfo drops the /24 NetBSD's ifconfig adds"
+else fail "tmux-netinfo on NetBSD: $out"; fi
 # netinfo: nothing reachable → NOTHING printed (the segment vanishes — the portability
 # contract that keeps it safe to ship to every repo). A non-empty output here is the bug.
 _tmux_stub ip ':'
@@ -251,6 +255,14 @@ ucheck "serve: macOS discovery falls back to the default-route LAN addr" \
 _serve_net 'case "$2" in tun0) echo 10.8.0.2 ;; esac' ':'
 ucheck "serve: a failed default route does not reprint the tunnel addr as (lan)" \
   "source '$UI' || exit 1; source '$FN' || exit 1; out=\$(_serve_advertise 8000); [[ \$out == *'(tun0)'* && \$out != *'(lan)'* ]]" \
+  PATH="$SRVBIN"
+# 4) the BSDs: no ipconfig either, only ifconfig, and NetBSD's adds the prefix length.
+_serve_net ':' 'printf "  interface: vioif0\n"'
+rm -f "$SRVBIN/ipconfig"
+printf '#!/bin/sh\n[ "$1" = vioif0 ] && printf "vioif0: flags=8843<UP>\n\tinet 10.0.2.15/24 broadcast 10.0.2.255\n"\n' >"$SRVBIN/ifconfig"
+chmod +x "$SRVBIN/ifconfig"
+ucheck "serve: reads ifconfig where there is no ip or ipconfig (the BSDs)" \
+  "source '$UI' || exit 1; source '$FN' || exit 1; out=\$(_serve_advertise 8000); [[ \$out == *'(lan)'* && \$out == *'10.0.2.15:8000'* ]]" \
   PATH="$SRVBIN"
 
 # ── ssh from tmux (tmux-nest.sh, the zsh ssh wrapper, keep) ───────────────────────

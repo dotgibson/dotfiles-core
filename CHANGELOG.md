@@ -1,5 +1,12 @@
 ## [Unreleased]
 
+### Added
+
+- **`up`, `clip`, `serve` and the tmux address pill work on OpenBSD and NetBSD.** `up` knows
+  `pkg_add` and `pkgin` (`zsh/60-update.zsh`), copying over SSH uses `openssl` where there is no
+  `base64` (`bin/clip`), and both address lookups read `ifconfig`, with or without the `/24`
+  NetBSD adds to it. `serve` on FreeBSD prints its addresses now too.
+
 ### Fixed
 
 - **`./bootstrap.sh` finishes after an automatic update that asked for it**
