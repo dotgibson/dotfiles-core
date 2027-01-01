@@ -29,16 +29,16 @@
 # ──────────────────────────────────────────────────────────────────────────────
 nvim_repo=dotgibson/dotfiles-nvim
 nvim_branch=main
-nvim_sha=4cf46efa6899b8c7d662784ee5fc9b211d0ec582
+nvim_sha=f118cbc81ebcfaee76e649bb8807d79e5ba28e33
 # The nvim/ TREE OBJECT at nvim_sha, and the reason §9q needs no network, no object store
 # and no tool to run. core-integrity.sh derives the expected tree by resolving the pinned
 # commit — which it can, because the consumer fetched it. Core has no dotfiles-nvim object
 # store, so deriving it here would mean a fetch, and a gate that self-skips offline is a
 # gate that is green-because-absent in exactly the clone where a corrupt sync landed.
 # Recording the hash instead makes the check a two-file comparison that is ALWAYS on.
-nvim_tree=1eb50c90679a1009ec1dfd334fd51522bd6eccf4
+nvim_tree=26f4fc91b23412f1855669a3aa32ecb14c39e489
 # Human-readable provenance, mirroring core.lock's core_version/core_tag. Neither is
 # load-bearing — nvim_tree is what §9q compares and nvim_sha is what a sync resolves — but
 # without them "which editor is this?" needed a network round-trip.
-nvim_version=1.1.2
-nvim_tag=v1.1.2
+nvim_version=1.1.3
+nvim_tag=v1.1.3
