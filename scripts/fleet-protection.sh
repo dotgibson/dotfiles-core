@@ -67,8 +67,8 @@ set -uo pipefail
 # `os-repos.txt + dotfiles-core`: a repo missing from this array is not a loud failure,
 # it is branch protection nobody is auditing.
 REPOS=(dotfiles-MacBook dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Defense
-       dotfiles-Fedora dotfiles-FreeBSD dotfiles-Gentoo dotfiles-NixOS dotfiles-Offense
-       dotfiles-openSUSE dotfiles-Void dotfiles-core)
+       dotfiles-Fedora dotfiles-FreeBSD dotfiles-Gentoo dotfiles-NetBSD dotfiles-NixOS
+       dotfiles-Offense dotfiles-OpenBSD dotfiles-openSUSE dotfiles-Termux dotfiles-Void dotfiles-core)
 ORG=dotgibson
 ACTIONS_APP_ID=15368   # GitHub Actions — the app that reports every check in this fleet
 

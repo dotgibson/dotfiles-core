@@ -36,15 +36,16 @@
 # `blib_user_bindirs_on_path` got written up as 8/9 when seven repos call it.
 #
 # THE DENOMINATOR IS THE FLEET, so it moved to 10 when dotfiles-NixOS arrived (#1064), to 11
-# with dotfiles-FreeBSD and to 12 with dotfiles-Void — and the numerators moved with it, because both are in every row
+# with dotfiles-FreeBSD, to 12 with dotfiles-Void and to 15 with Termux, OpenBSD and NetBSD —
+# and the numerators moved with it, because they are in every row
 # below and a blib_main caller is credited with the whole contract. Six exemptions, all named
 # in the case further down: Defense x4, MacBook x2. Measured:
-#   blib_resolve_su 11/12 (+1 exempt = 12/12 compliant) ·
-#   blib_sudo_keepalive_start 10/12 (+2 exempt = 12/12 compliant) ·
-#   blib_user_bindirs_on_path 10/12 (+1 exempt = 11/12 compliant — MacBook is short, not exempt) ·
-#   blib_note_fail 11/12 (+1 exempt = 12/12 compliant) · blib_failures_report 12/12 ·
-#   blib_wire_summary 11/12 (MacBook short) · blib_install_core_guard 12/12 · BLIB_DRY 12/12 ·
-#   blib_main 11/12 (+1 exempt = 12/12 compliant)
+#   blib_resolve_su 14/15 (+1 exempt = 15/15 compliant) ·
+#   blib_sudo_keepalive_start 13/15 (+2 exempt = 15/15 compliant) ·
+#   blib_user_bindirs_on_path 13/15 (+1 exempt = 14/15 compliant — MacBook is short, not exempt) ·
+#   blib_note_fail 14/15 (+1 exempt = 15/15 compliant) · blib_failures_report 15/15 ·
+#   blib_wire_summary 14/15 (MacBook short) · blib_install_core_guard 15/15 · BLIB_DRY 15/15 ·
+#   blib_main 14/15 (+1 exempt = 15/15 compliant)
 #   (Defense piloted the driver, dotgibson/dotfiles-Defense#292; Fedora and Debian followed
 #   the same day — dotgibson/dotfiles-Fedora#181, dotgibson/dotfiles-Debian#78 — and openSUSE
 #   the next, dotgibson/dotfiles-openSUSE#186, declaring its exit-2-on-any-miss contract
@@ -118,15 +119,15 @@ else
   # than in bootstrap-lib.sh so the rationale lives with the check that reports it;
   # VENDORING.md carries the human contract.
   _ha_ledger='
-blib_resolve_su          dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Fedora dotfiles-FreeBSD dotfiles-Gentoo dotfiles-MacBook dotfiles-NixOS dotfiles-Offense dotfiles-openSUSE dotfiles-Void
-blib_sudo_keepalive_start dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Fedora dotfiles-FreeBSD dotfiles-Gentoo dotfiles-NixOS dotfiles-Offense dotfiles-openSUSE dotfiles-Void
-blib_user_bindirs_on_path dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Fedora dotfiles-FreeBSD dotfiles-Gentoo dotfiles-NixOS dotfiles-Offense dotfiles-openSUSE dotfiles-Void
-blib_note_fail           dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Fedora dotfiles-FreeBSD dotfiles-Gentoo dotfiles-MacBook dotfiles-NixOS dotfiles-Offense dotfiles-openSUSE dotfiles-Void
-blib_failures_report     dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Defense dotfiles-Fedora dotfiles-FreeBSD dotfiles-Gentoo dotfiles-MacBook dotfiles-NixOS dotfiles-Offense dotfiles-openSUSE dotfiles-Void
-blib_wire_summary        dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Defense dotfiles-Fedora dotfiles-FreeBSD dotfiles-Gentoo dotfiles-NixOS dotfiles-Offense dotfiles-openSUSE dotfiles-Void
-blib_install_core_guard  dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Defense dotfiles-Fedora dotfiles-FreeBSD dotfiles-Gentoo dotfiles-MacBook dotfiles-NixOS dotfiles-Offense dotfiles-openSUSE dotfiles-Void
-BLIB_DRY                 dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Defense dotfiles-Fedora dotfiles-FreeBSD dotfiles-Gentoo dotfiles-MacBook dotfiles-NixOS dotfiles-Offense dotfiles-openSUSE dotfiles-Void
-blib_main                dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Defense dotfiles-Fedora dotfiles-FreeBSD dotfiles-Gentoo dotfiles-NixOS dotfiles-Offense dotfiles-openSUSE dotfiles-Void
+blib_resolve_su          dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Fedora dotfiles-FreeBSD dotfiles-Gentoo dotfiles-MacBook dotfiles-NetBSD dotfiles-NixOS dotfiles-Offense dotfiles-OpenBSD dotfiles-openSUSE dotfiles-Termux dotfiles-Void
+blib_sudo_keepalive_start dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Fedora dotfiles-FreeBSD dotfiles-Gentoo dotfiles-NetBSD dotfiles-NixOS dotfiles-Offense dotfiles-OpenBSD dotfiles-openSUSE dotfiles-Termux dotfiles-Void
+blib_user_bindirs_on_path dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Fedora dotfiles-FreeBSD dotfiles-Gentoo dotfiles-NetBSD dotfiles-NixOS dotfiles-Offense dotfiles-OpenBSD dotfiles-openSUSE dotfiles-Termux dotfiles-Void
+blib_note_fail           dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Fedora dotfiles-FreeBSD dotfiles-Gentoo dotfiles-MacBook dotfiles-NetBSD dotfiles-NixOS dotfiles-Offense dotfiles-OpenBSD dotfiles-openSUSE dotfiles-Termux dotfiles-Void
+blib_failures_report     dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Defense dotfiles-Fedora dotfiles-FreeBSD dotfiles-Gentoo dotfiles-MacBook dotfiles-NetBSD dotfiles-NixOS dotfiles-Offense dotfiles-OpenBSD dotfiles-openSUSE dotfiles-Termux dotfiles-Void
+blib_wire_summary        dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Defense dotfiles-Fedora dotfiles-FreeBSD dotfiles-Gentoo dotfiles-NetBSD dotfiles-NixOS dotfiles-Offense dotfiles-OpenBSD dotfiles-openSUSE dotfiles-Termux dotfiles-Void
+blib_install_core_guard  dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Defense dotfiles-Fedora dotfiles-FreeBSD dotfiles-Gentoo dotfiles-MacBook dotfiles-NetBSD dotfiles-NixOS dotfiles-Offense dotfiles-OpenBSD dotfiles-openSUSE dotfiles-Termux dotfiles-Void
+BLIB_DRY                 dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Defense dotfiles-Fedora dotfiles-FreeBSD dotfiles-Gentoo dotfiles-MacBook dotfiles-NetBSD dotfiles-NixOS dotfiles-Offense dotfiles-OpenBSD dotfiles-openSUSE dotfiles-Termux dotfiles-Void
+blib_main                dotfiles-Alpine dotfiles-Arch dotfiles-Debian dotfiles-Defense dotfiles-Fedora dotfiles-FreeBSD dotfiles-Gentoo dotfiles-NetBSD dotfiles-NixOS dotfiles-Offense dotfiles-OpenBSD dotfiles-openSUSE dotfiles-Termux dotfiles-Void
 '
   _ha_checked=0
   _ha_missing=0

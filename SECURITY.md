@@ -3,7 +3,7 @@
 `dotfiles-core` ships **configuration only** — shell modules, tmux, git, starship, mise,
 and a Neovim tree vendored from `dotfiles-nvim`. It is not a running service and stores no credentials or
 machine state (see `.gitignore`: secrets, `*.bak`, and `zsh/99-local.zsh` never get
-tracked). Even so, this repo is the keystone of a fourteen-repo system: it is vendored
+tracked). Even so, this repo is the keystone of a seventeen-repo system: it is vendored
 into every OS repo, so a defect here **fans out N-way**. That
 makes two classes of issue worth a security report rather than a normal issue:
 

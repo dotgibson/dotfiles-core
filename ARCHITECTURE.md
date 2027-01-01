@@ -190,7 +190,7 @@ emerge` probe standing in for "is this a rolling distro" — a probe for a BINAR
 
 ## The fleet
 
-Fourteen repositories make up the configuration system (one Core plus thirteen machine
+Seventeen repositories make up the configuration system (one Core plus sixteen machine
 repos), plus two that configure no machine: `dotfiles-web`, which documents the system,
 and `dotfiles-nvim`, which owns the editor Core vendors.
 
@@ -205,15 +205,18 @@ and `dotfiles-nvim`, which owns the editor Core vendors.
 | `dotfiles-Alpine`   | OS-native        | yes                      | musl + busybox + doas; the lean outlier.                          |
 | `dotfiles-Gentoo`   | OS-native        | yes                      | emerge from source; USE flags, full atoms.                        |
 | `dotfiles-NixOS`    | OS-native        | yes                      | nix + home-manager; the one declarative host.                     |
-| `dotfiles-FreeBSD`  | OS-native        | yes                      | pkg; the one BSD. Never updates the base system.                  |
+| `dotfiles-FreeBSD`  | OS-native        | yes                      | pkg; never updates the base system.                               |
 | `dotfiles-Void`     | OS-native        | yes                      | xbps + runit, glibc edition; rolling.                             |
+| `dotfiles-Termux`   | OS-native        | yes                      | Android, in the Termux app. No admin rights, no nightly job.      |
+| `dotfiles-OpenBSD`  | OS-native        | yes                      | pkg_add + doas. Terminal only; never updates the base system.     |
+| `dotfiles-NetBSD`   | OS-native        | yes                      | pkgin. Terminal only; never updates the base system.              |
 | `dotfiles-Offense`  | Role / offensive | yes                      | Core + the offensive role layer (OS band from `dotfiles-Debian`). |
 | `dotfiles-Defense`  | Role / defensive | yes                      | Core + OS layer + the defensive detection/hunt role layer.        |
 | `dotfiles-Windows`  | Native host      | no                       | pwsh / scoop / winget; Core is reimplemented, not ported.         |
 | `dotfiles-web`      | Showcase (none)  | no                       | Astro docs site; the system's public face.                        |
 | `dotfiles-nvim`     | Editor (source)  | no — Core vendors **it** | Owns `nvim/`; Core pins it in `nvim.lock`.                        |
 
-The canonical Core-vendoring fleet is `scripts/os-repos.txt` — twelve repos. Two repos are
+The canonical Core-vendoring fleet is `scripts/os-repos.txt` — fifteen repos. Two repos are
 deliberately absent from it, for opposite reasons. `dotfiles-Windows`' host layer is
 replicated from scratch in PowerShell rather than ported one-to-one from the Unix Core,
 so it carries no vendored `core/` subtree and `sync-core.sh` must never fan out into it.

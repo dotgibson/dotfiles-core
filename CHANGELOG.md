@@ -2,6 +2,9 @@
 
 ### Added
 
+- **Android (Termux), OpenBSD and NetBSD join the fleet** (`scripts/os-repos.txt`).
+  `dotfiles-Termux`, `dotfiles-OpenBSD` and `dotfiles-NetBSD` get every Core release from now on,
+  as community-maintained repos, and have their own columns in `PORTING-MATRIX.md`.
 - **`up`, `clip`, `serve` and the tmux address pill work on OpenBSD and NetBSD.** `up` knows
   `pkg_add` and `pkgin` (`zsh/60-update.zsh`), copying over SSH uses `openssl` where there is no
   `base64` (`bin/clip`), and both address lookups read `ifconfig`, with or without the `/24`
