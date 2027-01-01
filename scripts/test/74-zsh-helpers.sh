@@ -679,6 +679,15 @@ _stgcheck "freebsd: a pkg on PATH anywhere else is not taken for FreeBSD's" \
 _stgcheck "freebsd: up runs the declared upgrade instead of refusing" \
   "$_DECL_FBSD" \
   'OSTYPE=freebsd15.2; out=$(up -y 2>&1); [[ $out == *"RUN: freebsd-pkg upgrade"* && $out != *"is on PATH"* ]]'
+# 5c. OpenBSD and NetBSD, the same way. Their tools exist on other systems too, so each answers
+#    only on its own.
+_up_stub pkg_add pkgin
+_stgcheck "bsd: _pkgup_mgr answers pkg_add on OpenBSD and pkgin on NetBSD" \
+  "$_DECL_FBSD" \
+  'OSTYPE=openbsd8.0; [[ $(_pkgup_mgr) == pkg_add ]] || exit 1; OSTYPE=netbsd; [[ $(_pkgup_mgr) == pkgin ]]'
+_stgcheck "bsd: pkg_add and pkgin on PATH anywhere else decide nothing" \
+  "$_DECL_FBSD" \
+  'OSTYPE=linux-gnu; [[ $(_pkgup_mgr) == none ]]'
 # 6. The probe's contract, which every consumer above leans on: 2 = undeclared, 1 = idle
 #    (exit ≠ the declared status), 0 = staged; the default status is 0.
 _stg_stub 77

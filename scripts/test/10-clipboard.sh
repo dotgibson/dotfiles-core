@@ -173,6 +173,22 @@ if printf '%s' "$_osc_payload" | PATH="$CBIN" "$CLIP" 2>/dev/null; then
 else
   fail "clip: OSC 52 fallback did not run with no backend and a writable CLIP_TTY"
 fi
+# The same bytes on a host with no base64 (OpenBSD), where openssl does the encoding. Long
+# enough that openssl would wrap it, so the one-line form is what is under test.
+if command -v openssl >/dev/null 2>&1; then
+  _clip_reset
+  ln -s "$_real_tr" "$CBIN/tr"
+  ln -s "$(command -v openssl)" "$CBIN/openssl"
+  export CLIP_TTY="$CBIN/tty-openssl"
+  _osc_long="$(printf 'the quick brown fox jumps over the lazy dog %.0s' 1 2 3 4 5 6 7)"
+  printf '%s' "$_osc_long" | PATH="$CBIN" "$CLIP" 2>/dev/null
+  _osc_want="$(printf '\033]52;c;%s\a' "$(printf '%s' "$_osc_long" | base64 | tr -d '\r\n')")"
+  if [[ "$(cat "$CBIN/tty-openssl" 2>/dev/null)" == "$_osc_want" ]]; then
+    pass "clip: openssl encodes the same OSC 52 payload where there is no base64"
+  else
+    fail "clip: no base64, and openssl did not produce the payload"
+  fi
+fi
 # The escape must go to the terminal, never stdout: `clip` is used in pipelines and as
 # nvim's provider, so anything on stdout corrupts the caller's data.
 _clip_reset
