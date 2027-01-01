@@ -30,8 +30,8 @@
 [tools]
 
 # ── Rust CLIs — `cargo:` builds from source ─────────────────────────────────
-# THE ALPINE RULE: on musl, these must be `cargo:`, never `ubi:` or `aqua:`.
-# Those backends fetch prebuilts that are glibc-linked and simply will not run.
+# THE ALPINE RULE: on musl, these must be `cargo:`, never `github:` or `aqua:`.
+# Those backends fetch prebuilts that are often glibc-linked and then will not run.
 # This is the same trap core/mise/config.toml already documents for `foundry`,
 # and it is why this block does not reach for the faster backends.
 "cargo:viddy" = "latest"      # watch(1) with scrollback + diffs
@@ -50,15 +50,17 @@
 "go:github.com/mikefarah/yq/v4" = "latest"
 "go:github.com/muesli/duf" = "latest"
 
-# ── Release-asset tools — `ubi:` (GLIBC ONLY; use cargo/go on Alpine) ───────
+# ── Release-asset tools — mise's short names (use cargo/go on Alpine) ───────
 # carapace is the load-bearing one: footnote 27 establishes that `go install`
 # CANNOT work for it on any platform, so the release URL is the only route,
-# and nothing upgrades it afterwards. ubi: turns that into a managed install.
-"ubi:carapace-sh/carapace-bin" = "latest"
-"ubi:starship/starship" = "latest"
-"ubi:atuinsh/atuin" = "latest"
-"ubi:jj-vcs/jj" = "latest"
-"ubi:sxyazi/yazi" = "latest"
+# and nothing upgrades it afterwards. mise turns that into a managed install.
+# These were `ubi:owner/repo` rows. mise removed that backend after 2026.11.14, and
+# now refuses to install them. The short names pick a maintained backend instead.
+carapace = "latest"
+starship = "latest"
+atuin = "latest"
+jj = "latest"
+yazi = "latest"
 
 # ── ouch — the one row that needs its features spelled out ──────────────────
 # Its DEFAULT feature set pulls bzip3, whose build script runs bindgen, which
