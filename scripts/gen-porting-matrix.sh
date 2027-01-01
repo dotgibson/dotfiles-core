@@ -230,6 +230,9 @@ gentoo	Gentoo	dotfiles-Gentoo	os/gentoo.capabilities	atom
 nixos	NixOS	dotfiles-NixOS	os/nixos.capabilities	pkg
 freebsd	FreeBSD (pkg)	dotfiles-FreeBSD	os/freebsd.capabilities	pkg
 void	Void (xbps)	dotfiles-Void	os/void.capabilities	pkg
+termux	Android (Termux)	dotfiles-Termux	os/termux.capabilities	pkg
+openbsd	OpenBSD	dotfiles-OpenBSD	os/openbsd.capabilities	pkg
+netbsd	NetBSD (pkgin)	dotfiles-NetBSD	os/netbsd.capabilities	pkg
 kali	Kali (apt)	dotfiles-Debian	os/debian.kali.capabilities	pkg
 debian	Debian/Ubuntu (apt)	dotfiles-Debian	os/debian.capabilities	pkg"
 
@@ -266,9 +269,12 @@ gentoo	Gentoo (atom)	dotfiles-Gentoo	-
 kali	Kali (apt)²¹ᵃ	dotfiles-Debian	kali
 debian	Debian/Ubuntu	dotfiles-Debian	debian,ubuntu
 freebsd	FreeBSD	dotfiles-FreeBSD	-
-void	Void	dotfiles-Void	-"
+void	Void	dotfiles-Void	-
+termux	Android (Termux)	dotfiles-Termux	-
+openbsd	OpenBSD	dotfiles-OpenBSD	-
+netbsd	NetBSD	dotfiles-NetBSD	-"
 
-# label<TAB>candidates<TAB>arch<TAB>opensuse<TAB>alpine<TAB>gentoo<TAB>kali<TAB>debian<TAB>freebsd<TAB>void
+# label<TAB>candidates<TAB>arch<TAB>opensuse<TAB>alpine<TAB>gentoo<TAB>kali<TAB>debian<TAB>freebsd<TAB>void<TAB>termux<TAB>openbsd<TAB>netbsd
 #   label       the Tool cell, verbatim (its footnote marks included)
 #   candidates  space-separated package names that install this tool, matched against
 #               each line's name and, for a `category/name` atom, its basename;
@@ -280,55 +286,55 @@ void	Void	dotfiles-Void	-"
 #               anything else  asserted: rendered verbatim; exit 2 if the repo installs
 #                              a candidate, because then it should be `=`
 # Row order is the doc's order. A tool the fleet starts packaging is a one-cell edit.
-PKG_ROWS="eza³⁹	-	=	=	=	=	=	=	=	=
-bat	-	=	=	=	=	=⁴	=⁴	=	=
-fd	fd fd-find	=	=	=	=	=⁴	=⁴	=	=
-ripgrep	-	=	=	=	=	=	=	=	=
-zoxide	-	=	=	=	=	=	=	=	=
-fzf	-	=	=	=	=	=	=	=	=
-git-delta	git-delta delta	=	=	=	=	asset²⁸	=	=	=
-btop	-	=	=	=	=	=	=	=	=
-tldr	tldr tealdeer	=	=¹	cargo³	\`app-misc/tealdeer\`¹²	=	=	=	=
-neovim³³	-	=	=	=	=	=	asset²⁸	=	=
-lazygit	-	=	=	=	\`dev-vcs/lazygit\`¹²	=	asset²⁸	=	=
-zsh	-	=	=	=²	=	=	=	=	=
-tmux	-	=	=	=	=	=	=	=	=
-starship	-	=	=¹⁸	=	=	=	asset²⁸	=	=
-atuin²⁰	-	=	=¹⁸	=	=	asset²⁸	asset²⁸	=	=
-mise³⁰	-	=	script³⁰	script³⁰	script³⁰	asset²⁸	asset²⁸	—⁴¹	=
-direnv³²	-	=	=	=	\`app-shells/direnv\`¹²	=	=	=	=
-yazi	-	=	=¹⁸	=	\`app-misc/yazi\`¹²	asset²⁹	asset²⁹	=	=
-tree-sitter-cli⁵	tree-sitter-cli tree-sitter	=	=	=	=	=	asset²⁸	=	asset⁴²
-jq³⁴	-	=	=	=	=	=	=	=	=
-yq⁶	yq go-yq yq-go	=	=	=	=	=	go³	=	=
-duf	-	=	=	testing¹⁴	=	=	=	=	=
-dust	dust du-dust	=	=	=	=	=⁴	asset²⁸	=	=
-procs	-	=	=	=	=	=	asset²⁸	=	=
-viddy¹⁶	-	asset¹⁶	\`viddy\`¹⁸	=	cargo³	asset²⁹	asset²⁹	=	asset⁴²
-sd²²	-	=	=	=	\`sys-apps/sd\`¹²	=	=	=	=
-gron	-	=	=	=	go³	=	=	=	=
-jnv¹⁷	-	=	cargo	cargo³	cargo	asset²⁹	asset²⁹	=	asset⁴²
-jc⁴⁰	-	=	=⁴⁰	=	=⁴⁰	=	=	=py-jc	=
-lnav²¹ ²⁴	-	=	=	=	=²⁴	=²⁴	\`lnav\`	=	=
-glow	-	=	=	testing¹⁴	\`app-misc/glow\`¹²	=¹⁵	charm apt	=	=
-gum	-	=	=	=	mise³⁰	=¹⁵	charm apt	=	=
-xh	-	=	=	=	\`net-misc/xh\`¹²	=	asset²⁸	=	=
-doggo	-	=	\`doggo\`¹⁸	=	=	go³	go³	=	=
-gping¹⁹	-	=	=¹⁹	=	GURU¹⁹	=¹⁹	\`gping\`	=	=
-carapace	-	asset²⁷	rpm²⁷	=	\`app-shells/carapace\`¹²	deb²⁷	deb²⁷	=	=
-op (1Password)¹³	op 1password-cli	asset¹³	vendor rpm	vendor apk	GURU¹²	vendor apt	vendor apt	=1password-client2	asset⁴²
-hyperfine²¹	-	=	=	=	=	asset²⁹	asset²⁹	=	=
-watchexec²¹ ²⁵	-	=	=	=	cargo²⁵	asset²⁹	asset²⁹	—⁴¹	=
-shellcheck²¹	shellcheck ShellCheck shellcheck-bin	=	=	=	=	=	\`shellcheck\`	=hs-ShellCheck	asset⁴²
-shfmt⁷ ²¹	-	=	=	=	go²¹	=⁷	\`shfmt\`	=	=
-ouch²¹	-	=	=¹⁸	testing¹⁴	GURU¹² ²¹	asset²⁹	asset²⁹	=	=
-jujutsu (jj)⁸	jujutsu jj	=	=	=	\`dev-vcs/jj\`²¹	asset²⁹	asset²⁹	=	=
-sesh⁹	-	go⁹	go⁹	go⁹	go⁹	go⁹	go³	—⁴¹	asset⁴²
-difftastic¹⁰	-	=	=	=	=	asset²⁸	asset²⁸	=	=
-git-absorb²¹ ²⁶	-	=	=	=	=	=	\`git-absorb\`	=	=
-ast-grep¹¹	-	=	=¹⁸	=	cargo²¹	asset²⁹	asset²⁹	=	=
-uv³⁰	uv python3-uv	=	=	=	=	asset²⁸	asset²⁸	=	=
-w3m	-	=	=	=	=	=	=	=	="
+PKG_ROWS="eza³⁹	-	=	=	=	=	=	=	=	=	=	=	=
+bat	-	=	=	=	=	=⁴	=⁴	=	=	=	=	=
+fd	fd fd-find	=	=	=	=	=⁴	=⁴	=	=	=	=	=
+ripgrep	-	=	=	=	=	=	=	=	=	=	=	=
+zoxide	-	=	=	=	=	=	=	=	=	=	—⁴⁴	=
+fzf	-	=	=	=	=	=	=	=	=	=	=	=
+git-delta	git-delta delta	=	=	=	=	asset²⁸	=	=	=	=	=	=
+btop	-	=	=	=	=	=	=	=	=	—⁴³	=	=
+tldr	tldr tealdeer	=	=¹	cargo³	\`app-misc/tealdeer\`¹²	=	=	=	=	=	—⁴⁴	=
+neovim³³	-	=	=	=	=	=	asset²⁸	=	=	=	=	=
+lazygit	-	=	=	=	\`dev-vcs/lazygit\`¹²	=	asset²⁸	=	=	=	—⁴⁴	=
+zsh	-	=	=	=²	=	=	=	=	=	=	=	=
+tmux	-	=	=	=	=	=	=	=	=	=	base⁴⁴	=
+starship	-	=	=¹⁸	=	=	=	asset²⁸	=	=	=	=	=
+atuin²⁰	-	=	=¹⁸	=	=	asset²⁸	asset²⁸	=	=	=	=	—⁴⁵
+mise³⁰	-	=	script³⁰	script³⁰	script³⁰	asset²⁸	asset²⁸	—⁴¹	=	—⁴³	—⁴⁴	—⁴⁵
+direnv³²	-	=	=	=	\`app-shells/direnv\`¹²	=	=	=	=	=	=	=
+yazi	-	=	=¹⁸	=	\`app-misc/yazi\`¹²	asset²⁹	asset²⁹	=	=	=	—⁴⁴	=
+tree-sitter-cli⁵	tree-sitter-cli tree-sitter	=	=	=	=	=	asset²⁸	=	asset⁴²	=	=	=
+jq³⁴	-	=	=	=	=	=	=	=	=	=	=	=
+yq⁶	yq go-yq yq-go	=	=	=	=	=	go³	=	=	=	—⁴⁴	=
+duf	-	=	=	testing¹⁴	=	=	=	=	=	=	=	—⁴⁵
+dust	dust du-dust	=	=	=	=	=⁴	asset²⁸	=	=	=	—⁴⁴	=
+procs	-	=	=	=	=	=	asset²⁸	=	=	=	—⁴⁴	—⁴⁵
+viddy¹⁶	-	asset¹⁶	\`viddy\`¹⁸	=	cargo³	asset²⁹	asset²⁹	=	asset⁴²	=	—⁴⁴	—⁴⁵
+sd²²	-	=	=	=	\`sys-apps/sd\`¹²	=	=	=	=	=	—⁴⁴	=
+gron	-	=	=	=	go³	=	=	=	=	=	=	=
+jnv¹⁷	-	=	cargo	cargo³	cargo	asset²⁹	asset²⁹	=	asset⁴²	—⁴³	—⁴⁴	=
+jc⁴⁰	-	=	=⁴⁰	=	=⁴⁰	=	=	=py-jc	=	—⁴³	—⁴⁴	—⁴⁵
+lnav²¹ ²⁴	-	=	=	=	=²⁴	=²⁴	\`lnav\`	=	=	=	=	=
+glow	-	=	=	testing¹⁴	\`app-misc/glow\`¹²	=¹⁵	charm apt	=	=	=	—⁴⁴	=
+gum	-	=	=	=	mise³⁰	=¹⁵	charm apt	=	=	=	—⁴⁴	—⁴⁵
+xh	-	=	=	=	\`net-misc/xh\`¹²	=	asset²⁸	=	=	=	—⁴⁴	=
+doggo	-	=	\`doggo\`¹⁸	=	=	go³	go³	=	=	=	—⁴⁴	—⁴⁵
+gping¹⁹	-	=	=¹⁹	=	GURU¹⁹	=¹⁹	\`gping\`	=	=	=	—⁴⁴	=
+carapace	-	asset²⁷	rpm²⁷	=	\`app-shells/carapace\`¹²	deb²⁷	deb²⁷	=	=	=	—⁴⁴	—⁴⁵
+op (1Password)¹³	op 1password-cli	asset¹³	vendor rpm	vendor apk	GURU¹²	vendor apt	vendor apt	=1password-client2	asset⁴²	—⁴³	—⁴⁴	—⁴⁵
+hyperfine²¹	-	=	=	=	=	asset²⁹	asset²⁹	=	=	=	=	=
+watchexec²¹ ²⁵	-	=	=	=	cargo²⁵	asset²⁹	asset²⁹	—⁴¹	=	=	—⁴⁴	—⁴⁵
+shellcheck²¹	shellcheck ShellCheck shellcheck-bin	=	=	=	=	=	\`shellcheck\`	=hs-ShellCheck	asset⁴²	=	=	=
+shfmt⁷ ²¹	-	=	=	=	go²¹	=⁷	\`shfmt\`	=	=	=	=	=
+ouch²¹	-	=	=¹⁸	testing¹⁴	GURU¹² ²¹	asset²⁹	asset²⁹	=	=	=	—⁴⁴	—⁴⁵
+jujutsu (jj)⁸	jujutsu jj	=	=	=	\`dev-vcs/jj\`²¹	asset²⁹	asset²⁹	=	=	=	=	=
+sesh⁹	-	go⁹	go⁹	go⁹	go⁹	go⁹	go³	—⁴¹	asset⁴²	—⁴³	—⁴⁴	=
+difftastic¹⁰	-	=	=	=	=	asset²⁸	asset²⁸	=	=	=	=	=
+git-absorb²¹ ²⁶	-	=	=	=	=	=	\`git-absorb\`	=	=	=	—⁴⁴	—⁴⁵
+ast-grep¹¹	-	=	=¹⁸	=	cargo²¹	asset²⁹	asset²⁹	=	=	—⁴³	—⁴⁴	=
+uv³⁰	uv python3-uv	=	=	=	=	asset²⁸	asset²⁸	=	=	=	=	=py313-uv
+w3m	-	=	=	=	=	=	=	=	=	=	=w3m--	="
 
 # ── helpers ───────────────────────────────────────────────────────────────────
 die() { printf 'gen-porting-matrix: %s\n' "$*" >&2; exit 2; }
@@ -590,7 +596,7 @@ render_packages() {
       for (c = 1; c <= nc; c++) line = line "\t" esc(chdr[c])
       print line
       for (r = 1; r <= nr; r++) {
-        if (rnf[r] != 10) { err("PKG_ROWS: a row does not have 10 fields: " row[r, 1]); exit 2 }
+        if (rnf[r] != 13) { err("PKG_ROWS: a row does not have 13 fields: " row[r, 1]); exit 2 }
         label = row[r, 1]; lbl = ascii(label)
         cands = (row[r, 2] == "-") ? lbl : row[r, 2]
         line = esc(label)

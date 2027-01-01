@@ -406,6 +406,8 @@ else
   # The fleet outgrew the word list once: "eleven" was its last entry when a twelfth joined.
   _fc_setup 'Core fans out to all twelve Core-vendoring repos' # core:fanout-fixture
   _fc_count "a claim of twelve is read as a number too" 1
+  _fc_setup 'Core fans out to all sixteen Core-vendoring repos' # core:fanout-fixture
+  _fc_count "a claim of sixteen is read as a number too" 1
 
   # THE WRAPPED CLAIM. ci.yml put the verb on one comment line and the number on the NEXT,
   # so a line-based check read neither half as a claim and the defect survived a sweep that

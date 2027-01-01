@@ -13,16 +13,16 @@ The rules every repo shares — and that each OS and Role repo imports from its 
 ## What this repo is
 
 `dotfiles-core` is the **single source of truth** for the Core layer of a
-**fourteen-repo dotfiles system** built on a three-layer model. Core is authored
+**seventeen-repo dotfiles system** built on a three-layer model. Core is authored
 **once here** — with one exception, the editor — and vendored into each OS repo's
 `core/`, so a defect here fans out N-way. Treat every change as if it ships to all
 of them, because it does.
 
-| Layer         | Lives in                                                                                  | Examples                                                           |
-| ------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| **Core**      | **this repo**, vendored into each OS repo's `core/`                                       | zsh modules, tmux, git, starship — and `nvim/`, vendored **in**    |
-| **OS-native** | `dotfiles-{MacBook,Windows,Fedora,Arch,Debian,openSUSE,Alpine,Gentoo,NixOS,FreeBSD,Void}` | package manager, clipboard, paths                                  |
-| **Role**      | `dotfiles-Offense` (offensive), `dotfiles-Defense` (defensive)                            | offensive engagement + defensive detection tooling on the OS layer |
+| Layer         | Lives in                                                                                                        | Examples                                                           |
+| ------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| **Core**      | **this repo**, vendored into each OS repo's `core/`                                                             | zsh modules, tmux, git, starship — and `nvim/`, vendored **in**    |
+| **OS-native** | `dotfiles-{MacBook,Windows,Fedora,Arch,Debian,openSUSE,Alpine,Gentoo,NixOS,FreeBSD,Void,Termux,OpenBSD,NetBSD}` | package manager, clipboard, paths                                  |
+| **Role**      | `dotfiles-Offense` (offensive), `dotfiles-Defense` (defensive)                                                  | offensive engagement + defensive detection tooling on the OS layer |
 
 Plus two repos that are not config layers: `dotfiles-web`, the public Astro
 showcase/docs site (the system's public face), and `dotfiles-nvim`, which **owns the
@@ -151,7 +151,7 @@ role → local`
   red, and re-rendering needs `vhs` plus a Nerd Font on a host matching the row (`assets/README.md`
   has the exact commands). The tape exports `DOTFILES_NO_AUTOTMUX=1` before sourcing the zshrc,
   and the generator refuses a row whose OS layer auto-attaches tmux without honouring it — every
-  OS layer's guard must read that knob. Ten OS/role repos are registered (FreeBSD and Void are not yet) and
+  OS layer's guard must read that knob. Ten OS/role repos are registered (FreeBSD, Void, Termux, OpenBSD and NetBSD are not yet) and
   `make gen-hero-tape-fleet` writes their tapes; **all ten gifs are committed** in their
   repos (#948: eight filmed on rootless chroots — `assets/README.md`, "Filming a sibling
   hero without its box" — and MacBook's on a Mac; dotfiles-NixOS#8: NixOS's on NixOS-WSL,

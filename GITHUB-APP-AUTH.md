@@ -232,7 +232,7 @@ The App does **not** need installing on the *source* repos that only mint (`htpx
 installation on the *other* repos. `htpx` in particular is read with the built-in token,
 so do not add it.
 
-So the fourteen repos above are the whole list, and a token minted for this installation
+So the nineteen repos above are the whole list, and a token minted for this installation
 carries `contents` + `workflows: write` — which is the cost of every repo added to it that
 nothing writes to. That cost is why the `dotfiles-Windows` bullet above argues its case
 rather than resting on the install already existing: this list is the answer an Org Owner
@@ -287,7 +287,7 @@ exceptions named above, which `scripts/test/90-policy-gates.sh` holds to this se
 then asks GitHub what the installation actually covers and reports both directions: a repo
 this list expects that the App cannot reach — naming which kind, because a fan-out target
 and a self-PR install fail differently — and a repo installed that nothing writes to.
-Fourteen repos, at the time of writing.
+Nineteen repos, at the time of writing.
 
 It runs in three places, because the two halves of the question are readable from opposite
 environments:

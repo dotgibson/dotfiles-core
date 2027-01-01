@@ -42,7 +42,7 @@
 # `dotfiles-web`, `dotfiles-Windows` and `dotfiles-nvim`, the four exceptions GITHUB-APP-AUTH.md
 # names. Core, Windows and nvim are there for their own self-PRs (freshness.yml; the three sync
 # bots; nvim's freshness.yml), web for the notify dispatch plus its own refresh PR. That is
-# fourteen repos; `htpx` is deliberately NOT in it. Windows was not in it either until
+# nineteen repos; `htpx` is deliberately NOT in it. Windows was not in it either until
 # dotgibson/dotfiles-Windows#268 gave its bots an App-authored PR to open — before that its
 # install was surplus, and this register said so. nvim's freshness.yml minted all along and
 # was never registered, so its PRs opened unauthored and sat BLOCKED (dotfiles-nvim#16).
@@ -57,7 +57,7 @@
 #                                                 read it — mirrors fleet-protection.sh's
 #                                                 --rulesets-only)
 #   ./scripts/fleet-app-scope.sh --require "a b"  the repos whose ABSENCE is fatal (default:
-#                                                 all fourteen). sync-fanout.yml passes the
+#                                                 all nineteen). sync-fanout.yml passes the
 #                                                 targets of the run in hand, so a subset
 #                                                 backfill is not failed by an unrelated repo.
 # Env: GITHUB_REPOSITORY_OWNER (default: dotgibson)
@@ -221,7 +221,7 @@ elif ! reach_raw="$(gh api --paginate "/installation/repositories" \
   unread=1
 else
   # --paginate + --jq streams per page, so the selection line repeats identically once per
-  # page: take the first. Paginated deliberately — the default 30/page fits fourteen today,
+  # page: take the first. Paginated deliberately — the default 30/page fits nineteen today,
   # and a silent truncation at 31 would invent MISSING repos and block releases.
   SELECTION="$(awk '/^SEL /{print $2; exit}' <<<"$reach_raw")"
   installed="$(awk '/^REPO /{print $2}' <<<"$reach_raw" | sort -u)"
