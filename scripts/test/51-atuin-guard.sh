@@ -167,7 +167,7 @@ STUB
   if printf '%s' "$_vout" | python3 -c '
 import json,sys
 d = json.load(sys.stdin)
-need = {"premise","verdict","reason","atuin_version","host","anchor","anchor_relation","control_delta","drain_delta","bounded","arms"}
+need = {"premise","verdict","reason","atuin_version","host","anchor","anchor_relation","standdown","finding","control_delta","drain_delta","bounded","arms"}
 assert need <= set(d), sorted(need - set(d))
 assert isinstance(d["arms"], dict), type(d["arms"])
 # `premise` defaults to discard and the workflow ASSERTS it per leg: the two legs differ by
@@ -266,6 +266,24 @@ assert d["premise"] == "discard", d["premise"]
         pass "atuin verify: a $_case anchor in zsh/00-tools.zsh is unmeasurable, not a default"
       else
         fail "atuin verify: a $_case anchor must be unmeasurable (rc3), got rc$_vrc"
+      fi
+    done
+
+    # 6b. THE STAND-DOWN BOUNDARY (#1342). At or above CORE_ATUIN_DISCARD_FIXED_AT the guard
+    #     is already off, so `moved` there is settled and must not be re-filed every week, and
+    #     `holds` there is the alarm. Below it, and with no boundary line, nothing changes.
+    _mkstub atuin-keeps-20 yes 18.20.0
+    _mkstub atuin-loses-20 off-only 18.20.0
+    for _case in keeps:18.20.0:moved:false loses:18.20.0:holds:true \
+      keeps:18.21.0:moved:true loses:18.21.0:holds:false keeps::moved:true loses::holds:false; do
+      IFS=: read -r _sbstub _sbat _sbwant _sbfind <<<"$_case"
+      printf '# CORE_ATUIN_GUARD_VERIFIED_AGAINST=18.19.0\n' >"$_vrepo/zsh/00-tools.zsh"
+      [[ -z "$_sbat" ]] || printf '# CORE_ATUIN_DISCARD_FIXED_AT=%s\n' "$_sbat" >>"$_vrepo/zsh/00-tools.zsh"
+      _vout="$(CORE_COLOR=never "$_vrepo/scripts/research/verify-atuin-guard.sh" --atuin "$_vstub/atuin-${_sbstub}-20" --json 2>&1)"
+      if [[ "$(_v_verdict "$_vout")" == "$_sbwant" && "$_vout" == *"\"finding\":${_sbfind},"* ]]; then
+        pass "atuin verify: ${_sbwant} on 18.20.0 with the stand-down at ${_sbat:-<unset>} → finding=${_sbfind}"
+      else
+        fail "atuin verify: ${_sbwant} with the stand-down at ${_sbat:-<unset>} must give finding=${_sbfind} (got: $_vout)"
       fi
     done
 

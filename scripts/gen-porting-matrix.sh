@@ -297,17 +297,17 @@ starship	-	=	=¹⁸	=	=	=	asset²⁸	=	=
 atuin²⁰	-	=	=¹⁸	=	=	asset²⁸	asset²⁸	=	=
 mise³⁰	-	=	script³⁰	script³⁰	script³⁰	asset²⁸	asset²⁸	—⁴¹	=
 direnv³²	-	=	=	=	\`app-shells/direnv\`¹²	=	=	=	=
-yazi	-	=	=¹⁸	=	\`app-misc/yazi\`¹²	cargo²¹	—²⁹	=	=
+yazi	-	=	=¹⁸	=	\`app-misc/yazi\`¹²	asset²⁹	asset²⁹	=	=
 tree-sitter-cli⁵	tree-sitter-cli tree-sitter	=	=	=	=	=	asset²⁸	=	asset⁴²
 jq³⁴	-	=	=	=	=	=	=	=	=
 yq⁶	yq go-yq yq-go	=	=	=	=	=	go³	=	=
 duf	-	=	=	testing¹⁴	=	=	=	=	=
 dust	dust du-dust	=	=	=	=	=⁴	asset²⁸	=	=
 procs	-	=	=	=	=	=	asset²⁸	=	=
-viddy¹⁶	-	asset¹⁶	\`viddy\`¹⁸	=	cargo³	cargo²¹	—²⁹	=	asset⁴²
+viddy¹⁶	-	asset¹⁶	\`viddy\`¹⁸	=	cargo³	asset²⁹	asset²⁹	=	asset⁴²
 sd²²	-	=	=	=	\`sys-apps/sd\`¹²	=	=	=	=
 gron	-	=	=	=	go³	=	=	=	=
-jnv¹⁷	-	=	cargo	cargo³	cargo	cargo	—²⁹	=	asset⁴²
+jnv¹⁷	-	=	cargo	cargo³	cargo	asset²⁹	asset²⁹	=	asset⁴²
 jc⁴⁰	-	=	=⁴⁰	=	=⁴⁰	=	=	=py-jc	=
 lnav²¹ ²⁴	-	=	=	=	=²⁴	=²⁴	\`lnav\`	=	=
 glow	-	=	=	testing¹⁴	\`app-misc/glow\`¹²	=¹⁵	charm apt	=	=
@@ -317,16 +317,16 @@ doggo	-	=	\`doggo\`¹⁸	=	=	go³	go³	=	=
 gping¹⁹	-	=	=¹⁹	=	GURU¹⁹	=¹⁹	\`gping\`	=	=
 carapace	-	asset²⁷	rpm²⁷	=	\`app-shells/carapace\`¹²	deb²⁷	deb²⁷	=	=
 op (1Password)¹³	op 1password-cli	asset¹³	vendor rpm	vendor apk	GURU¹²	vendor apt	vendor apt	=1password-client2	asset⁴²
-hyperfine²¹	-	=	=	=	=	\`hyperfine\`	\`hyperfine\`	=	=
-watchexec²¹ ²⁵	-	=	=	=	cargo²⁵	cargo²⁵	—²⁹	—⁴¹	=
+hyperfine²¹	-	=	=	=	=	asset²⁹	asset²⁹	=	=
+watchexec²¹ ²⁵	-	=	=	=	cargo²⁵	asset²⁹	asset²⁹	—⁴¹	=
 shellcheck²¹	shellcheck ShellCheck shellcheck-bin	=	=	=	=	=	\`shellcheck\`	=hs-ShellCheck	asset⁴²
 shfmt⁷ ²¹	-	=	=	=	go²¹	=⁷	\`shfmt\`	=	=
-ouch²¹	-	=	=¹⁸	testing¹⁴	GURU¹² ²¹	cargo²¹	—²⁹	=	=
-jujutsu (jj)⁸	jujutsu jj	=	=	=	\`dev-vcs/jj\`²¹	cargo²¹	—²⁹	=	=
+ouch²¹	-	=	=¹⁸	testing¹⁴	GURU¹² ²¹	asset²⁹	asset²⁹	=	=
+jujutsu (jj)⁸	jujutsu jj	=	=	=	\`dev-vcs/jj\`²¹	asset²⁹	asset²⁹	=	=
 sesh⁹	-	go⁹	go⁹	go⁹	go⁹	go⁹	go³	—⁴¹	asset⁴²
 difftastic¹⁰	-	=	=	=	=	asset²⁸	asset²⁸	=	=
 git-absorb²¹ ²⁶	-	=	=	=	=	=	\`git-absorb\`	=	=
-ast-grep¹¹	-	=	=¹⁸	=	cargo²¹	cargo²¹	—²⁹	=	=
+ast-grep¹¹	-	=	=¹⁸	=	cargo²¹	asset²⁹	asset²⁹	=	=
 uv³⁰	uv python3-uv	=	=	=	=	asset²⁸	asset²⁸	=	=
 w3m	-	=	=	=	=	=	=	=	="
 

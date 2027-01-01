@@ -392,6 +392,9 @@ AT_VER="unknown"
 AT_VER_PRE=0 # 1 when `--version` carried a pre-release suffix (18.20.0-beta.3)
 ANCHOR="unknown"
 ANCHOR_REL="unknown" # same | newer | older | unanchored | unknown
+# Whether the measured atuin is one the shell guard already stands down on: the discard
+# premise only, read from `# CORE_ATUIN_DISCARD_FIXED_AT=` in zsh/00-tools.zsh.
+STANDDOWN=none # none | below | at-or-above
 # WHERE this ran, because for the autostart premise that is half the verdict's worth. The two
 # machines this premise is load-bearing for are Alpine/musl and macOS; a green run ON one of
 # them is direct evidence for that row, and a green run on glibc Linux — the CI default — is the
@@ -601,6 +604,34 @@ read_anchor() {
   ANCHOR="$(sed -n "s/^# ${key}=\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)[[:space:]]*\$/\1/p" \
     zsh/00-tools.zsh 2>/dev/null)"
   return 0
+}
+
+# read_standdown — sets STANDDOWN by comparing the measured atuin with the one version at or
+# above which the shell guard stands down. A missing, repeated or malformed line leaves `none`,
+# which changes nothing: the finding is then reported as it always was.
+read_standdown() {
+  local at key='CORE_ATUIN_DISCARD_FIXED_AT'
+  [[ "$PREMISE" == discard && "$AT_VER" != unknown ]] || return 0
+  [[ "$(grep -c "^# ${key}=" zsh/00-tools.zsh 2>/dev/null || true)" == 1 ]] || return 0
+  at="$(sed -n "s/^# ${key}=\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)[[:space:]]*\$/\1/p" zsh/00-tools.zsh 2>/dev/null)"
+  [[ -n "$at" ]] || return 0
+  STANDDOWN="at-or-above"
+  [[ "$(ver_cmp "$AT_VER" "$at")" == -1 ]] && STANDDOWN=below
+  # A pre-release of the boundary version sorts below it.
+  ((AT_VER_PRE)) && [[ "$(ver_cmp "$AT_VER" "$at")" == 0 ]] && STANDDOWN=below
+  return 0
+}
+
+# is_finding — does this verdict ask a human for anything? Above the stand-down version the
+# two answers swap: `moved` is what the guard already assumes, and `holds` means atuin is
+# losing history again on the very versions the guard no longer watches.
+is_finding() {
+  case "${VERDICT}/${STANDDOWN}" in
+  moved/at-or-above) return 1 ;;
+  holds/at-or-above) return 0 ;;
+  holds/*) return 1 ;;
+  *) return 0 ;;
+  esac
 }
 
 # The key for the premise under measurement, and whether its absence is fatal.
@@ -1745,6 +1776,7 @@ measure() {
     *) ANCHOR_REL=older ;;
     esac
   fi
+  read_standdown
 
   # /tmp, not $TMPDIR: AF_UNIX sun_path caps near 108 bytes and macOS's TMPDIR is long
   # enough on its own to blow that — the same reason bench-atuin-daemon.sh hardcodes /tmp.
@@ -1994,8 +2026,9 @@ emit_json() {
   # premises while their pass conditions are opposites, so this field is the only thing that
   # tells a reader whether `"delta":1` is the healthy answer or the finding. The workflow
   # reads it back to pick which issue title to file under.
-  printf '{"premise":"%s","verdict":"%s","reason":"%s","atuin_version":"%s","host":"%s","anchor":"%s","anchor_relation":"%s",' \
-    "$PREMISE" "$VERDICT" "$(json_escape "$REASON")" "$AT_VER" "$HOST_KIND" "$ANCHOR" "$ANCHOR_REL"
+  printf '{"premise":"%s","verdict":"%s","reason":"%s","atuin_version":"%s","host":"%s","anchor":"%s","anchor_relation":"%s","standdown":"%s","finding":%s,' \
+    "$PREMISE" "$VERDICT" "$(json_escape "$REASON")" "$AT_VER" "$HOST_KIND" "$ANCHOR" "$ANCHOR_REL" \
+    "$STANDDOWN" "$(is_finding && echo true || echo false)"
   printf '"control_delta":%s,"drain_delta":%s,"spawn_control_delta":%s,"spawn_control_stale":"%s","bounded":%s,"arms":{' \
     "${CTL_DELTA:--1}" "${DRAIN_DELTA:--1}" "${SPAWN_CTL_DELTA:--1}" "$SPAWN_CTL_STALE_OK" "$BOUNDED"
   local n first=1
@@ -2050,12 +2083,18 @@ emit_report() {
       fi
     done
     printf '\n'
-    case "${PREMISE}/${VERDICT}" in
-    discard/moved)
+    case "${PREMISE}/${VERDICT}/${STANDDOWN}" in
+    discard/moved/at-or-above)
+      printf 'Nothing new, and no action needed. The guard already stands down on this version: `zsh/00-tools.zsh` compares atuin with `CORE_ATUIN_DISCARD_FIXED_AT`, and this release is at or above it.\n\n'
+      ;;
+    discard/holds/at-or-above)
+      printf '**This atuin loses history again when its daemon is down, and the shell guard does not protect it.** The guard stands down at or above `CORE_ATUIN_DISCARD_FIXED_AT` in `zsh/00-tools.zsh`, because those releases were measured saving the row locally. This one does not. Re-measure by hand; if it repeats, the stand-down needs an upper bound, in both the comment line and the `_CORE_ATUIN_DISCARD_FIXED_AT` check.\n\n'
+      ;;
+    discard/moved/*)
       printf 'The premise `_core_atuin_daemon_guard` rests on has changed, so the rationale block in `zsh/00-tools.zsh` is now overclaiming. Decide deliberately whether the guard should be **retired**, **version-gated**, or **reshaped** — and weigh it as an eight-repo change: retiring it removes a `precmd` hook from every interactive shell in the fleet. Re-measure by hand before deciding; do not act on this report alone.\n\n'
       printf 'If the premise is genuinely gone, the anchor line `# CORE_ATUIN_GUARD_VERIFIED_AGAINST=` in `zsh/00-tools.zsh` should only move as part of that decision — editing it is a claim that the premise was re-measured, not a version bump.\n\n'
       ;;
-    autostart/moved)
+    autostart/moved/*)
       printf 'The premise `ATUIN_DAEMON__AUTOSTART` rests on did not hold in this run. That premise is what **Alpine and macOS** run on: those two rows set the variable, and atuin spawning its own daemon is the only launcher they have.\n\n'
       # WHAT CORE ALREADY DOES, FIRST. This mode reported `moved` before #1102 and reports it
       # again after, because the verdict is computed from what UPSTREAM did — nothing here
@@ -2090,18 +2129,18 @@ emit_report() {
         ;;
       esac
       ;;
-    autostart/unmeasurable)
+    autostart/unmeasurable/*)
       printf 'This is **not** good news and must not be read as one. Nothing was established, so the `autostart` premise is currently unverified rather than confirmed. Note in particular that a failure of the **manual-spawn control** means *this box could not host a daemon at all* — an apparatus limit, never a finding about upstream. Repair the detector (`scripts/research/verify-atuin-guard.sh`), then re-run `make verify-atuin-guard-autostart`.\n\n'
       ;;
-    */unmeasurable)
+    */unmeasurable/*)
       printf 'This is **not** good news and must not be read as one. The check could not establish anything, so the guard'"'"'s justification is currently unverified rather than confirmed. Repair the detector (`scripts/research/verify-atuin-guard.sh`), then re-run.\n\n'
       ;;
-    autostart/holds)
+    autostart/holds/*)
       printf 'No action needed on this premise. Read the scope note below before treating it as fleet coverage, though: the two machines that depend on it are the two least like the box that just measured it. A `holds` here also means `_core_atuin_daemon_guard`'"'"'s wedged-daemon warning (#1102) had nothing to fire on — the guard stays hooked and silent either way, so this is not a cue to remove it.\n\n'
       [[ "$ANCHOR_REL" == unanchored ]] &&
         printf 'This premise has no anchor yet. If you are satisfied with this run, record it by writing `# CORE_ATUIN_AUTOSTART_VERIFIED_AGAINST=%s` into `zsh/00-tools.zsh` beside the guard'"'"'s autostart branch — that line is a human'"'"'s claim to have measured it, which is why nothing writes it automatically.\n\n' "$AT_VER"
       ;;
-    */holds)
+    */holds/*)
       printf 'No action needed. The guard still earns its place.\n\n'
       ;;
     esac
